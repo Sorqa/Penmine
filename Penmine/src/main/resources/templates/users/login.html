@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="">
+    <title>로그인</title>
+</head>
+<body>
+<div class="container">
+    <h2 class="form-signin-heading">로그인이 필요한 페이지입니다</h2>
+    <p>외부 로그인 계정을 선택해주세요</p>
+    <table class="table table-striped" th:each="url :${urls}">
+        <tr>
+            <td><a href="#" th:href="${url.value}" th:text="${url.key}">Naver</a></td>
+        <tr>
+            <td><a th:href="@{/oauth2/authorization/google}">Google 로그인</a></td>
+        </tr>
+
+
+    </table>
+</div>
+</body>
+</html>

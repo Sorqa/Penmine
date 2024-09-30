@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.users.UserMapper">
+    <select id="findByID" parameterType="String" resultType="com.test.users.UserVO">
+        SELECT * FROM users WHERE userid = #{username}
+    </select>
+
+    <select id="findByEmail" parameterType="String" resultType="com.test.users.UserVO">
+        SELECT * FROM users WHERE email = #{email}
+    </select>
+
+    <insert id="save" parameterType="com.test.users.UserVO">
+        <selectKey keyProperty="userno" resultType="int" order="BEFORE">
+            SELECT USERS_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO users (userno, email) VALUES (#{userno}, #{email})
+    </insert>
+
+
+    <insert id="saveRole" parameterType="com.test.users.UserVO">
+        INSERT INTO authorities (userno, authority) VALUES (#{userno}, #{authority})
+    </insert>
+
+    <select id="setRole" parameterType="com.test.users.UserVO" resultType="String">
+        SELECT authority FROM authorities WHERE userno = #{userno}
+    </select>
+
+    <update id="updateByNoNick" parameterType="com.test.users.UserVO">
+        UPDATE users SET nickname = #{nickname} WHERE userno = #{userno}
+    </update>
+
+    <update id="updateByNoName" parameterType="com.test.users.UserVO">
+        UPDATE users SET username = #{username} WHERE userno = #{userno}
+    </update>
+
+    <update id="updateByNoBirth" parameterType="com.test.users.UserVO">
+        UPDATE users SET birth = #{birth} WHERE userno = #{userno}
+    </update>
+
+    <update id="updateByNoGen" parameterType="com.test.users.UserVO">
+        UPDATE users SET gender = #{gender} WHERE userno = #{userno}
+    </update>
+
+    <update id="updateByNoCON" parameterType="com.test.users.UserVO">
+        UPDATE users SET contack = #{contack} WHERE userno = #{userno}
+    </update>
+
+    <update id="updateByNoID" parameterType="com.test.users.UserVO">
+        UPDATE users SET userid = #{userid} WHERE userno = #{userno}
+    </update>
+
+    <select id="scanNameAndEmail" parameterType="String" >
+        SELECT count(1) FROM users WHERE username=#{username} AND email=#{email}
+    </select>
+
+    <select id="getUserByNameAndEmail" parameterType="String" resultType="com.test.users.UserVO">
+        SELECT * FROM users WHERE username=#{username} AND email=#{email}
+    </select>
+
+    <select id="scanID" parameterType="String">
+        SELECT count(1) FROM users WHERE userid=#{userid}
+    </select>
+
+    <update id="updatepwdByID" parameterType="String">
+        UPDATE users SET password = #{encodedPwd} WHERE userid = #{savedUserId}
+    </update>
+</mapper>

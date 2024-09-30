@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>bannerForm</title>
+</head>
+<body>
+<h3>배너 등록폼</h3>
+<form enctype="multipart/form-data" >
+    <!--1. 선택하고 확인으로 정보 갖고 오기
+    2.나중에 이벤트 생각해서 제목으로 하기
+    -->
+    <div th:each="l : ${list}" th:object="${list}">
+        <p>[[*{l.nv_title}]]/[[*{l.nickname}]]</p>
+    </div>
+    <div>
+        <label for="novel">작품선택</label>
+        <input type="text" id="novel" name="novel" >
+        <button
+    </div>
+
+    <div>
+        <label for="desc">한줄 소개</label>
+        <input type="text" id="desc" name="desc" >
+    </div>
+    <div>
+        <label for="nv_tag">태그</label>
+        <input type="text" id="nv_tag" name="nv_tag">
+    </div>
+    <div>
+        <label for="start">배너 노출시작</label>
+        <input type="date" id="start" name="start">
+    </div>
+    <div>
+        <label for="end">배너 노출종료</label>
+        <input type="date" id="end" name="end">
+    </div>
+
+    <div>
+        <label>배너 이미지</label><br><!--다운로드-->
+        <input type="file" id="file" name="file" accept="image/*" required onchange="setCoverImage(this)">
+        <div id="image_container">
+            <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="Cover Image"><!--cover말고banner-->
+        </div>
+    </div>
+</form>
+<button type="reset">reset</button>
+<button type="button" onclick="banneruppost();">제출</button>
+</body>
+</html>

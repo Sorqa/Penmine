@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.index.IndexMapper">
+    <select id="top5Views" resultType="com.test.novel.NovelVO">
+    <![CDATA[
+        SELECT * FROM NOVELS WHERE nv_id IN (
+            SELECT nv_id FROM (
+                                  SELECT nv_id, SUM(ep_views) AS total_views FROM episode GROUP BY nv_id
+                                  ORDER BY total_views DESC
+                              ) WHERE ROWNUM <= 5)
+        ]]>
+    </select>
+
+    <select id="top5Create" resultType="com.test.novel.NovelVO">
+        <![CDATA[
+        SELECT *
+        FROM (SELECT * FROM NOVELS ORDER BY created_at DESC)
+        WHERE ROWNUM <= 5
+        ]]>
+    </select>
+</mapper>

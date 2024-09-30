@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/thymeleaf-extras-springsecurity6" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <!-- XEIcon 폰트 불러오기 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xeicon@2.3.3/xeicon.min.css">
+
+    <style type="text/css">
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background-color: #f4f4f4;
+            padding: 10px 0;
+            text-align: center;
+        }
+        header img{
+            max-width: 200px;
+            height: auto;
+            display: block;
+            margin: 0;
+
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        nav li {
+            margin: 0 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        footer {
+            background-color: #f4f4f4;
+            text-align: center;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin: 0 10px;
+        }
+
+        .button:hover {
+            background-color: #0056b3;
+        }
+
+        footer p {
+            margin: 0;
+        }
+        /*  폰트 적용 */
+        @import url('https://fonts.googleapis.com/css?family=Noto+Sans+KR:300,400,500&display=swap');
+        .slidewrap {
+            width: 60%; /* Wider container for more spacing */
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .slick-prev,
+        .slick-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(135, 206, 250, 0.7); /* 하늘색 배경 */
+            color: white; /* 텍스트 색상 */
+            border: none;
+            border-radius: 50%; /* 둥글게 만들기 */
+            width: 40px; /* 버튼 크기 */
+            height: 40px; /* 버튼 크기 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0; /* 처음에는 보이지 않게 설정 */
+            transition: opacity 0.3s ease; /* 부드러운 전환 효과 */
+            z-index: 1000;
+        }
+
+        .slidewrap:hover .slick-prev,
+        .slidewrap:hover .slick-next {
+            opacity: 1; /* 마우스를 올리면 보이도록 설정 */
+        }
+        .slick-prev {
+            right:auto;
+            left: 24px; /* 왼쪽 위치 */
+        }
+
+        .slick-next {
+            left:auto;
+            right:24px;
+
+        }
+        .slides {
+            width: 100%;
+
+        }
+
+        .slide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            transition: transform 0.5s ease;
+            margin: 0 5px; /*슬라이드 간격!!!*/
+
+        }
+
+        /* 라이브러리 */
+        .con {
+            margin:0 auto;
+        }
+
+        .line-height-0-ch-only > * {
+            line-height:normal;
+        }
+
+        input, button, select, fieldset {
+            -webkit-border-radius: 0;
+            border-radius: 0;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border:0;
+            background-color:transparent;
+        }
+
+        fieldset {
+            padding:0;
+            margin:0;
+        }
+
+        .blind, legend {
+            overflow: hidden;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            font-size: 12px;
+            clip: rect(1px, 1px, 1px, 1px);
+        }
+
+        .slick-slide {
+            transition: transform 0.5s ease;
+        }
+        .slick-center .img-box {
+            transform: scale(0.8); /* 중앙 이미지를 80% 크기로 줄임 */
+        }
+        .slick-slide:not(.slick-center) .img-box {
+            transform: scale(1.2); /* 양쪽 이미지를 120% 크기로 키움 */
+        }
+        .slick-center .section1 {
+            display: flex; /* Flexbox 사용 */
+            flex-direction: column; /* 세로 방향 정렬 */
+            align-items: center; /* 중앙 정렬 */
+            justify-content: center; /* 중앙 정렬 */
+            position: relative; /* 자식 요소의 절대 위치를 위한 설정 */
+            width: 100%; /* 부모 요소에 맞게 */
+
+            overflow: hidden; /* 넘치는 부분 숨기기 */
+        }
+        .slick-slide:not(.slick-center) .section1 {
+            transform: scale(0.8); /* Smaller side images */
+            margin: 0 5px; /* Increase the spacing between side slides */
+            opacity: 0.8; /* Slight transparency for the side slides */
+        }
+
+        /* 메인 배너 슬라이더 */
+        .slides {
+            position:relative;
+            margin-bottom:0 !important;
+        }
+        .img-box {
+            width: 100%; /* 이미지 박스 너비 100% */
+            height: 423px; /* 이미지 박스 높이 100% */
+            overflow: hidden; /* 넘치는 부분 숨기기 */
+            border-radius: 10px;
+        }
+
+        .img-box img {
+            width: 100%; /* 이미지 너비 100% */
+            height: auto; /* 비율 유지 */
+            max-height: 423px; /* 최대 높이 설정 */
+            object-fit: cover; /* 비율 유지하며 영역에 맞게 조정 */
+            border-radius: 10px;
+        }
+
+        .slides .section1 .slide-con {
+            position:relative;
+        }
+        .slides .section1 > .slide-con > .slide-txt {
+            position:absolute;
+            bottom: 10%; /* 하단에서 10% 위치 */
+            left: 10%; /* 중앙 정렬 */
+            transform:none; /*중앙정렬*/
+            padding-left:10%;
+            z-index:50;
+            text-align: left; /* 텍스트 중앙 정렬 */
+            color: #fff;
+        }
+
+        .slides .section1 > .slide-con > .slide-txt > h2.txt-tt {
+            font-size:40px;
+        }
+
+        /* 페이지 버튼 */
+        .slides .slick-dots {
+            font-size:0;
+            position:absolute;
+            left:50%;
+            bottom:20px;
+            transform:translatex(-50%);
+            width:100%;
+            text-align: center;
+            z-index:50;
+        }
+
+        .slides .slick-dots > li {
+            display: inline-block; /* 인라인 블록으로 변경 */
+            margin: 0 5px; /* 도트 간의 간격 조정 */
+        }
+
+        .slides .slick-dots > li > button {
+            width:10px;
+            height:10px;
+            border-radius: 50%;
+            background-color:rgba(255,255,255,.3);
+            outline:none;
+            border: none;
+            position:relative;
+            color:inherit;
+            font-size: 0;
+        }
+
+        .slides .slick-dots > li.slick-active > button {
+            background-color: #fff; /* 활성화된 도트 색상 */
+        }
+
+
+
+        .auth-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .auth-buttons .button {
+            background-color: #1f2a44; /* 남색 */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px; /* 둥근 버튼 모양 */
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1); /* 부드러운 그림자 */
+            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .auth-buttons .button:hover {
+            background-color: #14203a; /* 좀 더 어두운 남색으로 hover */
+            transform: translateY(-2px); /* hover 시 살짝 올라오는 효과 */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* 그림자 강화 */
+        }
+
+        .auth-buttons .button.logout {
+            background-color: #a71d2a; /* 로그아웃 버튼 색상 조정 */
+        }
+
+        .auth-buttons .button.logout:hover {
+            background-color: #891522;
+        }
+
+        .auth-buttons .user-info {
+            color: #333;
+            font-size: 0.9rem;
+            margin-right: 15px;
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $('.slides').slick({
+                centerMode: true,
+                centerPadding: '100px',
+                dots:true,
+                arrows : true, 		// 옆으로 이동하는 화살표 표시 여부
+                slidesToShow: 1,               // 한 화면에 보여질 컨텐츠 개수
+                autoplay: true,               // 자동 슬라이드
+                autoplaySpeed: 3000,          // 자동슬라이드 (in milliseconds)
+                prevArrow: '<button class="slick-prev">◀</button>', // 이전 버튼
+                nextArrow: '<button class="slick-next">▶</button>', // 다음 버튼
+                responsive: [
+                    {
+                        breakpoint: 768,    //화면 사이즈 768px
+                        settings: {
+                            arrows: false,
+                            centerMode: true,
+                            centerPadding: '20px',
+                            slidesToShow: 1
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            arrows: false,
+                            centerMode: true,
+                            centerPadding: '10px',
+                            slidesToShow: 1
+                        }
+                    }
+                ]
+            });
+            $('.slides').on('mouseleave', function() {  //마우스 벗어나고 다시 시작, 이거 안하면 너무 오래걸림
+                $(this).slick('slickPlay');
+            });
+        });
+    </script>
+</head>
+<body>
+<!-- Header Section -->
+<header>
+    <a href="/index"><button style="border: none; background-color: transparent;">
+        <img src="/img/logo/logo.png" alt="Logo">
+    </button></a>
+    <nav>
+        <ul>
+
+            <li><a href="/novel/list" th:href="@{/novel/list}">소설 목록 보기</a></li>
+            <li><a href="/board/freelist/page/1">자유 게시판</a></li>
+            <li><a href="/ws/chat" th:href="@{/ws/rooms}">채팅목록</a></li>
+            <li><a th:href="@{|/profile/${nickname}|}">마이페이지</a></li>
+            <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
+                <li>관리자 기능</li>
+                <ul>
+                    <li><a href="/usermanager">회원 관리</a></li>
+                    <li><a href="/index/bannerList">배너 관리</a></li>
+                </ul>
+            </div>
+        </ul>
+    </nav>
+    <div class="auth-buttons">
+        <div class="buttons">
+            <p sec:authorize="!isAuthenticated()">
+                <!-- Login/Signup Buttons -->
+                <a href="/loginForm" th:href="@{/loginForm}" class="button">로그인</a>
+                <a href="/signup" th:href="@{/join}" class="button">회원가입</a>
+            </p>
+        </div>
+        <div sec:authorize="isAuthenticated()">
+            <a th:href="@{|/pp/payment|}">포인트 충전</a>
+            <a href="/logout"><button type="button">로그아웃</button></a>
+
+        </div>
+    </div>
+</header>
+
+<!-- Main Section -->
+<main>
+    <div class="slidewrap">
+
+        <div class="slides">
+            <div th:each="novel : ${list}"  class="section1 slide" >
+                <div class="slide-con">
+                    <picture class="img-box">
+                        <a th:href="|/novel/detail/${novel.nv_id}|"><img th:src="@{'/img/cover/' + ${novel.cover_path}}" alt="커버 이미지"></a>
+                    </picture>
+                    <div class="slide-txt">
+                        <h2 class="txt-tt">[[${novel.nv_title}]]</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- Footer Section -->
+<footer>
+    <p>&copy; 2024 Penorama. All rights reserved.</p>
+</footer>
+
+<!-- Optional Scripts -->
+<script th:src="@{/js/scripts.js}"></script>
+</body>
+</html>

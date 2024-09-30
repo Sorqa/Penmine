@@ -1,0 +1,20 @@
+package com.test.index;
+
+import com.test.novel.NovelVO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Slf4j
+@Service
+public class IndexService {
+    @Autowired
+    IndexDAO indexDAO;
+
+    public List<NovelVO> top5Views() {
+        List<NovelVO> list = indexDAO.top5Views();
+        return list;
+    }
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>bannerList</title>
+</head>
+<body>
+<button>등록</button>
+<table>
+    <tr><th>번호</th><th>제목</th><th>노출시작 일자</th><th>노출종료 일자</th><th>노출종료 일자</th><th>생성일시</th><th>수정일시</th><th>Action</th></tr>
+    <tr th:each="l, iterStat :${bannerList}" th:if="${bannerLst != null}">
+        <td th:text="${bannerList.total - (iterStat.index + bannerList.pageSize * (bannerList.pageNum - 1))}"></td> <!-- 번호 -->
+        <td th:text="${l.title}"></td>
+        <td th:text="${l.start}"></td>
+        <td th:text="${l.end}"></td>
+        <td th:text="${l.create}"></td>
+        <td th:text="${l.update}"></td>
+        <td>
+            <a th:href="|/index/banner/editForm/${l.no}|"><button>수정</button></a>
+            <a th:href="|/index/banner/delete/${l.no}|"><button>삭제</button></a>
+        </td>
+    </tr>
+
+</table>
+</body>
+</html>

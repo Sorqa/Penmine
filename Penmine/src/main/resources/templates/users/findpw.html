@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>findpw</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <style>
+
+        #resultSection {
+            display: none; /* 초기에는 결과 섹션을 숨김 */
+            margin-top: 20px;
+        }
+        #formSection {
+            display: block; /* 초기에는 폼 섹션을 보임 */
+        }
+        #timer {
+            margin-top: 10px;
+            color: red;
+            display: block; /* 처음에 숨김 */
+        }
+    </style>
+</head>
+<body>
+<header>
+    <ul>
+        <li><a href="/findid">아이디 찾기</a></li>
+        <li><a href="/findpwForm">비밀번호 찾기</a></li>
+    </ul>
+</header>
+<h2></h2>
+<form id="formSection">
+    <h2>비밀번호 찾기</h2>
+    <p>본인확인 이메일 주소와 입력한 이메일 주소가 같아야, 인증번호를 받을 수 있습니다</p>
+    <div>
+        <label for="username">이름</label>
+        <input type="text" name="username" id="username">
+    </div>
+    <div>
+        <label for="email">이메일 주소</label>
+        <input type="text" name="email" id="email" maxlength="50">
+        <button type="button" onclick="receivenumber();">인증번호 받기</button>
+    </div>
+    <input type="text" name="certificate_number" id="certificate_number" placeholder="인증번호 6자리 숫자 입력"
+           disabled>
+    <div id="timer"></div>
+</form>
+<button type="button" id="nextButton" onclick="next();">다음</button>
+
+<div id="resultSection" style="display: none;">
+    <h3>비밀번호 재설정</h3>
+    <p>비밀번호를 변경해 주세요.
+        다른 아이디나 사이트에서 사용한 적 없는 안전한 비밀번호로 변경해 주세요.</p>
+    <div>
+        <p></p>
+        <input type="password" name="newpwd" id="newpwd" placeholder="새 비밀번호">
+        <input type="password" name="newpwdok" id="newpwdok" placeholder="새 비밀번호 확인">
+    </div>
+
+    <button type="button" onclick="saveNewPwd();">확인</button>
+</div>
+
+
+<script type="text/javascript">
+    let timerInterval;
+    var savedUserId = null;
+
+    function startTimer(duration) {
+        var timerDisplay = document.getElementById('timer');
+        var certificateInput = document.getElementById('certificate_number');
+        var timeRemaining = duration;
+
+        certificateInput.disabled = false; // 인증번호 입력 가능
+
+        console.log('타이머 시작: ' + duration + '초');
+
+        // 매초마다 타이머 업데이트
+        timerInterval = setInterval(function () {
+            let minutes = Math.floor(timeRemaining / 60);
+            let seconds = timeRemaining % 60;
+
+            // 2자리수로 표시
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+
+            timerDisplay.textContent = `${minutes}:${seconds}`;
+
+            // 시간이 끝나면 타이머 멈추고 "시간 초과" 표시, 입력 비활성화
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                timerDisplay.textContent = "시간이 초과되었습니다."; // 타이머는 계속 보이게 함
+                certificateInput.disabled = true; // 입력 비활성화
+                localStorage.removeItem('timeRemaining'); // 로컬 스토리지에서 제거
+            } else {
+                // 남은 시간 저장
+                localStorage.setItem('timeRemaining', timeRemaining);
+            }
+
+            timeRemaining -= 1;
+        }, 1000);
+    }
+
+
+    // 페이지 로드 시 남은 시간 불러오기
+    window.onload = function () {
+        // Check if this is the first visit to the page
+        /*
+        const firstVisit = localStorage.getItem('firstVisit');
+
+        if (firstVisit) {
+          const savedTime = localStorage.getItem('timeRemaining');
+          if (savedTime) {
+            // 이전 타이머가 활성화되어 있으면, 타이머를 초기화
+            clearInterval(timerInterval);
+            startTimer(parseInt(savedTime));
+          }
+        } else {
+          // Set the first visit flag in local storage
+          localStorage.setItem('firstVisit', 'true');
+        }*/
+        const currentUrl = window.location.href;
+
+        // URL이 "http://localhost/findid"인 경우
+        if (currentUrl === "http://localhost/findpw") {
+
+            localStorage.removeItem('timeRemaining'); //
+        } else {
+            // 다른 URL에서는 저장된 시간 불러오기
+            const savedTime = localStorage.getItem('timeRemaining');
+            if (savedTime) {
+                startTimer(parseInt(savedTime));
+            }
+        }
+    };
+
+    function emailCheck(email_address) {
+        var email_regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/i;
+        return email_regex.test(email_address);
+    }
+
+    function receivenumber() {
+        var username = document.getElementById('username').value;
+        var emailInput = document.getElementById('email');
+        var email = emailInput.value;
+
+        if (!username) {
+            alert('이름을 입력해주세요.');
+            return;
+        }
+        if (!email) {
+            alert('이메일을 입력해주세요.');
+            return;
+        }
+
+        if (emailCheck(email)) {
+            var obj = {
+                username: username,
+                email: email
+            };
+
+            $.ajax({
+                url: '/scanNameAndEmail',
+                method: 'POST',
+                cache: false,
+                contentType: 'application/json',
+                data: JSON.stringify(obj),
+                dataType: 'json',
+                success: function (res) {
+                    alert('인증번호를 발송했습니다. ' +
+                        '인증번호가 오지 않으면 입력하신 정보가 회원정보와 일치하는지 확인해 주세요');
+                    document.getElementById('certificate_number').disabled = false;
+                    if (timerInterval) {
+                        clearInterval(timerInterval);
+                        localStorage.removeItem('timeRemaining'); // Clear the saved time
+                    }
+
+                    startTimer(300); // 5분(300초) 타이머 시작
+                    if (res.exist > 0) {
+                        $.ajax({
+                            url: '/mail/testpw/' + encodeURIComponent(email) + "/" + encodeURIComponent(username),
+                            method: 'GET',
+                            cache: false,
+                            success: function (res) {
+                                // 성공 응답 처리
+                            },
+                            error: function (xhr, status, err) {
+                                alert('Error: ' + err);
+                            }
+                        });
+                    }
+                },
+                error: function (xhr, status, err) {
+                    alert('uperr: ' + err);
+                }
+            });
+        } else {
+            alert('이메일 형식이 잘못 되었습니다.');
+        }
+    }
+
+    document.getElementById('certificate_number').addEventListener('input', function () {
+        var certificate_number = this.value;
+
+        if (isNaN(certificate_number)) {
+            alert('숫자를 입력해 주세요.');
+            this.value = '';
+        }
+    });
+
+    function next() {
+        var certificate_number = document.getElementById("certificate_number").value.trim();
+        var username = document.getElementById('username').value;
+        var email = document.getElementById('email').value;
+        var obj = {
+            username : username,
+            email : email,
+            certificate_number : certificate_number
+        };
+
+        $.ajax({
+            url: '/verifyAuthCode',
+            method: 'POST',
+            contentType: 'application/json',
+            data:  JSON.stringify(obj),
+            success: function (res) {
+                if (res.valid) {
+                    alert('인증번호가 확인되었습니다.');
+                    // 폼과 버튼을 숨기고 결과 섹션을 보임
+                    document.getElementById('formSection').style.display = 'none';
+                    document.getElementById('nextButton').style.display = 'none';
+                    document.getElementById('resultSection').style.display = 'block';
+
+                    // 유저 정보가 있으면 화면에 표시
+                    if (res.user) {
+                        document.querySelector('#resultSection p').innerText = '아이디 : ' + res.user.userid;
+                        savedUserId =  res.user.userid;
+                    }
+                } else {
+                    alert('인증번호가 올바르지 않습니다.');
+                }
+            },
+            error: function (xhr, status, err) {
+                alert('서버 오류: ' + err);
+            }
+        });
+    }
+
+    function newPwdCheck(newpwd){
+        var newpwd_regex = /^[a-zA-Z0-9._-]{2,}$/i;
+        return newpwd_regex.test(newpwd);
+    }
+    function saveNewPwd() {
+        var newpwd = document.getElementById('newpwd').value;
+        var newpwdok = document.getElementById('newpwdok').value;
+
+        if(!newpwd){
+            alert('새 비밀번호를 입력하세요.');
+        }
+        if(!newpwdok){
+            alert('새 비밀번호 확인을 입력해 주세요.');
+        }
+
+        if(newPwdCheck(newpwd)){
+            if(newpwd === newpwdok){
+                var obj = {
+                    newpwd : newpwd,
+                    savedUserId : savedUserId,
+                };
+
+                $.ajax({
+                    url: '/updatepwdByID',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data:  JSON.stringify(obj),
+                    success: function (res) {
+                        if (res.ok>0) {
+                            alert('비밀번호가 수정되었습니다');
+                            location.href="/index";
+                        } else {
+                            alert('인증번호가 올바르지 않습니다.');
+                        }
+                    },
+                    error: function (xhr, status, err) {
+                        alert('서버 오류: ' + err);
+                    }
+                });
+            }else{
+                alert('새 비밀번호와 비밀번호 확인이 일치하지 않습니다.')
+                alert('새 비밀번호'+newpwd);
+                alert('비밀번호 확인'+newpwdok);
+            }
+        }else{
+            alert('숫자,영문,특수문자만 사용 가능합니다');
+        }
+
+    }
+</script>
+</body>
+</html>

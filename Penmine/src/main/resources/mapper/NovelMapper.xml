@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.test.novel.NovelMapper">
+    <!-- 소설 추가 -->
+    <insert id="addNovel" parameterType="NovelVO" useGeneratedKeys="true" keyProperty="nv_id" keyColumn="nv_id">
+        INSERT INTO novels (nv_id, nv_title, nv_desc, userno, created_at, updated_at, is_adult, is_secret, cover_path)
+        VALUES (NV_SEQ.NEXTVAL, #{nv_title}, #{nv_desc}, #{userno}, SYSDATE, SYSDATE, #{is_adult}, #{is_secret}, #{cover_path})
+    </insert>
+
+
+    <!-- 카테고리 추가 -->
+    <insert id="addNovelCategory" parameterType="map">
+        INSERT INTO nvctg_list (nv_id, nvctg_id)
+        VALUES (#{nv_id}, (SELECT nvctg_id FROM nvctg WHERE nvctg_name = #{nvctg_name}))
+    </insert>
+
+    <!-- 태그 ID 가져오기 -->
+    <select id="getTagId" resultType="Integer" parameterType="String">
+        SELECT nvtag_id
+        FROM nvtag
+        WHERE nvtag_name = #{tagName}
+    </select>
+
+    <!-- 태그 생성 -->
+    <insert id="createTag" parameterType="String">
+        INSERT INTO nvtag (nvtag_id, nvtag_name)
+        VALUES (NVTAG_SEQ.NEXTVAL, #{tagName})
+    </insert>
+
+    <!-- 새로 생성된 태그 ID 조회 -->
+    <select id="getLastInsertTagId" resultType="Integer">
+        SELECT NVTAG_SEQ.CURRVAL FROM dual
+    </select>
+
+    <!-- 태그 생성 -->
+    <insert id="insertTag" parameterType="map">
+        INSERT INTO nvtag_list (nv_id, nvtag_id)
+        VALUES (#{nv_id}, #{nvtag_id})
+    </insert>
+
+</mapper>
