@@ -29,7 +29,7 @@ public class NovelService {
     @Autowired
     private NovelMapper novelMapper;
 
-    private final String savePath = "c:" + File.separator + "penorama_test" + File.separator + "Penorama"
+    private final String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
             + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static"
             + File.separator + "img" + File.separator + "epfiles";
 
@@ -64,7 +64,7 @@ public class NovelService {
 
     public int addNovel(NovelVO nv, MultipartFile file, HttpServletRequest request) throws IOException {
         // 파일 저장 로직
-        String fpath = "c:" + File.separator + "penorama_test" + File.separator + "Penorama"
+        String fpath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
                 + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "cover";
         UUID uuid = UUID.randomUUID();
         String coverPath = uuid.toString() + file.getOriginalFilename();
@@ -170,9 +170,8 @@ public class NovelService {
 
     // 파일 업로드 처리 로직
     private void handleFileUpload(NovelVO nv, MultipartFile file, String originalCover) throws IOException {
-        String fpath = "c:" + File.separator + "penorama_test" + File.separator + "Penorama"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources"
-                + File.separator + "static" + File.separator + "img" + File.separator + "cover";
+        String fpath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
+                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "cover";
 
         if (file != null && !file.isEmpty()) {
             String newCoverPath = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();

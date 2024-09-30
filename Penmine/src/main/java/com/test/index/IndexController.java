@@ -45,6 +45,7 @@ public class IndexController {
     public String denied(Model model) {
         return "index/denied";
     }
+
     @GetMapping("/bannerList")
     public String bannerList(Model model) {
 
