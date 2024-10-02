@@ -17,4 +17,16 @@ public class IndexService {
         List<NovelVO> list = indexDAO.top5Views();
         return list;
     }
+
+    public String getNicknameByEmail(String email) {
+        return indexDAO.getNicknameByEmail(email);
+    }
+
+    public int getUserno(String userid) {
+        return indexDAO.getUserno(userid);
+    }
+
+    public int getUsernoByEmail(String email) {
+        return indexDAO.getUsernoByEmail(email);
+    }
 }

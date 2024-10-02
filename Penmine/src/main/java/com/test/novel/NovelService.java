@@ -1,15 +1,19 @@
 package com.test.novel;
 
+import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
+import java.time.LocalDate;
 import java.util.*;
 
 @Slf4j
@@ -29,38 +34,61 @@ public class NovelService {
     @Autowired
     private NovelMapper novelMapper;
 
+    @Autowired
+    private CacheManager cacheManager;
+    private static final String NOVEL_CACHE_NAME = "novelCache";
+
     private final String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
             + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static"
             + File.separator + "img" + File.separator + "epfiles";
 
     public int getUserno() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetails) {
-            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            String username = userDetails.getUsername();
 
-            // 데이터베이스에서 userno를 가져오는 코드가 필요
-            return novelDAO.getUserno(username);
-        } else {
-            // 로그인된 사용자가 없는 경우 처리
-            return -1;
+        if (authentication != null) {
+            Object principal = authentication.getPrincipal();
+
+            if (principal instanceof UserDetails) {
+                UserDetails userDetails = (UserDetails) principal;
+                String username = userDetails.getUsername();
+
+                // Fetch userno from the database using username
+                return novelDAO.getUserno(username);
+            }else if (principal instanceof OAuth2User) {
+                OAuth2User oAuth2User = (OAuth2User) principal;
+
+                // Retrieve user attributes
+                Map<String, Object> attributes = oAuth2User.getAttributes();
+                String email = null;
+
+                // Kakao email extraction
+                if (attributes.containsKey("kakao_account")) {
+                    Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
+                    email = (String) kakaoAccount.get("email");
+
+                    // Naver email extraction
+                } else if (attributes.containsKey("response")) {
+                    Map<String, Object> naverResponse = (Map<String, Object>) attributes.get("response");
+                    email = (String) naverResponse.get("email");
+
+                    // Google email extraction
+                } else if (attributes.containsKey("email")) {
+                    email = (String) attributes.get("email");
+                }
+
+                // Log the extracted email
+                log.info("이메일: " + email);
+
+                // Return user number by email
+                if (email != null) {
+                    return novelDAO.getUsernoByEmail(email);
+                }
+            }
+
         }
+        // No authenticated user or userno found
+        return -1;
     }
-
-    /*public int addNovel(NovelVO nv, MultipartFile file,
-                        HttpServletRequest request) throws IOException {
-
-        String fpath = "c:" + File.separator + "penorama_test" + File.separator + "Penorama"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "cover";
-
-        UUID uuid = UUID.randomUUID();
-        String cover_path = UUID.randomUUID().toString() + file.getOriginalFilename();
-        file.transferTo(new File(fpath + "/" + cover_path ));
-
-        nv.setCover_path(cover_path);
-        nv.setUserno(getUserno());
-        return novelDAO.addNovel(nv);
-    }*/
 
     public int addNovel(NovelVO nv, MultipartFile file, HttpServletRequest request) throws IOException {
         // 파일 저장 로직
@@ -323,5 +351,45 @@ public class NovelService {
         } else {
             return novelDAO.addNvSubscribe(nvId, userno);
         }
+    }
+
+    public List<EpisodeVO> getEpListSortedByLatest(int nvId) {
+        return novelDAO.getEpListSortedByLatest(nvId);
+    }
+
+    public List<EpisodeVO> getEpListSortedByFirst(int nvId) {
+        return novelDAO.getEpListSortedByFirst(nvId);
+    }
+
+    public void addViewHistory(EpisodeVO ev) {
+        ViewHistoryVO viewHistory = new ViewHistoryVO();
+        viewHistory.setEp_id(ev.getEp_id());
+        viewHistory.setNv_id(ev.getNv_id());
+        viewHistory.setUserno(getUserno());
+
+        UserVO user = novelDAO.getUserByNo(getUserno());
+        int birthYear = user.getBirth().getYear();
+        int currentYear = LocalDate.now().getYear();
+        int age = currentYear - birthYear;
+        log.info("히스토리 나이");
+        viewHistory.setAge(age);
+        viewHistory.setGender(user.getGender());
+
+        novelDAO.addViewHistory(viewHistory);
+    }
+
+    // 카테고리별 신작과 인기 소설을 가져오는 메서드
+    public List<NovelVO> getNovelsByCategory(String category, boolean isNew) {
+        Cache cache = cacheManager.getCache(NOVEL_CACHE_NAME);
+        String cacheKey = isNew ? "newNovels_" + category : "currentNovels_" + category;
+
+        List<NovelVO> novels = cache.get(cacheKey, List.class);
+
+        if (novels == null) {
+            novels = isNew ? novelDAO.getNewNovelsByCategory(category) : novelDAO.getCurrentNovelsByCategory(category);
+            cache.put(cacheKey, novels);
+        }
+        log.info("노블보내기전");
+        return novels;
     }
 }

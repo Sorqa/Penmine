@@ -1,8 +1,10 @@
 package com.test.novel;
 
+import com.test.users.UserVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
 import java.util.Map;
 
 @Mapper
@@ -26,4 +28,20 @@ public interface NovelMapper {
     Integer getLastInsertTagId();
 
     void insertTag(Map<String, Integer> tags);
+
+    int getUsernoByEmail(String email);
+
+    List<EpisodeVO> getEpListSortedByLatest(int nvId);
+
+    List<EpisodeVO> getEpListSortedByFirst(int nvId);
+
+    void addViewHistory(ViewHistoryVO viewHistory);
+
+    List<NovelVO> getNewNovelsByCategory(String category);
+
+    List<NovelVO> getCurrentNovelsByCategory(String category);
+
+    List<String> getAllCategories();
+
+    UserVO getUserByNo(int userno);
 }

@@ -105,10 +105,10 @@ public class UserController {
         return "redirect:/loginForm";  // 가입 후 로그인 페이지로 리다이렉트
     }
 
-    @GetMapping("/profile/{nickname}")
-    public String profile(@PathVariable("nickname") String nickname, Model model) {
+    @GetMapping("/profile/{no}")
+    public String profile(@PathVariable("no") int userno, Model model) {
         // 사용자 정보 조회
-        int userno = userService.getUserno(nickname);
+        String nickname = userService.getNicknameByNo(userno);
         model.addAttribute("nickname", nickname);
         // 구독한 소설 목록 조회
         List<NovelVO> subscribedNovels = userService.getSubscribedNovels(userno);

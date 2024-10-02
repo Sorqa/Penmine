@@ -188,6 +188,40 @@
                     }
                 });
             });
+
+            // 정렬 버튼 클릭 이벤트
+            $('.sort-btn').click(function() {
+                const sortType = $(this).attr('id') === 'sort-latest' ? 'latest' : 'first';
+                const nv_id = $(this).data('nv-id'); // nv_id를 가져옵니다.
+                $.ajax({
+                    url: '/novel/sortEpisodes',
+                    method: 'GET',
+                    data: {
+                        sortType: sortType,
+                        nv_id: nv_id
+                    },
+                    success: function(response) {
+                        // 테이블 내용 업데이트
+                        const tbody = $('.episode-table tbody');
+                        tbody.empty();
+                        response.eplist.forEach(ep => {
+                            tbody.append(`
+                        <tr>
+                            <td>${ep.ep_id}</td>
+                            <td><a href="/novel/episode/${ep.ep_id}">${ep.ep_title}</a></td>
+                            <td>${ep.ep_date}</td>
+                            <td>${ep.ep_views}</td>
+                            <td>${ep.commentCount}</td>
+                        </tr>
+                    `);
+                        });
+                    },
+                    error: function() {
+                        alert('에피소드 정렬에 실패했습니다.');
+                    }
+                });
+            });
+
         });
     </script>
 </head>
@@ -245,6 +279,12 @@
             <th>댓글수</th>
         </tr>
         </thead>
+
+        <div class="sort-buttons">
+            <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
+            <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
+        </div>
+
         <tbody>
         <tr th:each="ep:${eplist}">
             <td>[[${ep.ep_id}]]</td>

@@ -62,14 +62,16 @@ public class JdbcSecurityConfig {
         http
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/resources/**", "/img/**", "/image/cover/*", "/pp/*", "/adult/**").permitAll()  // 정적 리소스 접근 허용
-                        .requestMatchers("/", "/novel/list", "/novel/detail/*", "/novel/episode/*",
+                        .requestMatchers("/", "/novel/list", "/novel/detail/*",
                                 "/novel/comments/*","/novel/reply/*", "/index", "/join", "/novel/display", "/index/denied", "/logout", "/ws/chat",  "/ws/in", "/board/display", "/board/deleteImg", "/board/freelist/page/*", "/board/detail/*", "/board/replylist/page/*", "/board/list/*", "/board/liked/*","/loginSession","/board/best/page/*","board/search/*", "board/list/*",
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
                                 "/findid","/findpw", "/scanNameAndEmail","/mail/test/*/*","/verifyAuthCode",
-                                "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID").permitAll()
+                                "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
+                                "/novel/category").permitAll()
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/ws/chat", "/ws/**", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
-                                "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*").hasAnyRole("USER", "ADMIN", "MASTER")
+                                "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
+                                "/novel/episode/*").hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다
                 )
                 .csrf(csrfConf -> csrfConf.disable())

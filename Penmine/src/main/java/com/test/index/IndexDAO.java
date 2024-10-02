@@ -15,4 +15,16 @@ public class IndexDAO {
     public List<NovelVO> top5Views() {
         return indexMapper.top5Views();
     }
+
+    public String getNicknameByEmail(String email) {
+        return indexMapper.getNicknameByEmail(email);
+    }
+
+    public int getUserno(String userid) {
+        return indexMapper.getUserno(userid);
+    }
+
+    public int getUsernoByEmail(String email) {
+        return indexMapper.getUsernoByEmail(email);
+    }
 }

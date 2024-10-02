@@ -1,16 +1,25 @@
 package com.test.novel;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-
+@Slf4j
 @Service
 public class NTimeService {
     @Autowired
     private NovelDAO novelDAO;
+    @Autowired
+    private CacheManager cacheManager;
+
+    private static final String NOVEL_CACHE_NAME = "novelCache";
 
     // IP와 에피소드 ID에 대한 마지막 조회 시간을 저장하는 맵
     private Map<String, LocalDateTime> viewRecords = new HashMap<>();
@@ -50,5 +59,21 @@ public class NTimeService {
             return success;
         }
         return false; // 조회 불가
+    }
+
+    // 5분마다 캐시에 카테고리별 신작과 인기 소설 업데이트
+    @Scheduled(fixedRate = 300000) // 5분마다 실행
+    public void updateNovelCache() {
+        List<String> categories = novelDAO.getAllCategories();
+        log.info("categories: {}", categories);
+        Cache cache = cacheManager.getCache(NOVEL_CACHE_NAME);
+
+        for (String category : categories) {
+            List<NovelVO> newNovels = novelDAO.getNewNovelsByCategory(category);
+            List<NovelVO> currentNovels = novelDAO.getCurrentNovelsByCategory(category);
+            log.info("업데이트");
+            cache.put("newNovels_" + category, newNovels);
+            cache.put("currentNovels_" + category, currentNovels);
+        }
     }
 }

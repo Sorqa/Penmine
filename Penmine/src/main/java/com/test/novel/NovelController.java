@@ -287,4 +287,25 @@ public class NovelController {
         return response;
     }
 
+    @GetMapping("sortEpisodes")
+    public ResponseEntity<Map<String, Object>> sortEpisodes(@RequestParam String sortType, @RequestParam int nv_id) {
+        List<EpisodeVO> eplist;
+
+        if ("latest".equals(sortType)) {
+            eplist = novelService.getEpListSortedByLatest(nv_id); // 최신순 정렬 메소드
+        } else {
+            eplist = novelService.getEpListSortedByFirst(nv_id); // 1화부터 정렬 메소드
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("eplist", eplist);
+        return ResponseEntity.ok(response);
+    }
+
+    // 카테고리별 신작 또는 인기 소설을 가져오는 엔드포인트
+    @GetMapping("/category")
+    @ResponseBody
+    public List<NovelVO> getNovelsByCategory(@RequestParam String category, @RequestParam boolean isNew) {
+        return novelService.getNovelsByCategory(category, isNew);
+    }
 }

@@ -40,4 +40,81 @@
         VALUES (#{nv_id}, #{nvtag_id})
     </insert>
 
+    <!--ouath2인증 이메일로 유저번호-->
+    <select id="getUsernoByEmail" parameterType="String" >
+        SELECT userno FROM users WHERE email = #{email}
+    </select>
+
+    <select id="getEpListSortedByLatest" resultType="com.test.novel.EpisodeVO">
+        SELECT ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views, COUNT(co.ep_id) AS commentCount
+        FROM episode ev
+                 LEFT JOIN comments co ON ev.ep_id = co.ep_id
+                 JOIN Novels nv ON ev.nv_id = nv.nv_id
+        WHERE nv.nv_id = #{nvId}
+        GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views
+        ORDER BY ev.ep_id DESC
+    </select>
+
+    <select id="getEpListSortedByFirst" resultType="com.test.novel.EpisodeVO">
+        SELECT ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views, COUNT(co.ep_id) AS commentCount
+        FROM episode ev
+                 LEFT JOIN comments co ON ev.ep_id = co.ep_id
+                 JOIN Novels nv ON ev.nv_id = nv.nv_id
+        WHERE nv.nv_id = #{nvId}
+        GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views
+        ORDER BY ev.ep_id
+    </select>
+
+    <insert id="addViewHistory" parameterType="com.test.novel.ViewHistoryVO">
+        INSERT INTO view_history (userno,nv_id,ep_id,age,gender,rdate)
+        VALUES (#{userno},#{nv_id},#{ep_id},#{age},#{gender},SYSDATE)
+    </insert>
+
+    <select id="getNewNovelsByCategory" parameterType="String" resultType="com.test.novel.NovelVO">
+        <![CDATA[
+        SELECT *
+        FROM (
+                 SELECT n.*, COALESCE(totalViews.total_views, 0) AS totalViews
+                 FROM novels n
+                          JOIN nvctg_list nl ON n.nv_id = nl.nv_id
+                          JOIN nvctg nc ON nl.nvctg_id = nc.nvctg_id
+                          LEFT JOIN (
+                     SELECT e.nv_id, SUM(e.ep_views) AS total_views
+                     FROM episode e
+                     GROUP BY e.nv_id
+                 ) totalViews ON n.nv_id = totalViews.nv_id
+                 WHERE nc.nvctg_name = #{category}
+                 ORDER BY n.created_at DESC
+             )
+        WHERE ROWNUM <= 6
+
+        ]]>
+    </select>
+
+    <select id="getCurrentNovelsByCategory" parameterType="String" resultType="com.test.novel.NovelVO">
+        <![CDATA[
+        SELECT n.*, latest.totalViews
+        FROM novels n
+                 JOIN (
+            SELECT e.nv_id,
+                   MAX(e.ep_date) AS latest_ep_date,
+                   COALESCE(SUM(e.ep_views), 0) AS totalViews
+            FROM episode e
+                     JOIN nvctg_list nl ON e.nv_id = nl.nv_id
+                     JOIN nvctg nc ON nl.nvctg_id = nc.nvctg_id
+            WHERE nc.nvctg_name = #{category}
+            GROUP BY e.nv_id
+        ) latest ON n.nv_id = latest.nv_id
+        WHERE ROWNUM <= 6
+        ORDER BY latest.latest_ep_date DESC
+        ]]>
+    </select>
+
+    <select id="getAllCategories" resultType="String">
+        SELECT nvctg_name FROM nvctg
+    </select>
+
+    <select id="getUserByNo" resultType="com.test.users.UserVO">
+        SELECT * FROM users WHERE userno=#{userno}
+    </select>
 </mapper>

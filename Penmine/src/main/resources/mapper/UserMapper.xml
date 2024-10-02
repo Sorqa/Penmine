@@ -65,4 +65,8 @@
     <update id="updatepwdByID" parameterType="String">
         UPDATE users SET password = #{encodedPwd} WHERE userid = #{savedUserId}
     </update>
+
+    <select id="getNicknameByNo" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{userno}
+    </select>
 </mapper>

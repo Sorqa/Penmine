@@ -1,5 +1,6 @@
 package com.test.novel;
 
+import com.test.users.UserVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,6 +17,8 @@ import java.util.Map;
 public class NovelDAO {
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private NovelMapper novelMapper;
 
     public int addNovel(NovelVO nv) {
         String sql = "INSERT INTO novels (nv_id, nv_title, nv_desc, userno, created_at, updated_at, is_adult, is_secret, cover_path)"
@@ -34,7 +37,7 @@ public class NovelDAO {
         }, keyHolder);
 
         String sql2 = "INSERT INTO nvctg_list (nv_id, nvctg_id)"
-                     + "VALUES (? , (SELECT nvctg_id FROM nvctg WHERE nvctg_name = ? ))";
+                + "VALUES (? , (SELECT nvctg_id FROM nvctg WHERE nvctg_name = ? ))";
         jdbcTemplate.update(sql2, keyHolder.getKey().intValue(), nv.getNvctg_name());
 
         for (String tagName : nv.getNvtag_name()) {
@@ -61,48 +64,48 @@ public class NovelDAO {
         } return nvtag_id;
     }
 
-   /* public List<NovelVO> getList() {
-        String sql = "SELECT * FROM novels nv JOIN users u ON nv.userno = u.userno WHERE is_secret = 0";
-        List<NovelVO> list = jdbcTemplate.query(sql, (rs, i) ->
-                new NovelVO(rs.getInt("nv_id"), rs.getString("nv_title"), rs.getString("nv_desc"), rs.getString("nickname"), rs.getDate("updated_at"), rs.getInt("is_adult"), rs.getInt("is_secret"), rs.getString("cover_path")));
+    /* public List<NovelVO> getList() {
+         String sql = "SELECT * FROM novels nv JOIN users u ON nv.userno = u.userno WHERE is_secret = 0";
+         List<NovelVO> list = jdbcTemplate.query(sql, (rs, i) ->
+                 new NovelVO(rs.getInt("nv_id"), rs.getString("nv_title"), rs.getString("nv_desc"), rs.getString("nickname"), rs.getDate("updated_at"), rs.getInt("is_adult"), rs.getInt("is_secret"), rs.getString("cover_path")));
+         return list;
+     }*/
+    public List<NovelVO> getList(int userno) {
+        String sql = "SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, " +
+                "u.nickname, " +
+                "(SELECT COUNT(*) FROM novel_subscribe WHERE nv_id = nv.nv_id) AS subscribeCount, " +
+                "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
+                "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
+                "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "FROM novels nv " +
+                "JOIN users u ON nv.userno = u.userno " +
+                "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
+                "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
+                "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "WHERE nv.is_secret = 0 " +
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+
+        List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{userno}, (rs, i) ->
+                new NovelVO(
+                        rs.getInt("nv_id"),
+                        rs.getString("nv_title"),
+                        rs.getString("nv_desc"),
+                        rs.getString("nickname"),
+                        rs.getDate("updated_at"),
+                        rs.getInt("is_adult"),
+                        rs.getInt("is_secret"),
+                        rs.getString("cover_path"),
+                        rs.getInt("subscribeCount"),
+                        rs.getInt("isSubscribed"),
+                        rs.getInt("likeCount"),
+                        rs.getInt("commentCount"),
+                        rs.getInt("totalViews")
+                )
+        );
+
         return list;
-    }*/
-   public List<NovelVO> getList(int userno) {
-       String sql = "SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, " +
-               "u.nickname, " +
-               "(SELECT COUNT(*) FROM novel_subscribe WHERE nv_id = nv.nv_id) AS subscribeCount, " +
-               "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
-               "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
-               "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-               "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
-               "FROM novels nv " +
-               "JOIN users u ON nv.userno = u.userno " +
-               "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
-               "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
-               "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
-               "WHERE nv.is_secret = 0 " +
-               "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
-
-       List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{userno}, (rs, i) ->
-               new NovelVO(
-                       rs.getInt("nv_id"),
-                       rs.getString("nv_title"),
-                       rs.getString("nv_desc"),
-                       rs.getString("nickname"),
-                       rs.getDate("updated_at"),
-                       rs.getInt("is_adult"),
-                       rs.getInt("is_secret"),
-                       rs.getString("cover_path"),
-                       rs.getInt("subscribeCount"),
-                       rs.getInt("isSubscribed"),
-                       rs.getInt("likeCount"),
-                       rs.getInt("commentCount"),
-                       rs.getInt("totalViews")
-               )
-       );
-
-       return list;
-   }
+    }
 
 
 
@@ -213,7 +216,8 @@ public class NovelDAO {
                 "LEFT JOIN comments co ON ev.ep_id = co.ep_id " +
                 "JOIN Novels nv ON ev.nv_id = nv.nv_id " +
                 "WHERE nv.nv_id = ? " +
-                "GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views";
+                "GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views " +
+                "ORDER BY ev.ep_id DESC";
 
         List<EpisodeVO> list = jdbcTemplate.query(sql, (rs, i) ->
                 new EpisodeVO(
@@ -239,16 +243,16 @@ public class NovelDAO {
                 "WHERE ep.ep_id = ?";
 
         EpisodeVO ev = jdbcTemplate.queryForObject(sql, (rs, i) ->
-            new EpisodeVO(
-                    rs.getInt("ep_id"),
-                    rs.getInt("nv_id"),
-                    rs.getString("ep_title"),
-                    rs.getString("ep_contents"),
-                    rs.getDate("ep_date"),
-                    rs.getInt("ep_views"),
-                    rs.getInt("is_liked"),
-                    rs.getInt("like_count")
-            ), userno, ep_id);
+                new EpisodeVO(
+                        rs.getInt("ep_id"),
+                        rs.getInt("nv_id"),
+                        rs.getString("ep_title"),
+                        rs.getString("ep_contents"),
+                        rs.getDate("ep_date"),
+                        rs.getInt("ep_views"),
+                        rs.getInt("is_liked"),
+                        rs.getInt("like_count")
+                ), userno, ep_id);
         return ev;
     }
 
@@ -271,9 +275,9 @@ public class NovelDAO {
 
     public boolean editNovel(NovelVO nv) {
         String sql = "UPDATE novels SET is_secret = ?, is_adult = ?, nv_title = ?, " +
-                                        "nv_desc = ?, cover_path = ?, updated_at = ? WHERE nv_id = ?";
+                "nv_desc = ?, cover_path = ?, updated_at = ? WHERE nv_id = ?";
         int rowsAffected = jdbcTemplate.update(sql, nv.getIs_secret(), nv.getIs_adult(), nv.getNv_title(),
-                                                nv.getNv_desc(), nv.getCover_path(), nv.getUpdated_at(), nv.getNv_id());
+                nv.getNv_desc(), nv.getCover_path(), nv.getUpdated_at(), nv.getNv_id());
         return rowsAffected > 0;
     }
 
@@ -435,7 +439,8 @@ public class NovelDAO {
                 "LEFT JOIN users u ON c.userno = u.userno\n" +
                 "LEFT JOIN (SELECT comment_id, 1 AS is_liked FROM comment_likes WHERE userno = ?) l\n" +
                 "ON c.comment_id = l.comment_id\n" +
-                "WHERE c.ep_id = ? AND c.parent_comment_id = 0";
+                "WHERE c.ep_id = ? AND c.parent_comment_id = 0" +
+                "ORDER BY c.comment_id DESC";
         return jdbcTemplate.query(sql, new Object[]{userno, epId}, (rs, rowNum) -> {
             CommentDTO commentDTO = new CommentDTO();
             commentDTO.setCommentId(rs.getInt("comment_id"));
@@ -470,7 +475,8 @@ public class NovelDAO {
                 "LEFT JOIN users u ON c.userno = u.userno\n" +
                 "LEFT JOIN (SELECT comment_id, 1 AS is_liked FROM comment_likes WHERE userno = ?) l\n" +
                 "ON c.comment_id = l.comment_id\n" +
-                "WHERE c.parent_comment_id = ?";  // 대댓글을 가져오기 위해 parent_comment_id로 필터링
+                "WHERE c.parent_comment_id = ? "+  // 대댓글을 가져오기 위해 parent_comment_id로 필터링
+                "ORDER BY c.comment_id";
 
         return jdbcTemplate.query(sql, new Object[]{userno, commentId}, (rs, rowNum) -> {
             CommentDTO commentDTO = new CommentDTO();
@@ -518,5 +524,37 @@ public class NovelDAO {
     public boolean incrementViewCount(int epId) {
         String sql = "UPDATE episode SET ep_views = ep_views + 1 WHERE ep_id = ?";
         return jdbcTemplate.update(sql, epId) > 0;
+    }
+
+    public int getUsernoByEmail(String email) {
+        return novelMapper.getUsernoByEmail(email);
+    }
+
+    public List<EpisodeVO> getEpListSortedByLatest(int nvId) {
+        return novelMapper.getEpListSortedByLatest(nvId);
+    }
+
+    public List<EpisodeVO> getEpListSortedByFirst(int nvId) {
+        return novelMapper.getEpListSortedByFirst(nvId);
+    }
+
+    public void addViewHistory(ViewHistoryVO viewHistory) {
+        novelMapper.addViewHistory(viewHistory);
+    }
+
+    public List<NovelVO> getNewNovelsByCategory(String category) {
+        return novelMapper.getNewNovelsByCategory(category);
+    }
+
+    public List<NovelVO> getCurrentNovelsByCategory(String category) {
+        return novelMapper.getCurrentNovelsByCategory(category);
+    }
+
+    public List<String> getAllCategories() {
+        return novelMapper.getAllCategories();
+    }
+
+    public UserVO getUserByNo(int userno) {
+        return novelMapper.getUserByNo(userno);
     }
 }

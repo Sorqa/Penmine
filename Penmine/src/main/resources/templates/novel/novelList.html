@@ -21,7 +21,7 @@
         }
 
         .novel-card {
-            width: 200px;
+            width: 180px;
             border: 1px solid #ddd;
             border-radius: 8px;
             overflow: hidden;
@@ -35,10 +35,16 @@
             transform: scale(1.05);
         }
 
+        /*
         .novel-card img {
             width: 100%;
             height: 200px;
             object-fit: cover;
+        }*/
+        .novel-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
         }
 
         .novel-title {

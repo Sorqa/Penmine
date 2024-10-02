@@ -191,4 +191,8 @@ public class UserDAO {
     public Integer updatepwdByID(String encodedPwd, String savedUserId) {
         return userMapper.updatepwdByID(encodedPwd,savedUserId);
     }
+
+    public String getNicknameByNo(int userno) {
+        return userMapper.getNicknameByNo(userno);
+    }
 }

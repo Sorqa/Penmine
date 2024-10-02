@@ -216,7 +216,7 @@
                     <button class="like-btn"
                             th:data-id="*{commentId}"
                             th:data-liked="*{isLiked}">
-                        <span th:text="*{isLiked == 1 ? '좋아요 취소' : '좋아요'}"></span>
+                        <span th:text="${isLiked == 1} ? '좋아요 취소' : '좋아요'"></span>
                     </button>
                     <span th:text="*{likeCount}"></span>
                 </td>

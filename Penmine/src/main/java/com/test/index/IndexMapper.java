@@ -10,4 +10,10 @@ import java.util.List;
 @Repository
 public interface IndexMapper {
     List<NovelVO> top5Views();
+
+    String getNicknameByEmail(String email);
+
+    int getUserno(String userid);
+
+    int getUsernoByEmail(String email);
 }

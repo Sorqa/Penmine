@@ -79,4 +79,8 @@ public class UserService {
         map.put("ok",m);
         return map;
     }
+
+    public String getNicknameByNo(int userno) {
+        return userDAO.getNicknameByNo(userno);
+    }
 }
