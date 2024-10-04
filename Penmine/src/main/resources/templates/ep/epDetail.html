@@ -10,6 +10,8 @@
             crossorigin="anonymous"></script>
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -56,22 +58,22 @@
         .like-btn:hover {
             color: white;
         }
+        /*
+                button {
+                    background-color: #28a745;
+                    color: #fff;
+                    border: none;
+                    padding: 10px 15px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 16px;
+                    margin-right: 10px;
+                }
 
-        button {
-            background-color: #28a745;
-            color: #fff;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-right: 10px;
-        }
-
-        button:hover {
-            background-color: #ffffff;
-        }
-
+                button:hover {
+                    background-color: #ffffff;
+                }
+        */
         .info-section {
             margin-bottom: 20px;
         }
@@ -140,6 +142,68 @@
 
     </style>
 
+    <style>
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        #setting {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+
+
+
+        .rating {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .rating__input {
+            display: none; /* 라디오버튼 hide */
+        }
+
+        .rating__label .star-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+            background-image: url("/img/etc/star.png");
+            background-repeat: no-repeat;
+        }
+
+        .rating__label {
+            width: 12px; /* 원본 사이즈/2 */
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .rating__label .star-icon {
+            width: 12px; /* 원본 사이즈/2 */
+            height: 24px;
+            display: block;
+            position: relative;
+            left: 0;
+            background-image: url("/img/etc/star.png");
+            background-repeat: no-repeat;
+        }
+        .rating__label--full .star-icon {
+            background-position: right;
+        }
+        .rating__label--half .star-icon {
+            background-position: left;
+        }
+    </style>
+
     <script>
         $(document).ready(function() {
             $(document).on('click', '.like-btn', function () {
@@ -176,11 +240,23 @@
         <label>소제목</label>
         <span th:text="*{ep_title}"></span>
     </div>
-    <div class="viewer-container">
-        <div id="quillViewer" th:utext="*{ep_contents}">
-            <!-- 이 위치에 서버에서 전달된 HTML 콘텐츠가 삽입됩니다 -->
+    <div>
+        <button onclick="showOverlay()"><i class="fa-solid fa-gear"></i></button>
+        <div id="overlay">
+            <div id="setting">
+
+                <button onclick="hideOverlay()"><i class="fa-solid fa-xmark"></i></button>
+
+            </div>
         </div>
     </div>
+    <div class="viewer-container">
+
+        <div id="quillViewer" th:utext="*{ep_contents}" :style="viewerStyle">
+            <!-- 서버에서 전달된 HTML 콘텐츠가 삽입됩니다 -->
+        </div>
+    </div>
+
     <div>
         <button class="icon-button like-btn"
                 th:data-id="${ev.ep_id}"
@@ -189,6 +265,69 @@
         </button>
         <span class="count" th:text="${ev.likeCount}"></span>
     </div>
+
+    <div class="rating">
+        <!-- Half star for 0.5 -->
+        <label class="rating__label rating__label--half" for="starhalf0.5">
+            <input type="radio" id="starhalf0.5" class="rating__input" name="rating" value="0.5">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Full star for 1 -->
+        <label class="rating__label rating__label--full" for="star1">
+            <input type="radio" id="star1" class="rating__input" name="rating" value="1">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Half star for 1.5 -->
+        <label class="rating__label rating__label--half" for="starhalf1.5">
+            <input type="radio" id="starhalf1.5" class="rating__input" name="rating" value="1.5">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Full star for 2 -->
+        <label class="rating__label rating__label--full" for="star2">
+            <input type="radio" id="star2" class="rating__input" name="rating" value="2">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Half star for 2.5 -->
+        <label class="rating__label rating__label--half" for="starhalf2.5">
+            <input type="radio" id="starhalf2.5" class="rating__input" name="rating" value="2.5">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Full star for 3 -->
+        <label class="rating__label rating__label--full" for="star3">
+            <input type="radio" id="star3" class="rating__input" name="rating" value="3">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Half star for 3.5 -->
+        <label class="rating__label rating__label--half" for="starhalf3.5">
+            <input type="radio" id="starhalf3.5" class="rating__input" name="rating" value="3.5">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Full star for 4 -->
+        <label class="rating__label rating__label--full" for="star4">
+            <input type="radio" id="star4" class="rating__input" name="rating" value="4">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Half star for 4.5 -->
+        <label class="rating__label rating__label--half" for="starhalf4.5">
+            <input type="radio" id="starhalf4.5" class="rating__input" name="rating" value="4.5">
+            <span class="star-icon"></span>
+        </label>
+
+        <!-- Full star for 5 -->
+        <label class="rating__label rating__label--full" for="star5">
+            <input type="radio" id="star5" class="rating__input" name="rating" value="5">
+            <span class="star-icon"></span>
+        </label>
+    </div>
+
     <p>
         <a th:href="@{|/novel/comments/*{ep_id}|}"><button>댓글</button></a>
         <a th:href="|/novel/epedit/*{ep_id}|"><button>에피소드 수정</button></a>
@@ -196,17 +335,174 @@
     </p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
 
 <script>
-    const quill = new Quill('#quillViewer', {
-        modules: {
-            toolbar: false, // 툴바 비활성화
-            clipboard: true // 클립보드 모듈 활성화
+    new Vue({
+        el: '#quillViewer',
+        data: {
+            bgColor: localStorage.getItem('theme') || '#ffffff',
+            fontSize: localStorage.getItem('fontSize') || '16',
+            fontFamily: localStorage.getItem('fontFamily') || 'Arial',
+            lineHeight: localStorage.getItem('lineHeight') || '1.6',
+            bgImage: '',
+            textColor: localStorage.getItem('textColor') || '#000000'
         },
-        theme: 'snow',
-        readOnly: true
+        computed: {
+            viewerStyle() {
+                return {
+                    backgroundColor: this.bgColor,
+                    backgroundImage: this.bgImage,
+                    fontSize: this.fontSize + 'px',
+                    fontFamily: this.fontFamily,
+                    lineHeight: this.lineHeight,
+                    color: this.textColor
+                };
+            },
+        },
     });
+
 </script>
+<script>
+    function showOverlay() {
+        document.getElementById('overlay').style.display = 'block';
+        loadSettingHTML();
+    }
+
+    function hideOverlay() {
+        document.getElementById('overlay').style.display = 'none';
+    }
+
+    function loadSettingHTML() {
+        $.get("/novel/setting", function (response) {
+            $("#setting").html(response);
+        }).fail(function (xhr) {
+            console.error("Error loading setting.html: " + xhr.status);
+        });
+    }
+
+
+    window.addEventListener('message', function(event) {
+        if (event.data) {
+            const {bgColor, fontSize, lineHeight,  fontFamily,textColor} = event.data;
+
+            // Vue 인스턴스에 직접 데이터 업데이트
+            const vueInstance = document.querySelector('#quillViewer').__vue__; // Vue 인스턴스 가져오기
+            if (bgColor.startsWith('url')) {
+                vueInstance.bgImage = bgColor;
+                vueInstance.bgColor = ''; // 배경 색상 초기화
+            } else {
+                vueInstance.bgColor = bgColor;
+                vueInstance.bgImage = ''; // 배경 이미지 초기화
+            }
+
+            vueInstance.fontSize = fontSize;
+            vueInstance.lineHeight = lineHeight;
+            vueInstance.fontFamily = fontFamily;
+            vueInstance.textColor = textColor;
+            // Vue 인스턴스의 computed 속성에 의해 스타일 자동 업데이트
+        }
+    });
+
+    //평점
+    const rateWrap = document.querySelectorAll('.rating'),
+        label = document.querySelectorAll('.rating .rating__label'),
+        input = document.querySelectorAll('.rating .rating__input'),
+        labelLength = label.length,
+        opacityHover = '0.5';
+
+    let stars = document.querySelectorAll('.rating .star-icon');
+
+    checkedRate();
+
+
+    rateWrap.forEach(wrap => {
+        wrap.addEventListener('mouseenter', () => {
+            stars = wrap.querySelectorAll('.star-icon');
+
+            stars.forEach((starIcon, idx) => {
+                starIcon.addEventListener('mouseenter', () => {
+                    if (wrap.classList.contains('readonly') == false) {
+                        initStars(); // 기선택된 별점 무시하고 초기화
+                        filledRate(idx, labelLength);  // hover target만큼 별점 active
+
+                        // hover 시 active된 별점의 opacity 조정
+                        for (let i = 0; i < stars.length; i++) {
+                            if (stars[i].classList.contains('filled')) {
+                                stars[i].style.opacity = opacityHover;
+                            }
+                        }
+                    }
+                });
+
+                starIcon.addEventListener('mouseleave', () => {
+                    if (wrap.classList.contains('readonly') == false) {
+                        starIcon.style.opacity = '1';
+                        checkedRate(); // 체크된 라디오 버튼 만큼 별점 active
+                    }
+                });
+
+                // rate wrap을 벗어날 때 active된 별점의 opacity = 1
+                wrap.addEventListener('mouseleave', () => {
+                    if (wrap.classList.contains('readonly') == false) {
+                        starIcon.style.opacity = '1';
+                    }
+                });
+
+                // readonnly 일 때 비활성화
+                wrap.addEventListener('click', (e) => {
+                    if (wrap.classList.contains('readonly')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    });
+
+    // target보다 인덱스가 낮은 .star-icon에 .filled 추가 (별점 구현)
+    function filledRate(index, length) {
+        if (index <= length) {
+            for (let i = 0; i <= index; i++) {
+                stars[i].classList.add('filled');
+            }
+        }
+    }
+
+    // 선택된 라디오버튼 이하 인덱스는 별점 active
+    function checkedRate() {
+        let checkedRadio = document.querySelectorAll('.rating input[type="radio"]:checked');
+
+
+        initStars();
+        checkedRadio.forEach(radio => {
+            let previousSiblings = prevAll(radio);
+
+            for (let i = 0; i < previousSiblings.length; i++) {
+                previousSiblings[i].querySelector('.star-icon').classList.add('filled');
+            }
+
+            radio.nextElementSibling.classList.add('filled');
+
+            function prevAll() {
+                let radioSiblings = [],
+                    prevSibling = radio.parentElement.previousElementSibling;
+
+                while (prevSibling) {
+                    radioSiblings.push(prevSibling);
+                    prevSibling = prevSibling.previousElementSibling;
+                }
+                return radioSiblings;
+            }
+        });
+    }
+
+    // 별점 초기화 (0)
+    function initStars() {
+        for (let i = 0; i < stars.length; i++) {
+            stars[i].classList.remove('filled');
+        }
+    }
+</script>
+
 </body>
 </html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>뷰어설정</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <style>
+    .option {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .label {
+      flex: 1;
+      color: gray;
+    }
+    .active {
+      font-weight: bold;
+      color: black;
+    }
+    .value {
+      margin: 10px;
+    }
+    button {
+      cursor: pointer;
+    }
+    .theme {
+      display: flex;
+      margin: 10px 0;
+    }
+    .theme-button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid gray;
+      margin-right: 5px;
+      cursor: pointer;
+    }
+    .theme.active {
+      border: 2px solid black;
+    }
+
+    @font-face {
+      font-family: 'YESMyoungjo-Regular';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_13@1.0/YESMyoungjo-Regular.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'RixXladywatermelonR';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-4@1.0/RixXladywatermelonR.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Handletter';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/naverfont_05@1.0/Handletter.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'NanumBarunGothic';
+      font-style: normal;
+      font-weight: 400;
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWeb.eot');
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWeb.eot?#iefix') format('embedded-opentype'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWeb.woff') format('woff'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWeb.ttf') format('truetype');
+    }
+
+    @font-face {
+      font-family: 'NanumBarunGothic';
+      font-style: normal;
+      font-weight: 700;
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebBold.eot');
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebBold.eot?#iefix') format('embedded-opentype'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebBold.woff') format('woff'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebBold.ttf') format('truetype')
+    }
+
+    @font-face {
+      font-family: 'NanumBarunGothic';
+      font-style: normal;
+      font-weight: 300;
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebLight.eot');
+      src: url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebLight.eot?#iefix') format('embedded-opentype'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebLight.woff') format('woff'), url('//fastly.jsdelivr.net/font-nanumlight/1.0/NanumBarunGothicWebLight.ttf') format('truetype');
+    }
+
+  </style>
+</head>
+<body>
+<div id="app">
+  <h2>뷰어 설정</h2>
+  <button onclick="parent.hideOverlay()"><i class="fa-solid fa-xmark"></i></button>
+
+  <div class="option">
+    <span class="label">테마</span>
+    <div class="theme">
+      <div class="theme">
+        <div class="theme-button" style="background-color: #ffffff;" @click="selectTheme('#ffffff')"></div>
+        <div class="theme-button" style="background-color: #000001;" @click="selectTheme('#000001')"></div>
+        <div class="theme-button" style="background-color: #5cb85c;" @click="selectTheme('#5cb85c')"></div>
+        <div class="theme-button" style="background-image: url('/img/theme/한지.jpg');" @click="selectTheme('/img/theme/한지.jpg')"></div>
+        <div class="theme-button" style="background-image: url('/img/theme/봄.jpg');" @click="selectTheme('/img/theme/봄.jpg')"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option">
+    <span class="label" id="fontLabel">글자 크기</span>
+    <button @click="changeValue('fontSize', -1)">-</button>
+    <span class="value">{{ fontSize }}</span>
+    <button @click="changeValue('fontSize', 1)">+</button>
+  </div>
+
+  <div class="option">
+    <span class="label">글자색</span>
+    <input type="color" @change="selectTextColor">
+  </div>
+
+  <div class="option">
+    <span class="label" id="lineHeightLabel">줄 간격</span>
+    <button @click="changeValue('lineHeight', -1)">-</button>
+    <span class="value">{{ lineHeight }}</span>
+    <button @click="changeValue('lineHeight', 1)">+</button>
+  </div>
+
+  <div class="option">
+    <span class="label" id="font">폰트</span>
+    <select v-model="fontFamily" @change="saveAndSendSettings">
+      <option value="Handletter">손편지체</option>
+      <option value="RixXladywatermelonR">수박양체</option>
+      <option value="YESMyoungjo-Regular">예스명조</option>
+      <option value="NanumBarunGothic">나눔바른고딕</option>
+
+    </select>
+  </div>
+
+</div>
+
+<script>
+  new Vue({
+    el: '#app',
+    data: {
+      bgColor: '#ffffff',
+      fontSize: 16,
+      lineHeight: 2,
+      fontFamily: 'Arial',
+      textColor: '#000000'
+    },
+    methods: {
+      changeValue(type, change) {
+        this[type] += change;
+        this.saveAndSendSettings();
+      },
+      selectTheme(theme) {
+        if (theme.startsWith('#')) {
+          this.bgColor = theme;
+        } else {
+          this.bgColor = `url(${theme})`;
+        }
+        this.saveAndSendSettings();
+      },
+      selectTextColor(event){
+        this.textColor = event.target.value;
+        this.saveAndSendSettings();
+      },
+      saveAndSendSettings() {
+        window.parent.postMessage({
+          bgColor: this.bgColor,
+          fontSize: this.fontSize,
+          lineHeight: this.lineHeight,
+          textColor: this.textColor,
+          fontFamily: this.fontFamily
+        }, '*');
+      }
+    }
+  });
+</script>
+</body>
+</html>

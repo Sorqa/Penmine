@@ -1,6 +1,7 @@
 package com.test.novel;
 
 import com.test.users.UserVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -9,10 +10,11 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+@Slf4j
 @Repository
 public class NovelDAO {
     @Autowired
@@ -556,5 +558,16 @@ public class NovelDAO {
 
     public UserVO getUserByNo(int userno) {
         return novelMapper.getUserByNo(userno);
+    }
+
+    public List<NovelVO> getNovelsBySubCategory(String subCategoryUID, int userno) {
+        List<Integer> li = novelMapper.getNvcIdBySubCategory(subCategoryUID);
+        List<NovelVO> novels = new ArrayList<>();
+        for(Integer nvId: li){
+            NovelVO novel = novelMapper.getNovelsBySubCategory(nvId,userno);
+            novels.add(novel);
+        }
+        log.info(novels.toString());
+        return novels;
     }
 }

@@ -52,9 +52,24 @@ public class NovelController {
     @GetMapping("list")
     public String novelList(Model model){
         List<NovelVO> list = novelService.getList();
+
         model.addAttribute("list", list);
         return "novel/novelList";
     }
+
+    @GetMapping("list/genre")
+    public String novelListByCategory(@RequestParam(value = "sub_category_uid", required = false) String subCategoryUID, Model model) {
+        List<NovelVO> list;
+        if (subCategoryUID != null) {
+            list = novelService.getNovelsBySubCategory(subCategoryUID);
+        } else {
+            list = novelService.getList();
+        }
+
+        model.addAttribute("list", list);
+        return "novel/novelContainer :: novelContainer"; // 부분 템플릿만 반환
+    }
+
 
     @GetMapping("myNovelList")
     public String myList(Model model){
@@ -302,10 +317,14 @@ public class NovelController {
         return ResponseEntity.ok(response);
     }
 
-    // 카테고리별 신작 또는 인기 소설을 가져오는 엔드포인트
+    // 카테고리별 신작 또는 최신 소설을 가져오는 엔드포인트
     @GetMapping("/category")
     @ResponseBody
     public List<NovelVO> getNovelsByCategory(@RequestParam String category, @RequestParam boolean isNew) {
         return novelService.getNovelsByCategory(category, isNew);
+    }
+    @GetMapping("/setting")
+    public String EpisodeSetting(){
+        return "ep/setting";
     }
 }

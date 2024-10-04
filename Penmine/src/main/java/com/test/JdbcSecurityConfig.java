@@ -67,11 +67,11 @@ public class JdbcSecurityConfig {
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
                                 "/findid","/findpw", "/scanNameAndEmail","/mail/test/*/*","/verifyAuthCode",
                                 "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
-                                "/novel/category").permitAll()
+                                "/novel/category","novel/list/genre").permitAll()
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/ws/chat", "/ws/**", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
-                                "/novel/episode/*").hasAnyRole("USER", "ADMIN", "MASTER")
+                                "/novel/episode/*","/novel/setting").hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다
                 )
                 .csrf(csrfConf -> csrfConf.disable())

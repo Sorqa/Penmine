@@ -44,4 +44,8 @@ public interface NovelMapper {
     List<String> getAllCategories();
 
     UserVO getUserByNo(int userno);
+
+    List<Integer> getNvcIdBySubCategory(String subCategoryUID);
+
+    NovelVO getNovelsBySubCategory(Integer nvId, int userno);
 }

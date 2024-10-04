@@ -93,8 +93,22 @@
     </style>
 </head>
 <body>
+<header>
+    <ul>
+        <li><a href="/novel/list" th:href="@{/novel/list}">전체</a></li>
+        <li><a href="#" onclick="changeCategory('2')">판타지</a></li>
+        <li><a href="#" onclick="changeCategory('6')">현판</a></li>
+        <li><a href="#" onclick="changeCategory('5')">로맨스</a></li>
+        <li><a href="#" onclick="changeCategory('1')">로맨스판타지</a></li>
+        <li><a href="#" onclick="changeCategory('3')">무협</a></li>
+        <li><a href="#" onclick="changeCategory('7')">드라마</a></li>
+        <li><a href="#" onclick="changeCategory('4')">추리</a></li>
+    </ul>
+</header>
 
-<div class="novel-container">
+
+
+<div class="novel-container" id="novel-container">
     <div class="novel-card" th:each="nv:${list}">
         <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
         <div class="novel-title">
@@ -161,6 +175,22 @@
             });
         });
     });
+</script>
+<script>
+    function changeCategory(subCategoryUID) {
+        $.ajax({
+            url: '/novel/list/genre',
+            type: 'GET',
+            data: { sub_category_uid: subCategoryUID },
+            success: function(response) {
+                $('#novel-container').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading novels:', error);
+            }
+        });
+    }
+
 </script>
 
 

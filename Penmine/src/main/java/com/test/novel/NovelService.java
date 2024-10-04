@@ -137,7 +137,6 @@ public class NovelService {
     }
 
 
-
     public List<NovelVO> getList() { return novelDAO.getList(getUserno()); }
 
     public NovelVO getNovel(int nv_id) {
@@ -392,4 +391,9 @@ public class NovelService {
         log.info("노블보내기전");
         return novels;
     }
+
+    public List<NovelVO> getNovelsBySubCategory(String subCategoryUID) {
+        return novelDAO.getNovelsBySubCategory(subCategoryUID,getUserno());
+    }
+
 }
