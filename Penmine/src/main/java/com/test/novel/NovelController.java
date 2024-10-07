@@ -138,6 +138,10 @@ public class NovelController {
         }
 
         EpisodeVO ev = novelService.getEp(ep_id);
+        novelService.addViewHistory(ev);
+        if(!(ev.getRating()> 0)){
+            ev.setRating(0);
+        }
         model.addAttribute("ev", ev);
         return "ep/epDetail";
     }
@@ -326,5 +330,15 @@ public class NovelController {
     @GetMapping("/setting")
     public String EpisodeSetting(){
         return "ep/setting";
+    }
+
+    @PostMapping("/saveRating")
+    @ResponseBody
+    public Map<String, Object> saveRating(@RequestParam int nv_id, @RequestParam int rating, @RequestParam int ev_id) {
+        log.info("레이딩{}",rating);
+        Map<String, Object> response = new HashMap<>();
+        int a = novelService.saveRating(nv_id,ev_id,rating);
+        response.put("success", a>0);
+        return response;
     }
 }

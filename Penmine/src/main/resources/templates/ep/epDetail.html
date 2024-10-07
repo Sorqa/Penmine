@@ -165,20 +165,22 @@
 
 
 
-        .rating {
-            display: flex;
-            flex-direction: row;
-        }
-
         .rating__input {
             display: none; /* 라디오버튼 hide */
-        }
 
+        }
+        .rating {
+            display: flex; /* 가로로 정렬 */
+            justify-content: flex-start; /* 왼쪽 정렬 */
+            align-items: center; /* 세로 정렬 */
+        }
         .rating__label .star-icon {
-            width: 24px;
+            width: 12px;
             height: 24px;
             display: block;
-            background-image: url("/img/etc/star.png");
+            position: relative;
+            left: 0;
+            background-image: url("/img/etc/star-empty.svg");
             background-repeat: no-repeat;
         }
 
@@ -187,21 +189,21 @@
             overflow: hidden;
             cursor: pointer;
         }
-        .rating__label .star-icon {
-            width: 12px; /* 원본 사이즈/2 */
-            height: 24px;
-            display: block;
-            position: relative;
-            left: 0;
-            background-image: url("/img/etc/star.png");
-            background-repeat: no-repeat;
-        }
+
         .rating__label--full .star-icon {
             background-position: right;
+
         }
         .rating__label--half .star-icon {
             background-position: left;
         }
+
+        .star-icon.filled {
+            background-image: url("/img/etc/star-pill.svg"); /* 채워진 별의 이미지 경로 */
+            width: 12px;
+            height: 24px;
+        }
+
     </style>
 
     <script>
@@ -236,6 +238,8 @@
 <body>
 <main th:object="${ev}">
     <h3>Episode Detail</h3>
+    <input type="hidden" class="ev_id" id="ev_id" th:value="*{ep_id}">
+    <input type="hidden" class="nv_id" id="nv_id" th:value="*{nv_id}">
     <div>
         <label>소제목</label>
         <span th:text="*{ep_title}"></span>
@@ -244,9 +248,7 @@
         <button onclick="showOverlay()"><i class="fa-solid fa-gear"></i></button>
         <div id="overlay">
             <div id="setting">
-
                 <button onclick="hideOverlay()"><i class="fa-solid fa-xmark"></i></button>
-
             </div>
         </div>
     </div>
@@ -269,63 +271,67 @@
     <div class="rating">
         <!-- Half star for 0.5 -->
         <label class="rating__label rating__label--half" for="starhalf0.5">
-            <input type="radio" id="starhalf0.5" class="rating__input" name="rating" value="0.5">
+            <input type="radio" id="starhalf0.5" class="rating__input" name="rating" value="1">
             <span class="star-icon"></span>
         </label>
 
         <!-- Full star for 1 -->
         <label class="rating__label rating__label--full" for="star1">
-            <input type="radio" id="star1" class="rating__input" name="rating" value="1">
+            <input type="radio" id="star1" class="rating__input" name="rating" value="2">
             <span class="star-icon"></span>
         </label>
 
         <!-- Half star for 1.5 -->
         <label class="rating__label rating__label--half" for="starhalf1.5">
-            <input type="radio" id="starhalf1.5" class="rating__input" name="rating" value="1.5">
+            <input type="radio" id="starhalf1.5" class="rating__input" name="rating" value="3">
             <span class="star-icon"></span>
         </label>
 
         <!-- Full star for 2 -->
         <label class="rating__label rating__label--full" for="star2">
-            <input type="radio" id="star2" class="rating__input" name="rating" value="2">
+            <input type="radio" id="star2" class="rating__input" name="rating" value="4">
             <span class="star-icon"></span>
         </label>
 
         <!-- Half star for 2.5 -->
         <label class="rating__label rating__label--half" for="starhalf2.5">
-            <input type="radio" id="starhalf2.5" class="rating__input" name="rating" value="2.5">
+            <input type="radio" id="starhalf2.5" class="rating__input" name="rating" value="5">
             <span class="star-icon"></span>
         </label>
 
         <!-- Full star for 3 -->
         <label class="rating__label rating__label--full" for="star3">
-            <input type="radio" id="star3" class="rating__input" name="rating" value="3">
+            <input type="radio" id="star3" class="rating__input" name="rating" value="6">
             <span class="star-icon"></span>
         </label>
 
         <!-- Half star for 3.5 -->
         <label class="rating__label rating__label--half" for="starhalf3.5">
-            <input type="radio" id="starhalf3.5" class="rating__input" name="rating" value="3.5">
+            <input type="radio" id="starhalf3.5" class="rating__input" name="rating" value="7">
             <span class="star-icon"></span>
         </label>
 
         <!-- Full star for 4 -->
         <label class="rating__label rating__label--full" for="star4">
-            <input type="radio" id="star4" class="rating__input" name="rating" value="4">
+            <input type="radio" id="star4" class="rating__input" name="rating" value="8">
             <span class="star-icon"></span>
         </label>
 
         <!-- Half star for 4.5 -->
         <label class="rating__label rating__label--half" for="starhalf4.5">
-            <input type="radio" id="starhalf4.5" class="rating__input" name="rating" value="4.5">
+            <input type="radio" id="starhalf4.5" class="rating__input" name="rating" value="9">
             <span class="star-icon"></span>
         </label>
 
         <!-- Full star for 5 -->
         <label class="rating__label rating__label--full" for="star5">
-            <input type="radio" id="star5" class="rating__input" name="rating" value="5">
+            <input type="radio" id="star5" class="rating__input" name="rating" value="10">
             <span class="star-icon"></span>
         </label>
+
+        <span class="rating-value" id="ratingValue">[[${ev.rating}]]</span>
+        <button class="save-btn" onclick="saveRating()">완료</button>
+
     </div>
 
     <p>
@@ -432,6 +438,7 @@
                                 stars[i].style.opacity = opacityHover;
                             }
                         }
+                        document.getElementById('ratingValue').innerText = idx + 1;
                     }
                 });
 
@@ -468,22 +475,94 @@
         }
     }
 
-    // 선택된 라디오버튼 이하 인덱스는 별점 active
+    document.addEventListener('DOMContentLoaded', function() {
+        const ratingInputs = document.querySelectorAll('.rating__input');
+        const initialRating = parseFloat(document.getElementById('ratingValue').innerText);
+
+        // 초기 별점 설정
+        let index; // index 변수를 먼저 선언
+        if (!isNaN(initialRating)) {
+            // 라디오 버튼 선택
+            index = Math.floor(initialRating) - 1; // 0.5 단위로 설정 (0, 1, 2, ..., 9)
+            if (index >= 0 && index < ratingInputs.length) {
+                ratingInputs[index].checked = true; // 해당 라디오 버튼 선택
+                checkedRate(); // 체크된 별점 업데이트
+            }
+        }
+
+        ratingInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                document.getElementById('ratingValue').innerText = this.value;
+                checkedRate(); // 체크된 별점 업데이트
+            });
+        });
+
+        console.log("Initial Rating:", initialRating);
+        console.log("Selected index:", index); // 이제 index 변수가 정의된 후에 로그가 찍히므로 오류가 발생하지 않음
+    });
+
+
+
+
+
+    function saveRating() {
+        const rating = document.getElementById('ratingValue').innerText;
+        const ev_id = document.getElementById('ev_id').value;
+        const nv_id = document.getElementById('nv_id').value;
+
+        $.ajax({
+            url: '/novel/saveRating',
+            method: 'POST',
+            data: {
+                nv_id: nv_id,
+                ev_id: ev_id,
+                rating : rating
+            },
+            success: function (response) {
+                if(response.result){
+
+                }else{
+
+                }
+            },
+            error: function (xhr, status, err) {
+                alert('별점이 추가되지 않았습니다');
+            }
+        });
+    }
+
+
     function checkedRate() {
         let checkedRadio = document.querySelectorAll('.rating input[type="radio"]:checked');
 
+        console.log("Checked radios:", checkedRadio.length);
 
         initStars();
         checkedRadio.forEach(radio => {
             let previousSiblings = prevAll(radio);
 
+            console.log("Filling stars for radio:", radio.id);
+
             for (let i = 0; i < previousSiblings.length; i++) {
-                previousSiblings[i].querySelector('.star-icon').classList.add('filled');
+                let starIcon = previousSiblings[i].querySelector('.star-icon');
+                if (starIcon) {
+                    starIcon.classList.add('filled');
+                    console.log(`Filled previous star: ${starIcon}`);
+                } else {
+                    console.warn("Previous star icon not found.");
+                }
             }
 
-            radio.nextElementSibling.classList.add('filled');
+            // 라디오 버튼의 부모에서 star-icon을 찾음
+            let currentStarIcon = radio.parentElement.querySelector('.star-icon');
+            if (currentStarIcon) {
+                currentStarIcon.classList.add('filled');
+                console.log(`Filled current star: ${currentStarIcon}`);
+            } else {
+                console.warn("Current star icon not found.");
+            }
 
-            function prevAll() {
+            function prevAll(radio) {
                 let radioSiblings = [],
                     prevSibling = radio.parentElement.previousElementSibling;
 
@@ -496,13 +575,13 @@
         });
     }
 
-    // 별점 초기화 (0)
     function initStars() {
+        const stars = document.querySelectorAll('.star-icon');
         for (let i = 0; i < stars.length; i++) {
             stars[i].classList.remove('filled');
         }
     }
-</script>
 
+</script>
 </body>
 </html>

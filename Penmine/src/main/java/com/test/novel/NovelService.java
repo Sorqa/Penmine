@@ -367,10 +367,11 @@ public class NovelService {
         viewHistory.setUserno(getUserno());
 
         UserVO user = novelDAO.getUserByNo(getUserno());
-        int birthYear = user.getBirth().getYear();
+
+        LocalDate birthDate = user.getBirth().toLocalDate();  // Date나 Timestamp 타입일 경우 LocalDate로 변환
+        int birthYear = birthDate.getYear();
         int currentYear = LocalDate.now().getYear();
-        int age = currentYear - birthYear;
-        log.info("히스토리 나이");
+        int age = currentYear - birthYear+1;
         viewHistory.setAge(age);
         viewHistory.setGender(user.getGender());
 
@@ -394,6 +395,16 @@ public class NovelService {
 
     public List<NovelVO> getNovelsBySubCategory(String subCategoryUID) {
         return novelDAO.getNovelsBySubCategory(subCategoryUID,getUserno());
+    }
+
+    public int saveRating(int nvId, int evId, int rating) {
+        EpisodeVO ev = new EpisodeVO();
+        ev.setEp_id(evId);
+        ev.setNv_id(nvId);
+        ev.setRating(rating);
+        int userno = getUserno();
+        int key = novelDAO.saveRatting(ev,userno);
+        return key;
     }
 
 }

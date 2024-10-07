@@ -227,6 +227,10 @@
                    th:value="${#strings.arrayJoin(nv.nvtag_name, ',')}" />
         </div>
         <div>
+            <label>완결 여부</label><p>완결일 경우에만 체크해주세요</p>
+            <input type="checkbox" id="even" name="even" th:value="${nv.end}" th:checked="${nv.end == 0}">
+        </div>
+        <div>
             <label>커버 이미지</label><br>
             <input type="file" id="file" name="file" accept="image/*" required onchange="setCoverImage(this)">
             <div id="image_container">

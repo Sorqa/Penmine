@@ -79,12 +79,14 @@ public class NovelDAO {
                 "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
+                "COALESCE(SUM(ra.rating), 0) / NULLIF(COUNT(ra.rating), 0) AS totalRating " +
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN ratings ra ON ev.ep_id = ra.ep_id AND nv.nv_id = ra.nv_id " +
                 "WHERE nv.is_secret = 0 " +
                 "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
 
@@ -102,7 +104,8 @@ public class NovelDAO {
                         rs.getInt("isSubscribed"),
                         rs.getInt("likeCount"),
                         rs.getInt("commentCount"),
-                        rs.getInt("totalViews")
+                        rs.getInt("totalViews"),
+                        rs.getFloat("totalRating")
                 )
         );
 
@@ -112,13 +115,17 @@ public class NovelDAO {
 
 
     public NovelVO getNovel(int nv_id, int userno) {
-        String sql = "SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, " +
-                "u.nickname, " +
-                "(SELECT COUNT(*) FROM novel_subscribe WHERE nv_id = nv.nv_id) AS subscribeCount, " +
-                "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed " +
-                "FROM novels nv " +
-                "JOIN users u ON nv.userno = u.userno " +
-                "WHERE nv.nv_id = ?";
+        String sql = "SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, \n" +
+                "    u.nickname, nv.end, \n" +
+                "    (SELECT COUNT(*) FROM novel_subscribe WHERE nv_id = nv.nv_id) AS subscribeCount, \n" +
+                "    COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, \n" +
+                "    COALESCE(SUM(ra.rating), 0) / NULLIF(COUNT(ra.rating), 0) AS totalRating \n" +
+                "FROM novels nv \n" +
+                "JOIN users u ON nv.userno = u.userno \n" +
+                "LEFT JOIN ratings ra ON nv.nv_id = ra.nv_id \n" +
+                "WHERE nv.nv_id = ?\n" +
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname," +
+                "nv.end";
 
         NovelVO nv = jdbcTemplate.queryForObject(sql, (rs, i) -> {
             return new NovelVO(
@@ -131,7 +138,9 @@ public class NovelDAO {
                     rs.getInt("is_secret"),
                     rs.getString("cover_path"),
                     rs.getInt("subscribeCount"),
-                    rs.getInt("isSubscribed")
+                    rs.getInt("isSubscribed"),
+                    rs.getFloat("totalRating"),
+                    rs.getInt("end")
             );
         }, userno, nv_id);
 
@@ -238,7 +247,8 @@ public class NovelDAO {
     public EpisodeVO getEp(int ep_id, int userno) {
         String sql = "SELECT ep.ep_id, ep.nv_id, ep.ep_title, ep.ep_contents, ep.ep_date, ep.ep_views, \n" +
                 "       COALESCE(l.is_liked, 0) AS is_liked, \n" +
-                "       (SELECT COUNT(*) FROM ep_likes el WHERE el.ep_id = ep.ep_id) AS like_count\n" +
+                "       (SELECT COUNT(*) FROM ep_likes el WHERE el.ep_id = ep.ep_id) AS like_count, \n" +
+                "       (SELECT rating FROM ratings ra WHERE ra.ep_id = ep.ep_id AND ra.userno = ?) AS rating \n" +
                 "FROM episode ep \n" +
                 "LEFT JOIN (SELECT ep_id, 1 AS is_liked FROM ep_likes WHERE userno = ?) l \n" +
                 "ON l.ep_id = ep.ep_id\n" +
@@ -253,8 +263,9 @@ public class NovelDAO {
                         rs.getDate("ep_date"),
                         rs.getInt("ep_views"),
                         rs.getInt("is_liked"),
-                        rs.getInt("like_count")
-                ), userno, ep_id);
+                        rs.getInt("like_count"),
+                        rs.getInt("rating")
+                ), userno, userno, ep_id);
         return ev;
     }
 
@@ -569,5 +580,16 @@ public class NovelDAO {
         }
         log.info(novels.toString());
         return novels;
+    }
+
+    public int saveRatting(EpisodeVO ev, int userno) {
+        int i = novelMapper.okRating(ev,userno);
+        int re =0;
+        if(i >0){
+            re = novelMapper.updateRatting(ev,userno);
+        }else{
+            re = novelMapper.insertRatting(ev,userno);
+        }
+        return re;
     }
 }

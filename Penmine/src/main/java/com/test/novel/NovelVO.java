@@ -17,6 +17,7 @@ public class NovelVO {
     private Date updated_at;
     private int is_adult;
     private int is_secret;
+    private int end;
 
     private String cover_path;
 
@@ -34,6 +35,7 @@ public class NovelVO {
     private int likeCount;
     private int commentCount;
     private int totalViews;
+    private float totalRating;
 
     public NovelVO() { }
 
@@ -75,5 +77,51 @@ public class NovelVO {
         this.likeCount = likeCount;
         this.commentCount = commentCount;
         this.totalViews = totalViews;
+    }
+
+    public NovelVO(int nvId, String nvTitle, String nvDesc, String nickname, Date updatedAt, int isAdult, int isSecret, String coverPath, int subscribeCount, int isSubscribed, int likeCount, int commentCount, int totalViews, float totalRating) {
+        this.nv_id = nvId;
+        this.nv_title = nvTitle;
+        this.nv_desc = nvDesc;
+        this.nickname = nickname;
+        this.updated_at = updatedAt;
+        this.is_adult = isAdult;
+        this.is_secret = isSecret;
+        this.cover_path = coverPath;
+        this.subscribeCount = subscribeCount;
+        this.isSubscribed = isSubscribed;
+        this.likeCount = likeCount;
+        this.commentCount = commentCount;
+        this.totalViews = totalViews;
+        this.totalRating = totalRating;
+    }
+
+    public NovelVO(int nvId, String nvTitle, String nvDesc, String nickname, Date updatedAt, int isAdult, int isSecret, String coverPath, int subscribeCount, int isSubscribed, float totalRating) {
+        this.nv_id = nvId;
+        this.nv_title = nvTitle;
+        this.nv_desc = nvDesc;
+        this.nickname = nickname;
+        this.updated_at = updatedAt;
+        this.is_adult = isAdult;
+        this.is_secret = isSecret;
+        this.cover_path = coverPath;
+        this.subscribeCount = subscribeCount;
+        this.isSubscribed = isSubscribed;
+        this.totalRating = totalRating;
+    }
+
+    public NovelVO(int nvId, String nvTitle, String nvDesc, String nickname, Date updatedAt, int isAdult, int isSecret, String coverPath, int subscribeCount, int isSubscribed, float totalRating, int end) {
+        this.nv_id = nvId;
+        this.nv_title = nvTitle;
+        this.nv_desc = nvDesc;
+        this.nickname = nickname;
+        this.updated_at = updatedAt;
+        this.is_adult = isAdult;
+        this.is_secret = isSecret;
+        this.cover_path = coverPath;
+        this.subscribeCount = subscribeCount;
+        this.isSubscribed = isSubscribed;
+        this.totalRating = totalRating;
+        this.end = end;
     }
 }

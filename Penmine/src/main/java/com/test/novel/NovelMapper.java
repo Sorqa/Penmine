@@ -48,4 +48,10 @@ public interface NovelMapper {
     List<Integer> getNvcIdBySubCategory(String subCategoryUID);
 
     NovelVO getNovelsBySubCategory(Integer nvId, int userno);
+
+    int okRating(@Param("episode") EpisodeVO ev, @Param("userNo") int userno);
+
+    int insertRatting(@Param("episode") EpisodeVO ev,@Param("userNo") int userno);
+
+    int updateRatting(@Param("episode") EpisodeVO ev,@Param("userNo") int userno);
 }
