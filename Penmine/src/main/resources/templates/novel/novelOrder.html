@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>정렬</title>
+  <style>
+    .cnt ul {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin: 0 -8px;
+    }
+    ul {
+      padding: 0;
+      margin-top: 0;
+      list-style: none;
+    }
+  </style>
+  <script>
+    $(document).ready(function() {
+      $('input[name="orderby"]').on('change', function() {
+        let orderBy = $(this).val();  // Get the selected order criteria
+        let currentSubCategoryUID = $('#subCategoryUID').val();  // Get the sub_category_uid from the hidden field
+        loadNovels(currentSubCategoryUID, orderBy);
+      });
+    });
+
+    function loadNovels(subCategoryUID, orderBy) {
+      $.ajax({
+        url: '/novel/list/genre',  // URL to load filtered novel list
+        type: 'GET',
+        data: {
+          sub_category_uid: subCategoryUID,  // Pass the sub_category_uid
+          orderby: orderBy  // Pass the selected orderby value
+        },
+        success: function(response) {
+          $('#novel-container').html(response);  // Update novel container with the new content
+        },
+        error: function(xhr, status, error) {
+          console.error('Error loading novels:', error);
+        }
+      });
+    }
+
+
+  </script>
+</head>
+<body>
+<div class="title">정렬   <button onclick="hideOverlay()"><i class="fa-solid fa-gear"></i></button></div>
+<div class="cnt">
+  <input type="hidden" name="subCategoryUID" id="subCategoryUID" th:value="${category}">
+
+  <ul>
+    <li>
+      <input type="radio" name="orderby" id="orderby_redate" data-inputname="orderby" value="redate" checked>
+      <label for="orderby_redate">최신순</label>
+    </li>
+    <li>
+      <input type="radio" name="orderby" id="orderby_cnt_views" data-inputname="orderby" value="cnt_views">
+      <label for="orderby_cnt_views">조회순</label>
+    </li>
+    <li>
+      <input type="radio" name="orderby" id="orderby_cnt_favorite" data-inputname="orderby" value="cnt_favorite">
+      <label for="orderby_cnt_favorite">선호작순</label>
+    </li>
+    <li>
+      <input type="radio" name="orderby" id="orderby_cnt_recom" data-inputname="orderby" value="cnt_recom">
+      <label for="orderby_cnt_recom">추천순</label>
+    </li>
+    <li>
+      <input type="radio" name="orderby" id="orderby_cnt_rating" data-inputname="orderby" value="cnt_rating">
+      <label for="orderby_cnt_rating">평점순</label>
+    </li>
+  </ul>
+</div>
+
+</body>
+</html>

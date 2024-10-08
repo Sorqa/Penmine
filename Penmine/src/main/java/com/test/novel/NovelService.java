@@ -406,5 +406,39 @@ public class NovelService {
         int key = novelDAO.saveRatting(ev,userno);
         return key;
     }
-
+    //카테고리별 정렬
+    public List<NovelVO> getNovelsBySubCOrder(String subCategoryUID, String orderBy) {
+        List<NovelVO> list = new ArrayList<>();
+        switch (orderBy){
+            case "redate": //최신순
+                list = novelDAO.getCateByRedate(subCategoryUID);
+                break;
+            case "cnt_views": //조회순
+                list = novelDAO.getCateByViews(subCategoryUID);
+                break;
+            case "cnt_favorite": //선호작순
+                break;
+            case "cnt_recom": //추천순
+                break;
+            case "cnt_rating": //평점순
+                break;
+            default: list = null;
+                return list;
+        }
+    }
+    //전체에서 정렬
+    public List<NovelVO> getNovelsByOrdery(String orderBy) {
+        switch (orderBy){
+            case "redate":
+                break;
+            case "cnt_page_read":
+                break;
+            case "cnt_favorite":
+                break;
+            case "cnt_recom":
+                break;
+            case "cnt_rating":
+                break;
+        }
+    }
 }

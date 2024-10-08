@@ -288,9 +288,9 @@ public class NovelDAO {
 
     public boolean editNovel(NovelVO nv) {
         String sql = "UPDATE novels SET is_secret = ?, is_adult = ?, nv_title = ?, " +
-                "nv_desc = ?, cover_path = ?, updated_at = ? WHERE nv_id = ?";
+                "nv_desc = ?, cover_path = ?, updated_at = ?, end = ? WHERE nv_id = ?";
         int rowsAffected = jdbcTemplate.update(sql, nv.getIs_secret(), nv.getIs_adult(), nv.getNv_title(),
-                nv.getNv_desc(), nv.getCover_path(), nv.getUpdated_at(), nv.getNv_id());
+                nv.getNv_desc(), nv.getCover_path(), nv.getUpdated_at(),nv.getEnd(), nv.getNv_id());
         return rowsAffected > 0;
     }
 

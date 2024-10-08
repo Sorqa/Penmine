@@ -91,6 +91,28 @@
             font-size: 14px;
         }
     </style>
+    <style>
+        /**정렬을 위한걸로 수정이 필요함*/
+        #genresorting {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        #sort {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+    </style>
 </head>
 <body>
 <header>
@@ -106,7 +128,12 @@
     </ul>
 </header>
 
-
+<button onclick="showOverlay()"><i class="fa-light fa-arrows-up-down"></i>정렬</button>
+<div class="genresorting" id="genresorting">
+    <div id="sort">
+        <button onclick="hideOverlay()"><i class="fa-solid fa-gear"></i></button>
+    </div>
+</div>
 
 <div class="novel-container" id="novel-container">
     <div class="novel-card" th:each="nv:${list}">
@@ -152,6 +179,7 @@
 </p>
 
 <script>
+    let currentSubCategoryUID = ''; // 전역 변수로 현재 선택된 카테고리를 저장
     $(document).ready(function() {
         $(document).on('click', '.subscribe-btn', function () {
             const nv_id = parseInt($(this).data('id'), 10); // 문자열을 정수로 변환
@@ -179,9 +207,9 @@
             });
         });
     });
-</script>
-<script>
+
     function changeCategory(subCategoryUID) {
+        currentSubCategoryUID = subCategoryUID; // 카테고리 변경 시 값을 저장
         $.ajax({
             url: '/novel/list/genre',
             type: 'GET',
@@ -195,6 +223,22 @@
         });
     }
 
+    function showOverlay() {
+        document.getElementById('genresorting').style.display = 'block';
+        loadSettingHTML();
+    }
+
+    function hideOverlay() {
+        document.getElementById('genresorting').style.display = 'none';
+    }
+
+    function loadSettingHTML() {
+        $.get("/novel/order", { sub_category_uid: currentSubCategoryUID }, function(response) { // 정렬을 위한 요청에 카테고리 값을 추가
+            $("#sort").html(response);
+        }).fail(function(xhr) {
+            console.error("Error loading sort.html: " + xhr.status);
+        });
+    }
 </script>
 
 

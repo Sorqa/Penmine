@@ -58,11 +58,19 @@ public class NovelController {
     }
 
     @GetMapping("list/genre")
-    public String novelListByCategory(@RequestParam(value = "sub_category_uid", required = false) String subCategoryUID, Model model) {
+    public String novelListByCategory(@RequestParam(value = "sub_category_uid", required = false) String subCategoryUID,
+                                      @RequestParam(value = "orderBy", required = false) String orderBy,Model model) {
         List<NovelVO> list;
         if (subCategoryUID != null) {
-            list = novelService.getNovelsBySubCategory(subCategoryUID);
+            if(orderBy != null) {
+                list = novelService.getNovelsBySubCOrder(subCategoryUID,orderBy);
+            }else{
+                list = novelService.getNovelsBySubCategory(subCategoryUID);
+            }
         } else {
+            if(orderBy != null) {
+                list = novelService.getNovelsByOrdery(orderBy);
+            }
             list = novelService.getList();
         }
 
@@ -341,4 +349,13 @@ public class NovelController {
         response.put("success", a>0);
         return response;
     }
+
+    @GetMapping("/order")
+    public String order(@RequestParam(required = false) Integer sub_category_uid, Model model) {
+        if (sub_category_uid != null) {
+            model.addAttribute("category", sub_category_uid);
+        }
+        return "novel/novelOrder";
+    }
+
 }

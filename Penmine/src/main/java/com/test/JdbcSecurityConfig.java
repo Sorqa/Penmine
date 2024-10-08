@@ -67,7 +67,7 @@ public class JdbcSecurityConfig {
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
                                 "/findid","/findpw", "/scanNameAndEmail","/mail/test/*/*","/verifyAuthCode",
                                 "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
-                                "/novel/category","novel/list/genre").permitAll()
+                                "/novel/category","novel/list/genre","/novel/order").permitAll()
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/ws/chat", "/ws/**", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
