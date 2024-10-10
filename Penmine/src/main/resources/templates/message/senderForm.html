@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>senderForm</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+
+            // File type validation and preview
+            $('#msContent').on('change', function () {
+                validateFileType(this);
+            });
+
+            function validateFileType(input) {
+                var file = input.files[0];
+                var allowedExtensions = ['jpg', 'jpeg', 'png'];
+                var fileExtension = file.name.split('.').pop().toLowerCase();
+
+                if ($.inArray(fileExtension, allowedExtensions) === -1) {
+                    alert('올바르지 않은 파일 형식입니다. jpg, jpeg, png 파일만 가능합니다.');
+                    input.value = '';  // 파일 입력 초기화
+                } else {
+                    previewImage(input);
+                }
+            }
+
+            function previewImage(input) {
+                var file = input.files[0];
+                var reader = new FileReader();
+
+                reader.onload = function(e) {
+                    $('#imagePreview').attr('src', e.target.result).show();  // 이미지 미리보기
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+
+        function sendMessage() {
+            console.log('호출됨');
+            var form = $('#senderForm')[0];
+            var data = new FormData(form);
+
+            // Corrected the ID to match the input element
+            var fileInput = document.getElementById('file'); // Change 'msImg' to 'file'
+            var file = fileInput.files[0]; // This should now work correctly
+
+            // File size validation
+            if (file && file.size > 5 * 1024 * 1024) {
+                alert('파일 크기는 5MB를 초과할 수 없습니다.');
+                return; // Stop submission
+            }
+
+            // Get textarea value and replace newlines with '<br>'
+            var msContent = data.get('msContent');
+            var updatedMsContent = msContent.replace(/\r?\n/g, '<br>');
+            data.set('msContent', updatedMsContent);
+
+            // AJAX 요청 중 중복 전송 방지
+            $('#sender').attr('disabled', true);
+            alert('갔어요');
+            $.ajax({
+                enctype: 'multipart/form-data',
+                url: '/message/send',
+                method: 'POST',
+                cache: false,
+                data: data,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                timeout: 600000,
+                success: function(res) {
+                    if (res.send) {
+                        alert('성공적으로 보내졌습니다');
+                        //location.href = '/novel/epup/' + res.nv_id;
+                    } else {
+                        alert('쪽지 보내기 실패');
+                    }
+                    $('#sender').attr('disabled', false); // 버튼 활성화
+                },
+                error: function(xhr, status, err) {
+                    alert('에러: ' + err);
+                    $('#sender').attr('disabled', false); // 버튼 활성화
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+
+<form id="senderForm">
+    <div><h3>새 쪽지</h3> <button type="button" onclick="hideOverlay()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div><label for="receiver">받는 사람</label>
+        <input type="text" name="receiverName" id="receiverName" th:value="${receiverName}" readonly/>
+        <input type="hidden" name="receiver" id="receiver" th:value="${receiver}"/>
+    </div>
+    <div><label for="msTitle">제목</label><input type="text" name="msTitle" id="msTitle"></div>
+    <div>
+        <label for="file">첨부이미지</label>
+        <input type="file" id="file" name="file" accept="image/*">
+    </div>
+    <div>
+        <label for="msContent"></label><textarea name="msContent" id="msContent"></textarea>
+    </div>
+    <button type="button" id="sendButton" onclick="sendMessage();">보내기</button>
+
+</form>
+
+</body>
+</html>

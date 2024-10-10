@@ -1,5 +1,6 @@
 package com.test.novel;
 
+import com.test.message.MessageService;
 import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
@@ -7,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +43,13 @@ public class NovelService {
     private final String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
             + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static"
             + File.separator + "img" + File.separator + "epfiles";
+
+    private final MessageService messageService;
+    @Autowired
+    @Lazy  // 순환 의존성 해결
+    public NovelService(MessageService messageService) {
+        this.messageService = messageService;
+    }
 
     public int getUserno() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -408,37 +417,49 @@ public class NovelService {
     }
     //카테고리별 정렬
     public List<NovelVO> getNovelsBySubCOrder(String subCategoryUID, String orderBy) {
-        List<NovelVO> list = new ArrayList<>();
+        List<NovelVO> list;
         switch (orderBy){
             case "redate": //최신순
-                list = novelDAO.getCateByRedate(subCategoryUID);
-                break;
+                list = novelDAO.getCateByRedate(subCategoryUID,getUserno());
+                return list;
             case "cnt_views": //조회순
-                list = novelDAO.getCateByViews(subCategoryUID);
-                break;
+                list = novelDAO.getCateByViews(subCategoryUID,getUserno());
+                return list;
             case "cnt_favorite": //선호작순
-                break;
+                list = novelDAO.getCateByFavorite(subCategoryUID,getUserno());
+                return list;
             case "cnt_recom": //추천순
-                break;
+                list = novelDAO.getCateByRecom(subCategoryUID,getUserno());
+                return list;
             case "cnt_rating": //평점순
-                break;
+                list = novelDAO.getCateByRating(subCategoryUID,getUserno());
+                return list;
             default: list = null;
+                log.info("예외");
                 return list;
         }
     }
     //전체에서 정렬
     public List<NovelVO> getNovelsByOrdery(String orderBy) {
+        List<NovelVO> list;
         switch (orderBy){
             case "redate":
-                break;
-            case "cnt_page_read":
-                break;
+                list = novelDAO.getOrderByRedate(getUserno());
+                return list;
+            case "cnt_views":
+                list = novelDAO.getOrderByViews(getUserno());
+                return list;
             case "cnt_favorite":
-                break;
+                list = novelDAO.getOrderByFavorite(getUserno());
+                return list;
             case "cnt_recom":
-                break;
+                list = novelDAO.getOrderByRecom(getUserno());
+                return list;
             case "cnt_rating":
-                break;
+                list = novelDAO.getOrderByRating(getUserno());
+                return list;
+            default: list = null;
+                return list;
         }
     }
 }

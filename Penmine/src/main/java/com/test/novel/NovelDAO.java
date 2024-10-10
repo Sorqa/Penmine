@@ -592,4 +592,45 @@ public class NovelDAO {
         }
         return re;
     }
+
+    public List<NovelVO> getCateByRedate(String subCategoryUID, int userno) {
+        return novelMapper.getCateByRedate(subCategoryUID,userno);
+    }
+
+    public List<NovelVO> getCateByViews(String subCategoryUID, int userno) {
+        return novelMapper.getCateByViews(subCategoryUID,userno);
+    }
+
+    public List<NovelVO> getCateByFavorite(String subCategoryUID, int userno) {
+        return novelMapper.getCateByFavorite(subCategoryUID,userno);
+    }
+
+    public List<NovelVO> getCateByRecom(String subCategoryUID, int userno) {
+        return  novelMapper.getCateByRecom(subCategoryUID,userno);
+    }
+
+    public List<NovelVO> getCateByRating(String subCategoryUID, int userno) {
+        return novelMapper.getCateByRating(subCategoryUID,userno);
+    }
+
+    public List<NovelVO> getOrderByRedate(int userno) {
+        return novelMapper.getOrderByRedate(userno);
+    }
+
+
+    public List<NovelVO> getOrderByViews(int userno) {
+        return novelMapper.getOrderByViews(userno);
+    }
+
+    public List<NovelVO> getOrderByFavorite(int userno) {
+        return novelMapper.getOrderByFavorite(userno);
+    }
+
+    public List<NovelVO> getOrderByRecom(int userno) {
+        return novelMapper.getOrderByRecom(userno);
+    }
+
+    public List<NovelVO> getOrderByRating(int userno) {
+        return novelMapper.getOrderByRating(userno);
+    }
 }

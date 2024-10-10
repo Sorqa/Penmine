@@ -54,4 +54,24 @@ public interface NovelMapper {
     int insertRatting(@Param("episode") EpisodeVO ev,@Param("userNo") int userno);
 
     int updateRatting(@Param("episode") EpisodeVO ev,@Param("userNo") int userno);
+
+    List<NovelVO> getCateByRedate(@Param("subCategoryUID") String subCategoryUID,@Param("userno") int userno);
+
+    List<NovelVO> getCateByViews(@Param("subCategoryUID") String subCategoryUID, @Param("userno") int userno);
+
+    List<NovelVO> getCateByFavorite(@Param("subCategoryUID") String subCategoryUID, @Param("userno") int userno);
+
+    List<NovelVO> getCateByRecom(@Param("subCategoryUID") String subCategoryUID, @Param("userno") int userno);
+
+    List<NovelVO> getCateByRating(@Param("subCategoryUID") String subCategoryUID, @Param("userno") int userno);
+
+    List<NovelVO> getOrderByRedate(int userno);
+
+    List<NovelVO> getOrderByViews(int userno);
+
+    List<NovelVO> getOrderByFavorite(int userno);
+
+    List<NovelVO> getOrderByRecom(int userno);
+
+    List<NovelVO> getOrderByRating(int userno);
 }

@@ -60,8 +60,9 @@ public class NovelController {
     @GetMapping("list/genre")
     public String novelListByCategory(@RequestParam(value = "sub_category_uid", required = false) String subCategoryUID,
                                       @RequestParam(value = "orderBy", required = false) String orderBy,Model model) {
+
         List<NovelVO> list;
-        if (subCategoryUID != null) {
+        if (subCategoryUID != null && !subCategoryUID.isEmpty()) {
             if(orderBy != null) {
                 list = novelService.getNovelsBySubCOrder(subCategoryUID,orderBy);
             }else{
@@ -70,8 +71,9 @@ public class NovelController {
         } else {
             if(orderBy != null) {
                 list = novelService.getNovelsByOrdery(orderBy);
+            }else {
+                list = novelService.getList();
             }
-            list = novelService.getList();
         }
 
         model.addAttribute("list", list);

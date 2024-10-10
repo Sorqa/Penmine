@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.message.MessageMapper">
+
+    <resultMap id="MessageResultMap" type="com.test.message.MessageDto">
+        <result column="MS_ID" property="msId"/>
+        <result column="MS_TITLE" property="msTitle"/>
+        <result column="MS_CONTENT" property="msContent"/>
+        <result column="MS_IMG" property="msImg"/>
+        <result column="SENDER" property="sender"/>
+        <result column="RECEIVER" property="receiver"/>
+        <result column="CREATE_DT" property="createdDt"/>
+        <result column="READ_YN" property="readYn"/>
+        <result column="DELETEDBYRECEIVER" property="deletedByReceiver"/>
+        <result column="DELETEDBYSENDER" property="deletedBySender"/>
+        <result column="ISDELETED" property="isDeleted"/>
+    </resultMap>
+
+    <select id="getSenderNo" parameterType="String">
+        SELECT userno FROM users WHERE nickname = #{receiver}
+    </select>
+
+    <insert id="sendMessageANDfile" parameterType="com.test.message.MessageDto">
+        INSERT INTO message (ms_id, ms_title, ms_content, ms_img, sender,receiver,create_dt)
+        VALUES (ms_seq.NEXTVAL, #{msTitle}, #{msContent}, #{msImg}, #{sender}, #{receiver}, SYSDATE)
+    </insert>
+
+    <insert id="sendMessage" parameterType="com.test.message.MessageDto">
+        INSERT INTO message (ms_id, ms_title, ms_content, sender,receiver,create_dt)
+        VALUES (ms_seq.NEXTVAL, #{msTitle}, #{msContent}, #{sender}, #{receiver}, SYSDATE)
+    </insert>
+</mapper>

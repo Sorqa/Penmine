@@ -31,7 +31,7 @@
         type: 'GET',
         data: {
           sub_category_uid: subCategoryUID,  // Pass the sub_category_uid
-          orderby: orderBy  // Pass the selected orderby value
+          orderBy: orderBy  // Pass the selected orderby value
         },
         success: function(response) {
           $('#novel-container').html(response);  // Update novel container with the new content
@@ -46,7 +46,7 @@
   </script>
 </head>
 <body>
-<div class="title">정렬   <button onclick="hideOverlay()"><i class="fa-solid fa-gear"></i></button></div>
+<div class="title">정렬   <button onclick="hideOverlay()"><i class="fa-solid fa-xmark"></i></button></div>
 <div class="cnt">
   <input type="hidden" name="subCategoryUID" id="subCategoryUID" th:value="${category}">
 

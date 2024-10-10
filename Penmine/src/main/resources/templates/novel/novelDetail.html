@@ -157,10 +157,69 @@
         .episode-table a:hover {
             color: #007bff;
         }
+
+
+
+        /* 드롭다운 버튼 스타일 */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        /* 드롭다운 내용 */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        /* 드롭다운 링크 스타일 */
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+        /* 드롭다운 버튼을 클릭했을 때 보이도록 설정 */
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
     </style>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <script>
+        function showOverlay() {
+            console.log('오버왔음');
+            document.getElementById('sendForm').style.display = 'block';
+            loadSettingHTML();
+            // "쪽지 보내기" 링크 숨기기
+            const sendLink = document.querySelector('.dropdown-content a'); // "쪽지 보내기" 링크를 선택
+            if (sendLink) {
+                sendLink.style.display = 'none'; // 링크 숨기기
+            }
+        }
+
+        function hideOverlay() {
+            document.getElementById('sendForm').style.display = 'none';
+        }
+
+        function loadSettingHTML() {
+            const receiver = document.getElementById('writer').innerText; // 또는 textContent
+            console.log(receiver);
+            $.get("/message/write", { receiver: receiver }, function(response) { // 정렬을 위한 요청에 카테고리 값을 추가
+                $("#send").html(response);
+            }).fail(function(xhr) {
+                console.error("Error loading senderForm.html: " + xhr.status);
+            });
+        }
+    </script>
     <script>
         $(document).ready(function() {
             $(document).on('click', '.subscribe-btn', function () {
@@ -221,7 +280,6 @@
                     }
                 });
             });
-
         });
     </script>
 </head>
@@ -235,7 +293,17 @@
 
     <div class="novel-details">
         <h1 th:text="*{nv_title}">소설 제목</h1>
-        <p th:text="*{nickname}">작가명</p>
+        <div class="dropdown">
+        <p class="writer" id="writer" th:text="*{nickname}">작가명</p>
+            <div class="dropdown-content">
+                <a href="javascript:void(0);" onclick="showOverlay()">쪽지 보내기</a>
+                <div class="sendFrom" id="sendForm">
+                    <div id="send">
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="nv-desc" th:utext="*{nv_desc}">소설 설명</div>
     </div>
 
