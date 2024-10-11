@@ -376,12 +376,14 @@ public class NovelService {
         viewHistory.setUserno(getUserno());
 
         UserVO user = novelDAO.getUserByNo(getUserno());
+        if(user.getBirth() != null) {
+            LocalDate birthDate = user.getBirth().toLocalDate();  // Date나 Timestamp 타입일 경우 LocalDate로 변환
+            int birthYear = birthDate.getYear();
+            int currentYear = LocalDate.now().getYear();
+            int age = currentYear - birthYear+1;
+            viewHistory.setAge(age);
+        }
 
-        LocalDate birthDate = user.getBirth().toLocalDate();  // Date나 Timestamp 타입일 경우 LocalDate로 변환
-        int birthYear = birthDate.getYear();
-        int currentYear = LocalDate.now().getYear();
-        int age = currentYear - birthYear+1;
-        viewHistory.setAge(age);
         viewHistory.setGender(user.getGender());
 
         novelDAO.addViewHistory(viewHistory);
