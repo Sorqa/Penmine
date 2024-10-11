@@ -21,13 +21,47 @@
         SELECT userno FROM users WHERE nickname = #{receiver}
     </select>
 
-    <insert id="sendMessageANDfile" parameterType="com.test.message.MessageDto">
+    <select id="getSenderName" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{sender}
+    </select>
+
+    <select id="getReceiverName" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{receiver}
+    </select>
+
+    <insert id="sendMessageANDfile" parameterType="com.test.message.MessageDto" >
+        <selectKey keyProperty="msId" resultType="Long" order="BEFORE">
+            SELECT ms_seq.NEXTVAL FROM dual
+        </selectKey>
         INSERT INTO message (ms_id, ms_title, ms_content, ms_img, sender,receiver,create_dt)
-        VALUES (ms_seq.NEXTVAL, #{msTitle}, #{msContent}, #{msImg}, #{sender}, #{receiver}, SYSDATE)
+        VALUES (#{msId}, #{msTitle}, #{msContent}, #{msImg}, #{sender}, #{receiver}, SYSDATE)
     </insert>
 
-    <insert id="sendMessage" parameterType="com.test.message.MessageDto">
+    <insert id="sendMessage" parameterType="com.test.message.MessageDto" >
+        <selectKey keyProperty="msId" resultType="Long" order="BEFORE">
+            SELECT ms_seq.NEXTVAL FROM dual
+        </selectKey>
         INSERT INTO message (ms_id, ms_title, ms_content, sender,receiver,create_dt)
-        VALUES (ms_seq.NEXTVAL, #{msTitle}, #{msContent}, #{sender}, #{receiver}, SYSDATE)
+        VALUES (#{msId}, #{msTitle}, #{msContent}, #{sender}, #{receiver}, SYSDATE)
     </insert>
+
+    <select id="receiverStorage" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE receiver = #{no} AND deletedbyreceiver = 1 AND isdeleted = 1 ORDER BY create_dt DESC
+    </select>
+
+    <select id="sentMsg" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE sender = #{no} AND deletedbysender = 1 AND isdeleted = 1 ORDER BY create_dt DESC
+    </select>
+
+    <select id="deletedMsg" resultMap="MessageResultMap">
+        SELECT * FROM message
+        WHERE ((sender = #{userno} AND deletedbysender = 0) OR
+               (receiver = #{userno} AND deletedbyreceiver = 0))
+          AND isdelted = 1
+    </select>
+
+    <select id="getMessage" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE ms_id = #{msId} AND isdeleted = 1
+    </select>
+
 </mapper>

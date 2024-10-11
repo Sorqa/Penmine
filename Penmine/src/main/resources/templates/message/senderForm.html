@@ -73,6 +73,8 @@
                 success: function(res) {
                     if (res.send) {
                         alert('성공적으로 보내졌습니다');
+                        $('#senderForm')[0].reset();
+                        hideOverlay();
                         //location.href = '/novel/epup/' + res.nv_id;
                     } else {
                         alert('쪽지 보내기 실패');

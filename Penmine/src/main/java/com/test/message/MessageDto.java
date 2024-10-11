@@ -21,5 +21,7 @@ public class MessageDto {
     private int deletedByReceiver;   // DELETEDBYRECEIVER
     private int deletedBySender;     // DELETEDBYSENDER
     private int isDeleted;           // ISDELETED
+    private String senderName;
+    private String receiverName;
 
 }

@@ -1,10 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>message</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
 </head>
 <body>
-<h3>쪽지 눌렀을때</h3>
+    <div th:object="${dto}">
+    <h3>[[*{msTitle}]]</h3>
+    <div><div>[[*{senderName}]]</div><div>[[*{receiverName}]]에게</div><div>[[*{createdDt}]]</div></div>
+    <div th:if="${dto.getMsImg()}">[[${imgpath}]]</div>
+     <p>[[*{msContent}]]</p>
+    </div>
 </body>
 </html>

@@ -71,7 +71,7 @@ public class JdbcSecurityConfig {
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/ws/chat", "/ws/**", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
-                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write").hasAnyRole("USER", "ADMIN", "MASTER")
+                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*").hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다
                 )
                 .csrf(csrfConf -> csrfConf.disable())

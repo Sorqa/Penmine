@@ -514,28 +514,22 @@
 
                 // 신작 소설 가져오기
                 $.getJSON('/novel/category', { category: category, isNew: true }, function(newNovels) {
-
-                    console.log(newNovels);
                     $('#new-novels-content').empty();
                     if (Array.isArray(newNovels) && newNovels.length > 0) {
-
                         newNovels.forEach(novel => {
                             $('#new-novels-content').append(`
-
-                            <div class="novel-item">
+                             <div class="novel-item">
                              <a href="/novel/detail/${novel.nv_id}">
-    <div class="img-container" style="position: relative;">
-        <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
-        <div class="view-info">
-            <i class="far fa-user icon-button"></i>
-            <p>${novel.totalViews}</p>
-        </div>
-    </div>
-    <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
-     </a>
-</div>
-
-
+                                <div class="img-container" style="position: relative;">
+                                 <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                        <p>${novel.totalViews}</p>
+                                    </div>
+                                   </div>
+                                   <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                            </a>
+                            </div>
                             `);
                         });
                     } else {
@@ -548,22 +542,20 @@
                 $.getJSON('/novel/category', { category: category, isNew: false }, function(currentNovels) {
                     $('#current-novels-content').empty();
                     if (Array.isArray(currentNovels) && currentNovels.length > 0) {
-
-                        currentNovels.forEach(novel => {
+                         currentNovels.forEach(novel => {
                             $('#current-novels-content').append(`
-                        <div class="novel-item">
-                         <a href="/novel/detail/${novel.nv_id}">
-    <div class="img-container" style="position: relative;">
-        <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
-        <div class="view-info">
-            <i class="far fa-user icon-button"></i>
-            <p>${novel.totalViews}</p>
-        </div>
-    </div>
-    <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
-    </a>
-</div>
-
+                             <div class="novel-item">
+                            <a href="/novel/detail/${novel.nv_id}">
+                                <div class="img-container" style="position: relative;">
+                                    <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                           <p>${novel.totalViews}</p>
+                                    </div>
+                                </div>
+                                <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                             </a>
+                            </div>
                             `);
                         });
                     }else {
@@ -599,6 +591,7 @@
                 <div th:if="${no}">
                     <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
                 </div>
+                <li><a th:href="@{|/message/storage/${no}|}">보관함</a></li>
             </ul>
         </div>
     </div>
