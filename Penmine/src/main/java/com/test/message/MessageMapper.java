@@ -24,4 +24,18 @@ public interface MessageMapper {
     String getReceiverName(int receiver);
 
     MessageDto getMessage(Long msId);
+
+    int updateRead(int messageId, int no);
+
+    Integer okread(int messageId, int no);
+
+    int getNoReadMsg(int userid);
+
+    int updateDelete(Integer msId, int no);
+
+    int insertrealdeletemsg(Integer msId, int no);
+
+    Integer getdeleteCount(Integer msId);
+
+    int updaterealdeltemsg(Integer msId, int no);
 }

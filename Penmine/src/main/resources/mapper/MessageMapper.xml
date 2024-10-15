@@ -54,14 +54,59 @@
     </select>
 
     <select id="deletedMsg" resultMap="MessageResultMap">
-        SELECT * FROM message
-        WHERE ((sender = #{userno} AND deletedbysender = 0) OR
-               (receiver = #{userno} AND deletedbyreceiver = 0))
-          AND isdelted = 1
+        SELECT *
+        FROM message
+        WHERE ((sender = #{userno} AND deletedbysender = 0)
+            OR (receiver = #{userno} AND deletedbyreceiver = 0))
+          AND isdeleted = 1
     </select>
 
     <select id="getMessage" resultMap="MessageResultMap">
         SELECT * FROM message WHERE ms_id = #{msId} AND isdeleted = 1
     </select>
+
+    <update id="updateRead">
+        UPDATE message SET read_yn = 0 WHERE ms_id=#{messageId} AND receiver = #{no}
+    </update>
+
+    <select id="okread" resultType="Integer">
+        SELECT read_yn FROM message WHERE ms_id=#{messageId} AND receiver = #{no}
+    </select>
+
+    <select id="getNoReadMsg">
+        SELECT count(ms_id) FROM message WHERE receiver = #{userid} AND read_yn=1 AND deletedbyreceiver = 1
+    </select>
+
+    <update id="updateDelete">
+        UPDATE message
+        SET deletedbysender = CASE WHEN sender = #{no} THEN 0 ELSE deletedbysender END,
+            deletedbyreceiver = CASE WHEN receiver = #{no} THEN 0 ELSE deletedbyreceiver END
+        WHERE (sender = #{no} AND ms_id=#{msId}) OR (receiver = #{no} AND ms_id=#{msId})
+    </update>
+
+    <insert id="insertrealdeletemsg">
+        INSERT INTO deletedmsg(ms_id, deletesender, deletereceiver)
+        VALUES (
+                   #{msId},
+                   (SELECT CASE WHEN COUNT(sender) > 0 THEN 0 ELSE 1 END FROM message WHERE ms_id = #{msId} AND sender = #{no}),
+                   (SELECT CASE WHEN COUNT(receiver) > 0 THEN 0 ELSE 1 END FROM message WHERE ms_id = #{msId} AND receiver = #{no})
+               );
+    </insert>
+
+    <select id="getdeleteCount">
+        SELECT count(ms_id) FROM deletemsg WHERE ms_id = #{msId}
+    </select>
+
+    <update id="updaterealdeltemsg">
+        UPDATE deletemsg
+        SET
+            deletesender = CASE
+             WHEN (SELECT COUNT(sender) FROM message WHERE ms_id = #{msId}) > 0 THEN 0
+            ELSE deletesender END,
+            deletereceiver = CASE
+            WHEN (SELECT COUNT(receiver) FROM message WHERE ms_id = #{msId}) > 0 THEN 0
+            ELSE deletereceiver END
+        WHERE ms_id = #{msId};
+    </update>
 
 </mapper>

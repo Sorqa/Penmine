@@ -59,7 +59,6 @@
 
             // AJAX 요청 중 중복 전송 방지
             $('#sender').attr('disabled', true);
-            alert('갔어요');
             $.ajax({
                 enctype: 'multipart/form-data',
                 url: '/message/send',

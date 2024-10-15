@@ -88,7 +88,8 @@ public class NovelDAO {
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
                 "LEFT JOIN ratings ra ON ev.ep_id = ra.ep_id AND nv.nv_id = ra.nv_id " +
                 "WHERE nv.is_secret = 0 " +
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname " +
+                "ORDER BY nv.nv_id DESC";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{userno}, (rs, i) ->
                 new NovelVO(
@@ -633,4 +634,6 @@ public class NovelDAO {
     public List<NovelVO> getOrderByRating(int userno) {
         return novelMapper.getOrderByRating(userno);
     }
+
+
 }

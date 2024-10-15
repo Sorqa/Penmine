@@ -27,4 +27,8 @@ public class IndexDAO {
     public int getUsernoByEmail(String email) {
         return indexMapper.getUsernoByEmail(email);
     }
+
+    public int getNotRead(int no) {
+        return indexMapper.getNotRead(no);
+    }
 }

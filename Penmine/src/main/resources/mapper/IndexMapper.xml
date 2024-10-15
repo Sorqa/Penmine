@@ -31,4 +31,8 @@
     <select id="getUsernoByEmail" parameterType="String">
         SELECT userno FROM users WHERE email = #{email}
     </select>
+
+    <select id="getNotRead">
+        SELECT count(ms_id) FROM message WHERE receiver = #{no} AND read_yn = 1 AND deletedbyreceiver = 1
+    </select>
 </mapper>

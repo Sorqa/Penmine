@@ -4,15 +4,18 @@ import com.test.novel.NovelService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.net.MalformedURLException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -104,5 +107,60 @@ public class MessageService {
     public String getOriginalName(String msImg) {
         String originalFilename = msImg.substring(37); // 36 + 1
         return originalFilename;
+    }
+
+    public Resource loadFileAsResource(String msImg) {
+        try {
+            // 파일이 저장된 경로를 다시 불러올 때 저장된 경로를 정확하게 가져옵니다.
+            Path fileStorageLocation = Paths.get("c:" + File.separator + "Penmine" + File.separator + "Penmine"
+                    + File.separator + "src" + File.separator + "main" + File.separator + "resources"
+                    + File.separator + "static" + File.separator + "img" + File.separator + "message").toAbsolutePath().normalize();
+
+            // 파일 경로를 해결하고 정규화하여 로드할 파일의 전체 경로를 설정합니다.
+            Path filePath = fileStorageLocation.resolve(msImg).normalize();
+
+            // 해당 파일이 존재하는지 확인
+            Resource resource = new UrlResource(filePath.toUri());
+            if (resource.exists() && resource.isReadable()) {
+                return resource;  // 파일이 존재하면 리턴
+            } else {
+                throw new RuntimeException("파일을 찾을 수 없습니다. " + msImg);
+            }
+        } catch (MalformedURLException e) {
+            throw new RuntimeException("파일을 찾을 수 없습니다. " + msImg, e);
+        }
+    }
+
+    public int getNo(){
+        return novelService.getUserno();
+    }
+
+    public Integer updateRead(int messageId) {
+        int no = getNo();
+        Integer isUpdated = messageDAO.updateRead(messageId,no);
+        return isUpdated;
+    }
+
+    public int getNoReadMsg(int userid) {
+        return messageDAO.getNoReadMsg(userid);
+    }
+
+    @Transactional
+    public int deleteMessages(List<Integer> msIds) {
+        int no = getNo();
+        int totalDeleted = 0;
+        for(Integer msId : msIds) {
+            totalDeleted += messageDAO.deleteMsg(msId,no);
+        }
+        return totalDeleted;
+    }
+    @Transactional
+    public Integer realdeleteMessages(List<Integer> msIds) {
+        int no = getNo();
+        int totalDeleted = 0;
+        for(Integer msId : msIds) {
+            totalDeleted += messageDAO.realdeleteMsg(msId,no);
+        }
+        return totalDeleted;
     }
 }

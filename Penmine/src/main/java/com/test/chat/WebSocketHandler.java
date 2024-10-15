@@ -59,11 +59,6 @@ public class WebSocketHandler extends TextWebSocketHandler {
             receiverSession.sendMessage(textMessage);
         }
 
-        // 발신자에게도 메시지 전송 (클라이언트에 즉시 표시되도록)
-        WebSocketSession senderSession = userMap.get(sender);
-        if (senderSession != null && senderSession.isOpen()) {
-            senderSession.sendMessage(textMessage);
-        }
     }
 
 

@@ -51,4 +51,31 @@ public class MessageDAO {
     public String getReceiverName(int receiver){
         return mapper.getReceiverName(receiver);
     }
+
+    public int updateRead(int messageId, int no) {
+        Integer ok = mapper.okread(messageId,no);
+        if(ok == null || ok == 0) {
+            return 1;
+        }else{
+            return mapper.updateRead(messageId,no);
+        }
+    }
+
+    public int getNoReadMsg(int userid) {
+        return mapper.getNoReadMsg(userid);
+    }
+
+    public int deleteMsg(Integer msId, int no) {
+        return mapper.updateDelete(msId,no);
+    }
+
+    public int realdeleteMsg(Integer msId, int no) {
+        Integer i = mapper.getdeleteCount(msId);
+        if(i == null || i.intValue() == 0) {
+            return mapper.insertrealdeletemsg(msId,no);
+        }else{
+            return mapper.updaterealdeltemsg(msId,no);
+        }
+
+    }
 }

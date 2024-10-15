@@ -29,4 +29,8 @@ public class IndexService {
     public int getUsernoByEmail(String email) {
         return indexDAO.getUsernoByEmail(email);
     }
+
+    public int getNotRead(int no) {
+        return indexDAO.getNotRead(no);
+    }
 }

@@ -16,4 +16,6 @@ public interface IndexMapper {
     int getUserno(String userid);
 
     int getUsernoByEmail(String email);
+
+    int getNotRead(int no);
 }

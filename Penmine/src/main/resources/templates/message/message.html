@@ -6,13 +6,33 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <script>
+            window.onload = function () {
+               markAsRead();
+            };
+            function markAsRead() {
+                var messageId = document.getElementById('msId').value;
+                console.log(messageId);
+                fetch(`/message/read/${messageId}`, { method: 'GET' })
+                    .then(response => {
+                       if(response){
+
+                       }
+                    })
+                    .catch(error => console.error('오류 발생:', error));
+            }
+    </script>
 </head>
 <body>
     <div th:object="${dto}">
     <h3>[[*{msTitle}]]</h3>
     <div><div>[[*{senderName}]]</div><div>[[*{receiverName}]]에게</div><div>[[*{createdDt}]]</div></div>
-    <div th:if="${dto.getMsImg()}">[[${imgpath}]]</div>
-     <p>[[*{msContent}]]</p>
+        <div th:if="${dto.msImg}">
+            <a th:href="|/message/files/download/*{msImg}|">[[${imgpath}]]</a>
+        </div>
+    <input type="hidden" for="msId" id="msId" th:value="*{msId}">
+    <input type="hidden" for="receiver" id="receiver" th:value="*{receiver}">
+        <p>[[*{msContent}]]</p>
     </div>
 </body>
 </html>

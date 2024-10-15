@@ -75,6 +75,10 @@ public class IndexController {
                 }
             }
             model.addAttribute("no", no);
+            //int mes = indexService.getNotRead(no);
+            /*if (mes > 0) {
+                model.addAttribute("mes", mes);
+            }*/
         }
 
         List<NovelVO> list = indexService.top5Views();

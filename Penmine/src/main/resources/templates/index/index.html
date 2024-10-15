@@ -459,6 +459,21 @@
             text-decoration: none !important; /* 링크 밑줄 제거 */
             color: #333 !important; /* 링크 색상 설정 (검정색) */
         }
+        .message-icon {
+            display: inline-block;
+            width: 50px; /* 이미지의 크기 */
+            height: 50px; /* 이미지의 크기 */
+            background-image: url('/img/etc/coment.png'); /* 이미지 경로 */
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: relative;
+            text-align: center;
+            line-height: 50px; /* 이미지 크기에 맞게 중앙 정렬 */
+            color: white; /* 텍스트 색상 */
+            font-weight: bold;
+            font-size: 16px;
+        }
 
     </style>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
@@ -537,12 +552,11 @@
                     }
                 });
 
-
                 // 최신화 소설 가져오기
                 $.getJSON('/novel/category', { category: category, isNew: false }, function(currentNovels) {
                     $('#current-novels-content').empty();
                     if (Array.isArray(currentNovels) && currentNovels.length > 0) {
-                         currentNovels.forEach(novel => {
+                        currentNovels.forEach(novel => {
                             $('#current-novels-content').append(`
                              <div class="novel-item">
                             <a href="/novel/detail/${novel.nv_id}">
@@ -565,6 +579,25 @@
             });
         });
     </script>
+    <script type="text/javascript">
+        var userid = '[[${no}]]';
+        window.onload = function () {
+            updateMessageCount(); // 페이지 로드 시 미읽은 메시지 개수 갱신
+        };
+        function updateMessageCount() {
+            fetch(`/message/getNoReadMsg/${userid}`)
+                .then(response => response.json())
+                .then(data => {
+                    const messageCountElement = document.getElementById('messageCount');
+                    if (data === 0) {
+                        messageCountElement.style.display = 'none'; // 0이면 아이콘 숨기기
+                    } else {
+                        messageCountElement.style.display = 'inline-block'; // 0이 아니면 아이콘 표시
+                        messageCountElement.textContent = data; // 숫자를 텍스트로 넣기
+                    }
+                });
+        }
+    </script>
 </head>
 <body>
 <div class="main-content-wrap">
@@ -579,7 +612,9 @@
             </div>
             <div sec:authorize="isAuthenticated()">
                 <a th:href="@{|/pp/payment|}">포인트 충전</a>
-                <a href="/logout"><button type="button">로그아웃</button></a>
+                <a href="/logout">
+                    <button type="button">로그아웃</button>
+                </a>
 
             </div>
         </div>
@@ -590,6 +625,9 @@
                 <li class>베스트</li>
                 <div th:if="${no}">
                     <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
+                </div>
+                <div th:if="${no}">
+                    <span id="messageCount" class="message-icon"></span>
                 </div>
                 <li><a th:href="@{|/message/storage/${no}|}">보관함</a></li>
             </ul>
@@ -608,7 +646,6 @@
                 </div>
                 <div class="genre-menu">
                     <li><a href="/board/freelist/page/1">게시판</a></li>
-                    <li><a href="/ws/chat" th:href="@{/ws/rooms}">채팅목록</a></li>
                     <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
                         <li>관리자 기능</li>
                         <ul>

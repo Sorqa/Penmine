@@ -7,6 +7,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style type="text/css">
 
         /* ul의 기본 스타일 제거 및 중앙 정렬 */
@@ -108,217 +109,186 @@
         }
     </style>
     <script>
-    document.querySelectorAll('.message-checkbox').forEach(function(checkbox) {
-    checkbox.addEventListener('change', function() {
-    if (this.checked) {
-    console.log('선택된 메시지 ID:', this.value); // 체크된 체크박스의 value 출력
-    }
-    });
-    });
 
-    function getReceivedMsg(){
-    $.ajax({
-    url: '/message/receivedMsg',
-    type: 'GET',
-    //data: { no: no },
-    success: function(response) {
-        // 새로운 메시지 데이터로 tbody 내용 업데이트
-        const tbody = document.querySelector('#storage tbody');
-        tbody.innerHTML = ''; // 기존 내용 초기화
+            // 현재 탭을 추적하는 변수
+            let currentTab = 'received'; // 기본 탭은 받은 쪽지
 
-        response.forEach(function(message) {
-            const tr = document.createElement('tr');
-            tr.className = 'zA'; // 클래스 추가 (필요한 경우)
-
-            // 체크박스 셀
-            const checkboxTd = document.createElement('td');
-            checkboxTd.className = 'oZ-x3 xY';
-            const checkboxDiv = document.createElement('div');
-            checkboxDiv.className = 'checkbox-container';
-            checkboxDiv.setAttribute('role', 'checkbox');
-            checkboxDiv.setAttribute('aria-checked', 'false');
-            checkboxDiv.setAttribute('tabindex', '-1');
-
-            const checkboxInput = document.createElement('input');
-            checkboxInput.type = 'checkbox';
-            checkboxInput.className = 'message-checkbox';
-            checkboxInput.id = message.msId; // 또는 message.getMsId
-            checkboxInput.value = message.msId; // 또는 message.getMsId
-            checkboxDiv.appendChild(checkboxInput);
-            checkboxTd.appendChild(checkboxDiv);
-            tr.appendChild(checkboxTd);
-
-            // 메시지 정보 셀
-            const infoTd = document.createElement('td');
-            infoTd.className = 'yX xY';
-            const infoDiv = document.createElement('div');
-            infoDiv.className = 'message-info';
-
-            // Sender Name
-            const senderNameSpan = document.createElement('span');
-            senderNameSpan.textContent = message.senderName; // 또는 message.getSenderName()
-            infoDiv.appendChild(senderNameSpan);
-
-            // Title
-            const titleSpan = document.createElement('span');
-            titleSpan.textContent = message.msTitle; // 또는 message.getMsTitle()
-            infoDiv.appendChild(titleSpan);
-
-            // Created Date
-            const createdDtSpan = document.createElement('span');
-            createdDtSpan.textContent = message.createdDt; // 또는 message.getCreatedDt()
-            infoDiv.appendChild(createdDtSpan);
-
-            infoTd.appendChild(infoDiv);
-            tr.appendChild(infoTd);
-
-            // tbody에 새로운 tr 추가
-            tbody.appendChild(tr);
+            // 받은 메시지 불러오기
+            function getReceivedMsg() {
+            currentTab = 'received'; // 현재 탭 업데이트
+            $.ajax({
+            url: '/message/receivedMsg',
+            type: 'GET',
+            success: function (response) {
+            updateTableContent(response);
+        },
+            error: function (xhr, status, error) {
+            console.error('Error loading messages:', error);
+        }
         });
-    },
-    error: function(xhr, status, error) {
-    console.error('Error loading s:', error);
-    }
-    });
+        }
 
-    }
+            // 보낸 메시지 불러오기
+            function getSentMsg() {
+            currentTab = 'sent'; // 현재 탭 업데이트
+            $.ajax({
+            url: '/message/sentMsg',
+            method: 'GET',
+            success: function (response) {
+            updateTableContent(response);
+        },
+            error: function (xhr, status, error) {
+            console.error('Error loading sent messages:', error);
+        }
+        });
+        }
 
-    function getSentMsg(){
-    $.ajax({
-    url: '/message/sentMsg',
-    method: 'GET',
-    //data: { no: no },
-    success: function(response) {
-    // 새로운 메시지 데이터로 tbody 내용 업데이트
+            // 삭제된 메시지 불러오기
+            function getDeletedMsg() {
+            currentTab = 'deleted'; // 현재 탭 업데이트
+            $.ajax({
+            url: '/message/deletedMsg',
+            method: 'GET',
+            success: function (response) {
+            updateTableContent(response);
+        },
+            error: function (xhr, status, error) {
+            console.error('Error loading deleted messages:', error);
+        }
+        });
+        }
+
+            // 삭제 버튼 클릭 시 동작
+            function trashed() {
+            if (currentTab === 'deleted') {
+            realdelete(); // 삭제된 메시지 탭에서만 realdelete 함수 호출
+        } else {
+            const checkedBoxes = Array.from(document.querySelectorAll('.message-checkbox')).filter(checkbox => checkbox.checked);
+            const msIds = checkedBoxes.map(checkbox => checkbox.value);
+
+            if (msIds.length === 0) {
+            alert("삭제할 메시지를 선택하세요.");
+            return;
+        }
+            if (confirm('쪽지를 삭제하시겠습니까?')) {
+            $.ajax({
+            url: '/message/delete',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(msIds),
+            success: function(response) {
+            if(response.deleted) {
+            alert('쪽지가 삭제되었습니다.');
+            getReceivedMsg(); // 받은 쪽지 목록 업데이트
+        } else {
+            alert('삭제 실패');
+        }
+        },
+            error: function(xhr, status, error) {
+            console.error('삭제 실패:', error);
+        }
+        });
+        }
+        }
+        }
+
+            // 실제 삭제 작업 수행
+            function realdelete() {
+            const checkedBoxes = Array.from(document.querySelectorAll('.message-checkbox')).filter(checkbox => checkbox.checked);
+            const msIds = checkedBoxes.map(checkbox => checkbox.value);
+
+            if (msIds.length === 0) {
+            alert("삭제할 메시지를 선택하세요.");
+            return;
+        }
+            if (confirm('삭제된 쪽지를 영구적으로 삭제하시겠습니까?')) {
+            $.ajax({
+            url: '/message/realDelete', // 실제 삭제를 위한 API 엔드포인트
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(msIds),
+            success: function(response) {
+            if (response.deleted) {
+            alert('쪽지가 영구 삭제되었습니다.');
+            getDeletedMsg(); // 휴지통 목록 업데이트
+        } else {
+            alert('삭제 실패');
+        }
+        },
+            error: function(xhr, status, error) {
+            console.error('삭제 실패:', error);
+        }
+        });
+        }
+        }
+
+
+
+    // 테이블 내용을 업데이트하는 공통 함수
+    function updateTableContent(messages) {
     const tbody = document.querySelector('#storage tbody');
     tbody.innerHTML = ''; // 기존 내용 초기화
 
-    response.forEach(function(message) {
+    messages.forEach(function(message) {
     const tr = document.createElement('tr');
-    tr.className = 'zA'; // 클래스 추가 (필요한 경우)
+    tr.className = 'zA';
+    tr.setAttribute('data-url', `/message/${message.msId}`);
+    tr.style.cursor = 'pointer';
 
-    // 체크박스 셀
+    // 클릭 이벤트 추가
+    tr.onclick = function() {
+    location.href = this.getAttribute('data-url');
+    };
+
+    // 읽지 않은 메시지 배경색 설정
+    if (message.readYn === 0 || message.sender == '[[${no}]]') {
+    tr.style.backgroundColor = '#ADD8E6';
+    }
+
+    // 체크박스 생성
     const checkboxTd = document.createElement('td');
-    checkboxTd.className = 'oZ-x3 xY';
-    const checkboxDiv = document.createElement('div');
-    checkboxDiv.className = 'checkbox-container';
-    checkboxDiv.setAttribute('role', 'checkbox');
-    checkboxDiv.setAttribute('aria-checked', 'false');
-    checkboxDiv.setAttribute('tabindex', '-1');
-
     const checkboxInput = document.createElement('input');
     checkboxInput.type = 'checkbox';
     checkboxInput.className = 'message-checkbox';
-    checkboxInput.id = message.msId; // 또는 message.getMsId
-    checkboxInput.value = message.msId; // 또는 message.getMsId
-    checkboxDiv.appendChild(checkboxInput);
-    checkboxTd.appendChild(checkboxDiv);
+    checkboxInput.id = message.msId;
+    checkboxInput.value = message.msId;
+    checkboxInput.onclick = function(event) {
+    event.stopPropagation(); // 체크박스 클릭 시 tr로의 이벤트 전파 방지
+    handleCheckboxClick(); // 체크박스 처리 함수 호출
+    };
+    checkboxTd.appendChild(checkboxInput);
     tr.appendChild(checkboxTd);
 
-    // 메시지 정보 셀
+    // 메시지 정보 추가
     const infoTd = document.createElement('td');
-    infoTd.className = 'yX xY';
-    const infoDiv = document.createElement('div');
-    infoDiv.className = 'message-info';
-
-    // Sender Name
-    const senderNameSpan = document.createElement('span');
-    senderNameSpan.textContent = message.senderName; // 또는 message.getSenderName()
-    infoDiv.appendChild(senderNameSpan);
-
-    // Title
-    const titleSpan = document.createElement('span');
-    titleSpan.textContent = message.msTitle; // 또는 message.getMsTitle()
-    infoDiv.appendChild(titleSpan);
-
-    // Created Date
-    const createdDtSpan = document.createElement('span');
-    createdDtSpan.textContent = message.createdDt; // 또는 message.getCreatedDt()
-    infoDiv.appendChild(createdDtSpan);
-
-    infoTd.appendChild(infoDiv);
+    infoTd.innerHTML = `
+    <div class="message-info">
+        <span>${message.senderName}</span>
+        <span>${message.msTitle}</span>
+        <span>${message.createdDt}</span>
+    </div>
+    `;
     tr.appendChild(infoTd);
 
-    // tbody에 새로운 tr 추가
     tbody.appendChild(tr);
     });
-    },
-    error: function(xhr, status, error) {
-    console.error('Error loading novels:', error);
-    }
-    });
     }
 
-    function getDeletedMsg(){
-        $.ajax({
-            url: '/message/deletedMsg',
-            method: 'GET',
-            //data: { no: no },
-            success: function(response) {
-                // 새로운 메시지 데이터로 tbody 내용 업데이트
-                const tbody = document.querySelector('#storage tbody');
-                tbody.innerHTML = ''; // 기존 내용 초기화
-
-                response.forEach(function(message) {
-                    const tr = document.createElement('tr');
-                    tr.className = 'zA'; // 클래스 추가 (필요한 경우)
-
-                    // 체크박스 셀
-                    const checkboxTd = document.createElement('td');
-                    checkboxTd.className = 'oZ-x3 xY';
-                    const checkboxDiv = document.createElement('div');
-                    checkboxDiv.className = 'checkbox-container';
-                    checkboxDiv.setAttribute('role', 'checkbox');
-                    checkboxDiv.setAttribute('aria-checked', 'false');
-                    checkboxDiv.setAttribute('tabindex', '-1');
-
-                    const checkboxInput = document.createElement('input');
-                    checkboxInput.type = 'checkbox';
-                    checkboxInput.className = 'message-checkbox';
-                    checkboxInput.id = message.msId; // 또는 message.getMsId
-                    checkboxInput.value = message.msId; // 또는 message.getMsId
-                    checkboxDiv.appendChild(checkboxInput);
-                    checkboxTd.appendChild(checkboxDiv);
-                    tr.appendChild(checkboxTd);
-
-                    // 메시지 정보 셀
-                    const infoTd = document.createElement('td');
-                    infoTd.className = 'yX xY';
-                    const infoDiv = document.createElement('div');
-                    infoDiv.className = 'message-info';
-
-                    // Sender Name
-                    const senderNameSpan = document.createElement('span');
-                    senderNameSpan.textContent = message.senderName; // 또는 message.getSenderName()
-                    infoDiv.appendChild(senderNameSpan);
-
-                    // Title
-                    const titleSpan = document.createElement('span');
-                    titleSpan.textContent = message.msTitle; // 또는 message.getMsTitle()
-                    infoDiv.appendChild(titleSpan);
-
-                    // Created Date
-                    const createdDtSpan = document.createElement('span');
-                    createdDtSpan.textContent = message.createdDt; // 또는 message.getCreatedDt()
-                    infoDiv.appendChild(createdDtSpan);
-
-                    infoTd.appendChild(infoDiv);
-                    tr.appendChild(infoTd);
-
-                    // tbody에 새로운 tr 추가
-                    tbody.appendChild(tr);
-                });
-            },
-            error: function(xhr, status, error) {
-                console.error('Error loading novels:', error);
-            }
-        });
+    // 체크박스 클릭 시 추가 작업 처리
+    function handleCheckboxClick() {
+    const checkboxes = document.querySelectorAll('.message-checkbox');
+    const checked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+    document.querySelector('.etc').style.display = checked ? 'block' : 'none';
     }
+
     </script>
 </head>
 <body>
 <h3>보관함</h3>
-
+<ul class="etc" style="display: none;">
+    <li><i class="fa-solid fa-trash" onclick="trashed()"></i></li>
+    <li><i class="fa-regular fa-envelope-open" onclick="readMsg()"></i></li>
+</ul>
 <ul class="tabs">
     <li class="tab-item">
         <a href="#" onclick="getReceivedMsg()">받은 쪽지</a>
@@ -330,16 +300,17 @@
         <a href="#" onclick="getDeletedMsg()">휴지통</a>
     </li>
 </ul>
-
-
 <table cellpadding="0" id="storage" class="storage" role="grid" aria-readonly="true">
     <tbody>
     <tr class="zA" th:each="m : ${messages}"
         th:attr="data-url=@{/message/{id}(id=${m.getMsId()})}"
-        onclick="location.href=this.dataset.url" style="cursor: pointer;">
+        onclick="location.href=this.dataset.url" style="cursor: pointer;"
+        th:style="'background-color:' + (${m.readYn == 0} ? '#ADD8E6' : 'transparent')">
         <td class="PF xY">
-            <div class="checkbox-container" role="checkbox" aria-labelledby=":24" dir="ltr" aria-checked="false" tabindex="-1">
-                <input type="checkbox" class="message-checkbox" th:id="${m.getMsId()}" th:value="${m.getMsId()}" onclick="event.stopPropagation();">
+            <div class="checkbox-container" role="checkbox" aria-labelledby=":24" dir="ltr" aria-checked="false"
+                 tabindex="-1">
+                <input type="checkbox" class="message-checkbox" th:id="${m.getMsId()}" th:value="${m.getMsId()}"
+                       onclick="handleCheckboxClick(event);">
             </div>
         </td>
         <td th:id="${m.getMsId()}" class="oZ-x3 xY" data-tooltip="선택">
@@ -351,10 +322,6 @@
         </td>
     </tr>
     </tbody>
-
-
 </table>
-
-
 </body>
-</html>
+</html>                                                                                                             --에서
