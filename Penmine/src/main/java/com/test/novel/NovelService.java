@@ -400,7 +400,7 @@ public class NovelService {
             novels = isNew ? novelDAO.getNewNovelsByCategory(category) : novelDAO.getCurrentNovelsByCategory(category);
             cache.put(cacheKey, novels);
         }
-        log.info("노블보내기전");
+
         return novels;
     }
 
@@ -463,5 +463,23 @@ public class NovelService {
             default: list = null;
                 return list;
         }
+    }
+
+    public List<NovelVO> getEndList() {
+        return novelDAO.getEndListByEpend(getUserno());
+    }
+
+    public List<NovelVO> getNovelsByCategoryBest(String category) {
+        Cache cache = cacheManager.getCache(NOVEL_CACHE_NAME);
+        String cacheKey = "bestNovels_" + category;
+
+        List<NovelVO> novels = cache.get(cacheKey, List.class);
+
+        if (novels == null) {
+            novels = novelDAO.getBestNovelsByCategory(category);
+            cache.put(cacheKey, novels);
+        }
+        log.info("노블보내기전");
+        return novels;
     }
 }

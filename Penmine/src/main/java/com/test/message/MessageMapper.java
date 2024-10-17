@@ -38,4 +38,6 @@ public interface MessageMapper {
     Integer getdeleteCount(Integer msId);
 
     int updaterealdeltemsg(Integer msId, int no);
+
+    void insertdeltemsg(Long msId);
 }

@@ -576,6 +576,31 @@
                         $('#current-novels-content').append('<p>신작이 없습니다.</p>');
                     }
                 });
+
+                // 베스트 소설 가져오기
+                $.getJSON('/novel/category', { category: category, Best: true }, function(bestNovels) {
+                    $('#best-novels-content').empty();
+                    if (Array.isArray(bestNovels) && bestNovels.length > 0) {
+                        bestNovels.forEach(novel => {
+                            $('#best-novels-content').append(`
+                             <div class="novel-item">
+                            <a href="/novel/detail/${novel.nv_id}">
+                                <div class="img-container" style="position: relative;">
+                                    <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                           <p>${novel.totalViews}</p>
+                                    </div>
+                                </div>
+                                <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                             </a>
+                            </div>
+                            `);
+                        });
+                    }else {
+                        $('#best-novels-content').append('<p>어제 올려진 에피소드가 없습니다.</p>');
+                    }
+                });
             });
         });
     </script>
@@ -620,7 +645,7 @@
         </div>
         <div class="left-quick-menu">
             <ul>
-                <li class>완결작품</li>
+                <li><a href="#" onclick="end();">완결작품</a></li>
                 <li class>최신작품</li>
                 <li class>베스트</li>
                 <div th:if="${no}">
@@ -633,7 +658,7 @@
             </ul>
         </div>
     </div>
-
+    <div class="result-container" id="result-container">
     <!-- Header Section -->
     <header class="main-header">
         <div class="header">
@@ -705,10 +730,14 @@
                 <h3>최신화가 올라왔어요</h3>
                 <div class="novel-items-container" id="current-novels-content"></div>
             </div>
+            <div id="best-novels" class="novel-list">
+                <h3>투데이 베스트</h3>
+                <div class="novel-items-container" id="best-novels-content"></div>
+            </div>
         </div>
     </main>
+    </div>
 </div>
-
 
 <!-- Footer Section -->
 <footer>
@@ -717,5 +746,19 @@
 
 <!-- Optional Scripts -->
 <script th:src="@{/js/scripts.js}"></script>
+<script>
+    function end() {
+        $.ajax({
+            url: '/novel/end',
+            type: 'GET',
+            success: function(response) {
+                $('#result-container').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading novels:', error);
+            }
+        });
+    }
+</script>
 </body>
 </html>

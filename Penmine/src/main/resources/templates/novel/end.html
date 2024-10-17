@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>완결</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .novel-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .novel-card {
+      width: 180px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+      text-align: center;
+      padding: 15px;
+    }
+
+    .novel-card:hover {
+      transform: scale(1.05);
+    }
+
+    /*
+    .novel-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }*/
+    .novel-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
+    }
+
+    .novel-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .novel-author {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .stats div {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+    }
+
+    .icon-button:hover {
+      color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+    }
+
+    .stats .count {
+      color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+      font-size: 14px;
+    }
+  </style>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"></script>
+  <script type="text/javascript">
+    function reload(){
+      location.reload();
+    }
+  </script>
+</head>
+<body>
+<ul>
+  <li><a href="#" onclick="reload();">전체작품</a></li>
+  <li>성인물</li>
+</ul>
+<div class="novel-container" id="novel-container">
+  <div class="novel-card" th:each="nv:${list}">
+    <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+    <div class="novel-title">
+      <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
+    </div>
+    <div class="novel-author">[[${nv.nickname}]]</div>
+    <div class="stats">
+      <div>
+        <button class="icon-button subscribe-btn"
+                th:data-id="${nv.nv_id}"
+                th:data-subscribed="${nv.isSubscribed}">
+          <i th:classappend="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+        </button>
+        <span class="count" th:text="${nv.subscribeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
+        <span class="count" th:text="${nv.totalViews}"></span>
+      </div>
+      <div>
+        <i class="far fa-heart icon-button"></i> <!-- 빈 하트 아이콘 -->
+        <span class="count" th:text="${nv.likeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-comment icon-button"></i> <!-- 빈 댓글 아이콘 -->
+        <span class="count" th:text="${nv.commentCount}"></span>
+      </div>
+      <div>
+        <i class="fa-regular fa-thumbs-up"></i> <!--빈 엄지첫 아이콘-->
+        <span class="count" th:text="${nv.totalRating}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

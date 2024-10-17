@@ -29,7 +29,6 @@ public class MessageService {
         this.novelService = novelService;
     }
 
-
     public int getSenderNo(String receiver) {
         return messageDAO.getSenderNo(receiver);
     }
@@ -52,7 +51,7 @@ public class MessageService {
         messageDAO.sendMessageANDfile(dto);
 
         Long ms_id = dto.getMsId();
-
+        messageDAO.insertdeltemsg(ms_id);
         Map<String, Object> params = new HashMap<>();
         params.put("ms_id", ms_id);
         return ms_id;
@@ -63,7 +62,7 @@ public class MessageService {
 
         messageDAO.sendMessage(dto);
         Long ms_id = dto.getMsId();
-
+        messageDAO.insertdeltemsg(ms_id);
         Map<String, Object> params = new HashMap<>();
         params.put("ms_id", ms_id);
         return ms_id;

@@ -1,5 +1,6 @@
 package com.test.message;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +11,7 @@ public class MessageDAO {
     @Autowired
     MessageMapper mapper;
 
+    @Transactional
     public void sendMessageANDfile(MessageDto dto) {
         mapper.sendMessageANDfile(dto);
     }
@@ -69,13 +71,10 @@ public class MessageDAO {
         return mapper.updateDelete(msId,no);
     }
 
-    public int realdeleteMsg(Integer msId, int no) {
-        Integer i = mapper.getdeleteCount(msId);
-        if(i == null || i.intValue() == 0) {
-            return mapper.insertrealdeletemsg(msId,no);
-        }else{
-            return mapper.updaterealdeltemsg(msId,no);
-        }
+    public int realdeleteMsg(Integer msId, int no) {return mapper.updaterealdeltemsg(msId,no);}
 
+
+    public void insertdeltemsg(Long msId) {
+        mapper.insertdeltemsg(msId);
     }
 }

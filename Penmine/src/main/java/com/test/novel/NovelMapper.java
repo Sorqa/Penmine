@@ -4,6 +4,7 @@ import com.test.users.UserVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -74,4 +75,24 @@ public interface NovelMapper {
     List<NovelVO> getOrderByRecom(int userno);
 
     List<NovelVO> getOrderByRating(int userno);
+
+    List<NovelVO> getEndNovelByEpend(int userno);
+
+    List<Map<String, BigDecimal>> getAllDeleteSender();
+
+    List<Map<String, BigDecimal>> getAllDeleteReceiver();
+
+    int updateIsDelete(Integer key);
+
+    List<Integer> getAllDeleteMsg();
+
+    List<Integer> getAllDelete();
+    
+    void DeleteMsg();
+
+    void deleleteDM(Integer i);
+
+    List<Integer> getYesterDay(String category);
+
+    NovelVO getNovels(Integer id);
 }

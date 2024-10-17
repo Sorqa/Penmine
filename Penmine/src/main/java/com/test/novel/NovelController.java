@@ -334,8 +334,11 @@ public class NovelController {
     // 카테고리별 신작 또는 최신 소설을 가져오는 엔드포인트
     @GetMapping("/category")
     @ResponseBody
-    public List<NovelVO> getNovelsByCategory(@RequestParam String category, @RequestParam boolean isNew) {
-        return novelService.getNovelsByCategory(category, isNew);
+    public List<NovelVO> getNovelsByCategory(@RequestParam String category, @RequestParam(required = false,value = "isNew") Boolean isNew, @RequestParam(required = false,value = "Best") Boolean Best) {
+        if (Best != null && Best) {
+            return novelService.getNovelsByCategoryBest(category);
+        }
+        return novelService.getNovelsByCategory(category, isNew != null && isNew);
     }
     @GetMapping("/setting")
     public String EpisodeSetting(){
@@ -358,6 +361,16 @@ public class NovelController {
             model.addAttribute("category", sub_category_uid);
         }
         return "novel/novelOrder";
+    }
+
+    @GetMapping("/end")
+    public String end(Model model) {
+        List<NovelVO> list = novelService.getEndList();
+        if (list.isEmpty()) {
+            System.out.println("완결 소설 데이터 없음");
+        }
+        model.addAttribute("list", list);
+        return "novel/end";
     }
 
 }

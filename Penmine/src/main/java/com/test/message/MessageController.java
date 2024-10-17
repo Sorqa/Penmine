@@ -74,7 +74,6 @@ public class MessageController {
     @ResponseBody
     public List<MessageDto> sentMsg() {
         List<MessageDto> messages = messageService.sentMsg();
-
         return messages;
     }
 

@@ -54,11 +54,15 @@
     </select>
 
     <select id="deletedMsg" resultMap="MessageResultMap">
-        SELECT *
-        FROM message
-        WHERE ((sender = #{userno} AND deletedbysender = 0)
-            OR (receiver = #{userno} AND deletedbyreceiver = 0))
-          AND isdeleted = 1
+        SELECT ms.*
+        FROM message ms
+                 LEFT JOIN deletemsg ds ON ms.ms_id = ds.ms_id
+        WHERE (
+            (ms.sender = #{userno} AND ds.deletesender = 1 AND ms.deletedbysender = 0)
+                OR
+            (ms.receiver = #{userno} AND ds.deletereceiver = 1 AND ms.deletedbyreceiver = 0)
+            )
+          AND ms.isdeleted = 1
     </select>
 
     <select id="getMessage" resultMap="MessageResultMap">
@@ -79,9 +83,9 @@
 
     <update id="updateDelete">
         UPDATE message
-        SET deletedbysender = CASE WHEN sender = #{no} THEN 0 ELSE deletedbysender END,
-            deletedbyreceiver = CASE WHEN receiver = #{no} THEN 0 ELSE deletedbyreceiver END
-        WHERE (sender = #{no} AND ms_id=#{msId}) OR (receiver = #{no} AND ms_id=#{msId})
+        SET deletedbysender = CASE WHEN sender = #{no} AND ms_id=#{msId} THEN 0 ELSE deletedbysender END,
+            deletedbyreceiver = CASE WHEN receiver = #{no} AND ms_id=#{msId} THEN 0 ELSE deletedbyreceiver END
+        WHERE ms_id=#{msId} AND (sender = #{no} OR receiver = #{no})
     </update>
 
     <insert id="insertrealdeletemsg">
@@ -101,12 +105,19 @@
         UPDATE deletemsg
         SET
             deletesender = CASE
-             WHEN (SELECT COUNT(sender) FROM message WHERE ms_id = #{msId}) > 0 THEN 0
-            ELSE deletesender END,
+            WHEN EXISTS (SELECT 1 FROM message WHERE ms_id = #{msId} AND sender = #{no}) THEN 0
+            ELSE deletesender
+                END,
             deletereceiver = CASE
-            WHEN (SELECT COUNT(receiver) FROM message WHERE ms_id = #{msId}) > 0 THEN 0
-            ELSE deletereceiver END
-        WHERE ms_id = #{msId};
+            WHEN EXISTS (SELECT 1 FROM message WHERE ms_id = #{msId} AND receiver = #{no}) THEN 0
+            ELSE deletereceiver
+                END
+        WHERE ms_id = #{msId}
+
     </update>
+
+    <insert id="insertdeltemsg" parameterType="Long">
+        INSERT INTO deletemsg(ms_id,deletesender,deletereceiver) VALUES (#{msId},1,1)
+    </insert>
 
 </mapper>

@@ -191,8 +191,6 @@
         }
         }
         }
-
-            // 실제 삭제 작업 수행
             function realdelete() {
             const checkedBoxes = Array.from(document.querySelectorAll('.message-checkbox')).filter(checkbox => checkbox.checked);
             const msIds = checkedBoxes.map(checkbox => checkbox.value);
@@ -221,8 +219,6 @@
         });
         }
         }
-
-
 
     // 테이블 내용을 업데이트하는 공통 함수
     function updateTableContent(messages) {
@@ -254,7 +250,7 @@
     checkboxInput.value = message.msId;
     checkboxInput.onclick = function(event) {
     event.stopPropagation(); // 체크박스 클릭 시 tr로의 이벤트 전파 방지
-    handleCheckboxClick(); // 체크박스 처리 함수 호출
+    handleCheckboxClick(event); // 체크박스 처리 함수 호출
     };
     checkboxTd.appendChild(checkboxInput);
     tr.appendChild(checkboxTd);
@@ -275,7 +271,8 @@
     }
 
     // 체크박스 클릭 시 추가 작업 처리
-    function handleCheckboxClick() {
+    function handleCheckboxClick(event) {
+        event.stopPropagation();
     const checkboxes = document.querySelectorAll('.message-checkbox');
     const checked = Array.from(checkboxes).some(checkbox => checkbox.checked);
     document.querySelector('.etc').style.display = checked ? 'block' : 'none';
@@ -324,4 +321,4 @@
     </tbody>
 </table>
 </body>
-</html>                                                                                                             --에서
+</html>

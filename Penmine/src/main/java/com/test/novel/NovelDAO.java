@@ -9,6 +9,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -618,7 +619,6 @@ public class NovelDAO {
         return novelMapper.getOrderByRedate(userno);
     }
 
-
     public List<NovelVO> getOrderByViews(int userno) {
         return novelMapper.getOrderByViews(userno);
     }
@@ -635,5 +635,29 @@ public class NovelDAO {
         return novelMapper.getOrderByRating(userno);
     }
 
+    public List<NovelVO> getEndListByEpend(int userno) {
+        return novelMapper.getEndNovelByEpend(userno);
+    }
 
+    public List<Map<String, BigDecimal>> getAllDeleteSender() { return novelMapper.getAllDeleteSender();}
+
+    public List<Map<String, BigDecimal>> getAllDeleteReceiver() { return novelMapper.getAllDeleteReceiver();}
+    //메신저 지우기
+    public int updateIsDelete(Integer key) { return novelMapper.updateIsDelete(key);}
+
+    public List<Integer> getAllIsDeleteMsg() { return novelMapper.getAllDeleteMsg();}
+
+    public void delete() { novelMapper.DeleteMsg(); }
+
+    public void deleteDM(Integer i) { novelMapper.deleleteDM(i);}
+
+    public List<NovelVO> getBestNovelsByCategory(String category) {
+        List<Integer> nvid = novelMapper.getYesterDay(category);
+        List<NovelVO> novels = new ArrayList<>();
+        for(Integer id : nvid){
+            NovelVO novel = novelMapper.getNovels(id);
+            novels.add(novel);
+        }
+        return novels;
+    }
 }
