@@ -436,6 +436,9 @@ public class NovelService {
             case "cnt_rating": //평점순
                 list = novelDAO.getCateByRating(subCategoryUID,getUserno());
                 return list;
+            case "name": //가나다순
+                list = novelDAO.getCateByName(subCategoryUID,getUserno());
+                return list;
             default: list = null;
                 log.info("예외");
                 return list;
@@ -460,13 +463,12 @@ public class NovelService {
             case "cnt_rating":
                 list = novelDAO.getOrderByRating(getUserno());
                 return list;
+            case "name":
+                list = novelDAO.getOrderByName(getUserno());
+                return list;
             default: list = null;
                 return list;
         }
-    }
-
-    public List<NovelVO> getEndList() {
-        return novelDAO.getEndListByEpend(getUserno());
     }
 
     public List<NovelVO> getNovelsByCategoryBest(String category) {
@@ -481,5 +483,63 @@ public class NovelService {
         }
         log.info("노블보내기전");
         return novels;
+    }
+
+    public List<NovelVO> getResult(int n) {
+        List<NovelVO> list = new ArrayList<>();
+        switch (n){
+            case 1: //완결
+                list = novelDAO.getEndListByEpend(getUserno());
+                return list;
+            case 2: //최신
+                list = novelDAO.getLatestList(getUserno());
+                return list;
+            case 3: //베스트
+                list = novelDAO.getBestList(getUserno());
+                return list;
+            default:
+                list = null;
+                return list;
+        }
+    }
+
+    public Object finishbookOrder(String orderby) {
+        List<NovelVO> list;
+        switch (orderby){
+            case "redate":
+                list = novelDAO.getEndOrderByRedate(getUserno());
+                return list;
+            case "cnt_page_read":
+                list = novelDAO.getEndOrderByViews(getUserno());
+                return list;
+            case "cnt_favorite":
+                list = novelDAO.getEndOrderBySub(getUserno());
+                return list;
+            case "cnt_recom":
+                list = novelDAO.getEndOrderByRecom(getUserno());
+                return list;
+            case "cnt_rating":
+                list = novelDAO.getEndOrderByRating(getUserno());
+                return list;
+            default: list = null;
+                return list;
+        }
+    }
+
+    public Object bestbookOrder(String orderby) {
+        List<NovelVO> list;
+        switch (orderby){
+            case "today":
+                list = novelDAO.getBestOrderByToday(getUserno());
+                return list;
+            case "weekly":
+                list = novelDAO.getBestOrderByWeek(getUserno());
+                return list;
+            case "monthly":
+                list = novelDAO.getBestOrderByMonth(getUserno());
+                return list;
+            default: list = null;
+                return list;
+        }
     }
 }

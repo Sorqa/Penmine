@@ -147,7 +147,7 @@ public class NTimeService {
     }
 
     // 매일자정
-    @Scheduled(fixedRate = 300000)
+    @Scheduled(cron = "0 0 0 * * ?")
     public void updateNovelCacheBest() {
         List<String> categories = novelDAO.getAllCategories();
         Cache cache = cacheManager.getCache(NOVEL_CACHE_NAME);

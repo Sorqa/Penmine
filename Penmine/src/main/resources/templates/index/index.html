@@ -399,23 +399,18 @@
             height: 200px;               /* Maintain aspect ratio */
             border-radius: 8px;
         }
-
         .novel-item p {
             word-wrap: break-word; /* 단어가 길면 줄 바꿈 */
             overflow: hidden; /* 넘치는 내용을 숨김 */
             margin: 5px 0; /* 제목과 다른 요소 간의 간격 추가 */
             white-space: normal; /* 일반 줄 바꿈 허용 */
         }
-
-
-
         .novel-info {
             margin-left: 10px; /* 이미지와 텍스트 간의 간격 */
             display: flex;
             flex-direction: column; /* 세로 방향으로 배치 */
             justify-content: space-between; /* 공간을 균등하게 배분 */
         }
-
         .novel-title {
             white-space: normal; /* 줄 바꿈 허용 */
             overflow: hidden; /* 넘치는 텍스트 숨기기 */
@@ -645,16 +640,16 @@
         </div>
         <div class="left-quick-menu">
             <ul>
-                <li><a href="#" onclick="end();">완결작품</a></li>
-                <li class>최신작품</li>
-                <li class>베스트</li>
+                <li><a href="#" onclick="result(1);">완결작품</a></li>
+                <li><a href="#" onclick="result(2);">최신작품</a></li>
+                <li><a href="#" onclick="result(3);">베스트</a></li>
                 <div th:if="${no}">
                     <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
                 </div>
                 <div th:if="${no}">
                     <span id="messageCount" class="message-icon"></span>
                 </div>
-                <li><a th:href="@{|/message/storage/${no}|}">보관함</a></li>
+                <li><a href="#" th:onclick="'storage(' + ${no} + ');'">보관함</a></li>
             </ul>
         </div>
     </div>
@@ -747,9 +742,23 @@
 <!-- Optional Scripts -->
 <script th:src="@{/js/scripts.js}"></script>
 <script>
-    function end() {
+    function result(n) {
         $.ajax({
-            url: '/novel/end',
+            url: '/novel/result',
+            type: 'GET',
+            data: { n : n},
+            success: function(response) {
+                $('#result-container').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading novels:', error);
+            }
+        });
+    }
+
+    function storage(no){
+        $.ajax({
+            url: '/message/storage/'+no,
             type: 'GET',
             success: function(response) {
                 $('#result-container').html(response);
@@ -759,6 +768,7 @@
             }
         });
     }
+
 </script>
 </body>
 </html>

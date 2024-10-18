@@ -86,8 +86,6 @@ public interface NovelMapper {
 
     List<Integer> getAllDeleteMsg();
 
-    List<Integer> getAllDelete();
-    
     void DeleteMsg();
 
     void deleleteDM(Integer i);
@@ -95,4 +93,28 @@ public interface NovelMapper {
     List<Integer> getYesterDay(String category);
 
     NovelVO getNovels(Integer id);
+
+    List<NovelVO> getCateByName(@Param("subCategoryUID") String subCategoryUID, @Param("userno") int userno);
+
+    List<NovelVO> getOrderByName(int userno);
+
+    List<NovelVO> getLatestList(int userno);
+
+    List<NovelVO> getBestList(int userno);
+
+    List<NovelVO> getEndOrderByRedate(int userno);
+
+    List<NovelVO> getEndOrderBySub(int userno);
+
+    List<NovelVO> getEndOrderByViews(int userno);
+
+    List<NovelVO> getEndOrderByRecom(int userno);
+
+    List<NovelVO> getEndOrderByRating(int userno);
+
+    List<NovelVO> getBestOrderByToday(int userno);
+
+    List<NovelVO> getBestOrderByWeek(int userno);
+
+    List<NovelVO> getBestOrderByMonth(int userno);
 }

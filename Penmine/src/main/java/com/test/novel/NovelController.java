@@ -4,6 +4,7 @@ package com.test.novel;
 import com.test.users.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -69,13 +70,13 @@ public class NovelController {
                 list = novelService.getNovelsBySubCategory(subCategoryUID);
             }
         } else {
+            log.info("카테고리 안옴");
             if(orderBy != null) {
                 list = novelService.getNovelsByOrdery(orderBy);
             }else {
                 list = novelService.getList();
             }
         }
-
         model.addAttribute("list", list);
         return "novel/novelContainer :: novelContainer"; // 부분 템플릿만 반환
     }
@@ -348,7 +349,6 @@ public class NovelController {
     @PostMapping("/saveRating")
     @ResponseBody
     public Map<String, Object> saveRating(@RequestParam int nv_id, @RequestParam int rating, @RequestParam int ev_id) {
-        log.info("레이딩{}",rating);
         Map<String, Object> response = new HashMap<>();
         int a = novelService.saveRating(nv_id,ev_id,rating);
         response.put("success", a>0);
@@ -363,14 +363,35 @@ public class NovelController {
         return "novel/novelOrder";
     }
 
-    @GetMapping("/end")
-    public String end(Model model) {
-        List<NovelVO> list = novelService.getEndList();
-        if (list.isEmpty()) {
-            System.out.println("완결 소설 데이터 없음");
-        }
+    @GetMapping("/result")
+    public String result(@Param("n") int n, Model model) {
+        List<NovelVO> list = novelService.getResult(n);
         model.addAttribute("list", list);
+        log.info("n은 {}",n);
+        model.addAttribute("n",n);
         return "novel/end";
     }
+
+    @GetMapping("/finishbook")
+    @ResponseBody
+    public Map<String, Object> finishbookOrder(@RequestParam("orderby") String orderby) {
+        Map<String, Object> response = new HashMap<>();
+        int n = 1;
+        response.put("n", n);
+        response.put("novels", novelService.finishbookOrder(orderby));
+        return response;
+    }
+
+
+    @GetMapping("/bestbook")
+    @ResponseBody
+    public Map<String, Object> bestbookOrder(@Param("orderby") String orderby) {
+        Map<String, Object> response = new HashMap<>();
+        int n = 3;
+        response.put("n", n);
+        response.put("novels", novelService.bestbookOrder(orderby));
+        return response;
+    }
+
 
 }

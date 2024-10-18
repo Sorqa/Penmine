@@ -18,7 +18,7 @@
     }
 
     .novel-card {
-      width: 180px;
+      width: calc(25% - 25px);
       border: 1px solid #ddd;
       border-radius: 8px;
       overflow: hidden;
@@ -32,16 +32,10 @@
       transform: scale(1.05);
     }
 
-    /*
-    .novel-card img {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-    }*/
     .novel-card img {
       width: 100%;
       height: 200px;
-      object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
+      object-fit: contain;
     }
 
     .novel-title {
@@ -60,7 +54,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 5px;
       align-items: center;
       margin-top: 10px;
     }
@@ -75,35 +69,236 @@
       border: none;
       background: none;
       cursor: pointer;
-      font-size: 16px;
-      color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+      font-size: 14px;
+      color: #BCC6D0;
     }
 
     .icon-button:hover {
-      color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+      color: #A2A2A2;
     }
 
     .stats .count {
-      color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+      color: #333;
       font-size: 14px;
     }
+
+    /* 탭 스타일 */
+    .tab-menu ul {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab-menu li {
+      display: inline;
+    }
+
+    .tab-menu a {
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      background-color: transparent;
+      color: #000; /* 기본 글자색 */
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .tab-menu a.active {
+      background-color: #000; /* 선택된 배경색 */
+      color: #fff; /* 선택된 글자색 */
+    }
+
+
+
+     .chip-menu ul li {
+       display: inline;
+       margin-right: 20px;
+     }
+
+    .chip-menu ul li a {
+      text-decoration: none;
+      color: #000; /* 기본 글자색 */
+      padding: 5px 10px;
+    }
+
+    .chip-menu ul li.active a {
+      background-color: black; /* 배경색 */
+      color: white; /* 글자색 */
+      border-radius: 5px; /* 둥근 모서리 */
+    }
+
+    /* Header의 위치 조정 */
+    .novel-container {
+      margin-left: 350px; /* left-category-content의 너비 만큼 여백 설정 */
+      position: relative; /* 상대 위치 */
+      z-index: 100; /* 필요시 z-index 조정 */
+      height: 60px; /* 원하는 높이 설정 */
+      margin-right: 300px;
+      padding: 10px 20px; /* 패딩 조정 */
+
+    }
+
+    /* Main content wrap의 여백을 설정 */
+    .novel-container-wrap {
+      margin-left: 50px;  /*left-category-content의 너비 만큼 여백 설정 */
+      margin-top: 10px; /* header 아래 여백 추가 */
+    }
+
+
   </style>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"
           integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
           crossorigin="anonymous"></script>
   <script type="text/javascript">
-    function reload(){
-      location.reload();
+    $(document).ready(function() {
+      // 페이지 로드 시 초기값에 따라 sub-container 표시
+      var initialN = '[[${n}]]'; // 서버에서 값을 받아오는 부분
+      $('.sub-container').hide(); // 모든 sub-container 숨기기
+      $('#sub-container-' + initialN).show(); // 초기값에 해당하는 sub-container 표시
+    });
+
+    function loadList(type) {
+      $.ajax({
+        url: '/novel/finishbook',
+        type: 'GET',
+        data: { orderby: type },
+        success: function(data) {
+          var nValue = data.n; // 서버에서 받은 n 값
+          console.log("Received n value:", nValue);
+
+          // 모든 sub-container를 숨김
+          $('.sub-container').hide();
+          // 해당 n 값의 sub-container만 보임
+          $('#sub-container-' + nValue).show();
+
+          // novel list 업데이트
+          updateNovelList(data.novels);
+        },
+        error: function(error) {
+          console.error("Error loading data: ", error);
+        }
+      });
+    }
+
+    function bestList(type) {
+      $.ajax({
+        url: '/novel/bestbook',
+        type: 'GET',
+        data: { orderby: type },
+        success: function(data) {
+          var nValue = data.n; // 서버에서 받은 n 값
+          console.log("Received n value:", nValue);
+
+          // 모든 sub-container를 숨김
+          $('.sub-container').hide();
+          // 해당 n 값의 sub-container만 보임
+          $('#sub-container-' + nValue).show();
+          updateNovelList(data.novels);
+        },
+        error: function(error) {
+          console.error("Error loading data: ", error);
+        }
+      });
+    }
+
+
+    function updateNovelList(data) {
+      // 기존의 소설 목록을 비우고 새로운 목록으로 업데이트합니다.
+      $('#novel-container').empty();
+      data.forEach(nv => {
+        $('#novel-container').append(`
+                <div class="novel-card">
+                    <img src="/img/cover/${nv.cover_path}" alt="커버 이미지">
+                    <div class="novel-title">
+                        <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}</a>
+                    </div>
+                    <div class="novel-author">${nv.nickname}</div>
+                    <div class="stats">
+                        <div>
+                            <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
+                                <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+                            </button>
+                            <span class="count">${nv.subscribeCount}</span>
+                        </div>
+                        <div>
+                            <i class="far fa-user icon-button"></i>
+                            <span class="count">${nv.totalViews}</span>
+                        </div>
+                        <div>
+                            <i class="far fa-heart icon-button"></i>
+                            <span class="count">${nv.likeCount}</span>
+                        </div>
+                        <div>
+                            <i class="far fa-comment icon-button"></i>
+                            <span class="count">${nv.commentCount}</span>
+                        </div>
+                        <div>
+                            <i class="fa-regular fa-thumbs-up"></i>
+                            <span class="count">${nv.totalRating}</span>
+                        </div>
+                    </div>
+                </div>
+            `);
+      });
+    }
+
+    function updateTabStyle(selectedTab) {
+      // 모든 탭에서 클래스 초기화
+      $('.chip-menu ul li').removeClass('active');
+
+      // 현재 선택된 탭에 대해 스타일 적용
+      $('.chip-menu ul li:contains(' + selectedTab + ')').addClass('active');
     }
   </script>
+
 </head>
 <body>
-<ul>
-  <li><a href="#" onclick="reload();">전체작품</a></li>
-  <li>성인물</li>
-</ul>
 <div class="novel-container" id="novel-container">
-  <div class="novel-card" th:each="nv:${list}">
+  <div class="sub-container" id="sub-container-1" th:if="${n == 1}">
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" onclick="reload();">전체</a></li>
+      </ul>
+    </div>
+    <div class="chip-menu">
+      <ul>
+        <li><a href="#" onclick="loadList('redate');">최신</a></li>
+        <li><a href="#" onclick="loadList('cnt_page_read');">조회</a></li>
+        <li><a href="#" onclick="loadList('cnt_favorite');">구독</a></li>
+        <li><a href="#" onclick="loadList('cnt_recom');">추천</a></li>
+        <li><a href="#" onclick="loadList('cnt_rating');">평점</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub-container" id="sub-container-2" th:if="${n == 2}"> <!--최신-->
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" onclick="reload();">전체</a></li>
+        <li><a href="#" onclick="loadList('redate');">완결</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub-container" id="sub-container-3" th:if="${n == 3}"> <!--베스트-->
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" onclick="reload();">전체</a></li>
+        <li><a href="#" onclick="loadList('redate');">완결</a></li>
+      </ul>
+    </div>
+    <div class="chip-menu">
+      <ul>
+        <li><a href="#" onclick="bestList('today');">투데이</a></li>
+        <li><a href="#" onclick="bestList('weekly');">주간</a></li>
+        <li><a href="#" onclick="bestList('monthly');">월간</a></li>
+      </ul>
+    </div>
+  </div>
+
+
+ <div class="novel-card" th:each="nv:${list}">
     <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
     <div class="novel-title">
       <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
@@ -119,19 +314,19 @@
         <span class="count" th:text="${nv.subscribeCount}"></span>
       </div>
       <div>
-        <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
+        <i class="far fa-user icon-button"></i>
         <span class="count" th:text="${nv.totalViews}"></span>
       </div>
       <div>
-        <i class="far fa-heart icon-button"></i> <!-- 빈 하트 아이콘 -->
+        <i class="far fa-heart icon-button"></i>
         <span class="count" th:text="${nv.likeCount}"></span>
       </div>
       <div>
-        <i class="far fa-comment icon-button"></i> <!-- 빈 댓글 아이콘 -->
+        <i class="far fa-comment icon-button"></i>
         <span class="count" th:text="${nv.commentCount}"></span>
       </div>
       <div>
-        <i class="fa-regular fa-thumbs-up"></i> <!--빈 엄지첫 아이콘-->
+        <i class="fa-regular fa-thumbs-up"></i>
         <span class="count" th:text="${nv.totalRating}"></span>
       </div>
     </div>

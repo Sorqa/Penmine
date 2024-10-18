@@ -63,10 +63,11 @@
             (ms.receiver = #{userno} AND ds.deletereceiver = 1 AND ms.deletedbyreceiver = 0)
             )
           AND ms.isdeleted = 1
+        ORDER BY ms_id DESC
     </select>
 
     <select id="getMessage" resultMap="MessageResultMap">
-        SELECT * FROM message WHERE ms_id = #{msId} AND isdeleted = 1
+        SELECT * FROM message WHERE ms_id = #{msId} AND isdeleted = 1 ORDER BY create_dt DESC
     </select>
 
     <update id="updateRead">
