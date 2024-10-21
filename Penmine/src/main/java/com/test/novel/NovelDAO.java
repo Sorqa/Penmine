@@ -708,4 +708,20 @@ public class NovelDAO {
     public List<NovelVO> getBestOrderByMonth(int userno) {
         return novelMapper.getBestOrderByMonth(userno);
     }
+
+    public List<NovelVO> search(String search, int userno) {
+        return novelMapper.searchTitile(search,userno);
+    }
+
+    public int searchTC(String search) {
+        return novelMapper.searchTC(search);
+    }
+
+    public int searchNC(String search) {
+        return novelMapper.searchNC(search);
+    }
+
+    public int searchTAGC(String search) {
+        return novelMapper.searchTAGC(search);
+    }
 }

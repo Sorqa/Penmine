@@ -393,5 +393,27 @@ public class NovelController {
         return response;
     }
 
+    @GetMapping("/search")
+    public String search() {
+        return "novel/novelSearch";
+    }
+
+    @PostMapping("/search")
+    @ResponseBody
+    public  Map<String, Object> search(@RequestParam String search) {
+        List<NovelVO> list = novelService.search(search);
+        Map<String, Object> response = new HashMap<>();
+        //int total = novelService.searchTC(search);
+        int title = novelService.searchTC(search);
+        int name = novelService.searchNC(search);
+        int tag = novelService.searchTAGC(search);
+        int total = title + name + tag;
+        response.put("list", list);
+        response.put("size", title);
+        response.put("name", name);
+        response.put("tag", tag);
+        response.put("total", total);
+        return response;
+    }
 
 }

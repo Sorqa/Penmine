@@ -117,4 +117,12 @@ public interface NovelMapper {
     List<NovelVO> getBestOrderByWeek(int userno);
 
     List<NovelVO> getBestOrderByMonth(int userno);
+
+    List<NovelVO> searchTitile(@Param("search") String search,@Param("userno") int userno);
+
+    int searchTC(@Param("search")String search);
+
+    int searchNC(@Param("search")String search);
+
+    int searchTAGC(@Param("search")String search);
 }

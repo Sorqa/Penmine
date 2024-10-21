@@ -542,4 +542,20 @@ public class NovelService {
                 return list;
         }
     }
+
+    public List<NovelVO> search(String search) {
+        return novelDAO.search(search,getUserno());
+    }
+
+    public int searchTC(String search) {
+        return novelDAO.searchTC(search);
+    }
+
+    public int searchNC(String search) {
+        return novelDAO.searchNC(search);
+    }
+
+    public int searchTAGC(String search) {
+        return novelDAO.searchTAGC(search);
+    }
 }

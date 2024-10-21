@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+
+</head>
+<body>
+<div id="root">
+    <div class="wrap">
+        <header class="sub-header">
+            <div class="inner">
+                <div class="top-prev">
+                    <button class="back" data-testid="joa-button-back">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                </div>
+                <div class="top-search-input">
+                    <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onkeypress="checkEnter(event)">
+                </div>
+                <div class="top-menu">
+                    <button class="search-btn" onclick="search()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <a class="nav-btn" href="/">
+                        <i class="fa-solid fa-arrow-up-z-a"></i>
+                    </a>
+                </div>
+            </div>
+        </header>
+        <div class="sub-container">
+            <div class="sub-tab">
+                <div class="tab-menu">
+                    <ul><li class="active"><a data-tab="recent" href="/">최근 검색어</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sub-search-option">
+                <div class="save-search custom-switch">
+                    <input type="checkbox" name="searchSaveOn" id="searchSaveOn" class="switch" checked="">
+                    <label for="searchSaveOn">검색어 저장</label>
+                </div>
+            </div>
+            <div class="no-content">
+                <div class="inner">
+                    <div class="img">
+
+                    </div>
+                    <p>최근 검색 기록이 없습니다.</p>
+                    <span class="check"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    function checkEnter(event) {
+        if (event.key === 'Enter') {
+            search();
+        }
+    }
+
+    function search() {
+        const searchTerm = document.getElementById('topSearch').value;
+        $.ajax({
+            url: '/novel/search',
+            type: 'POST',
+            data: { search: searchTerm },
+            success: function(data) {
+                if(data){
+                    $('.sub-tab').hide();
+                    updateSubtab(data.size, data.name, data.tag, data.total);
+                    alert(data.list);
+                    $('.sub-container').hide();
+                    updateNovelList(data.list);
+                }
+            },
+            error: function(error) {
+                console.error("Error loading data: ", error);
+            }
+        });
+    }
+
+    function updateSubtab(size,name,tag,total) {
+        const tabMenu = document.querySelector('.tab-menu ul');
+        tabMenu.innerHTML = ''; // 기존 내용을 제거
+
+        // 전체, 제목, 작가(또는 태그) 항목 추가
+        const tabs = [
+            { name: `전체 (${total})`, dataTab: 'all' }, // 전체 결과 수 표시
+            { name: `제목 (${size})`, dataTab: 'title',isActive: true }, // 제목 관련 결과 수 표시
+            { name: `작가 (${name})`, dataTab: 'title' }, // 제목 관련 결과 수 표시
+            { name: `태그 (${tag})`, dataTab: 'tag' } // 태그 관련 결과 수 표시
+        ];
+
+        tabs.forEach(tab => {
+            const li = document.createElement('li');
+            if (tab.isActive) {
+                li.classList.add('active'); // 기본 선택된 탭에 active 클래스 추가
+            }
+
+            const a = document.createElement('a');
+            a.setAttribute('data-tab', tab.dataTab);
+            a.href = '#'; // 링크 기본값 설정
+            a.textContent = tab.name;
+
+            // 클릭 이벤트 핸들러 추가
+            a.addEventListener('click', function(event) {
+                event.preventDefault(); // 기본 링크 클릭 이벤트 방지
+                setActiveTab(tab.dataTab); // 선택된 탭 처리
+            });
+
+            li.appendChild(a);
+            tabMenu.appendChild(li);
+        });
+    }
+
+    function setActiveTab(dataTab) {
+        const tabs = document.querySelectorAll('.tab-menu li');
+        tabs.forEach(tab => {
+            if (tab.querySelector('a').getAttribute('data-tab') === dataTab) {
+                tab.classList.add('active'); // 선택된 탭에 active 클래스 추가
+            } else {
+                tab.classList.remove('active'); // 다른 탭은 active 클래스 제거
+            }
+        });
+    }
+
+    function updateNovelList(list) {
+        // Check if the list is empty
+        if (list.length === 0) {
+            $('#sub-container').append('<p>검색 결과가 없습니다.</p>');
+            return;
+        }
+
+        $('#sub-container').empty();
+
+        list.forEach(nv => {
+            console.log("Novel data:", nv); // Log each novel object
+
+            $('#sub-container').append(`
+            <div class="novel-card">
+                <img src="/img/cover/${nv.cover_path}" alt="커버 이미지">
+                <div class="novel-title">
+                    <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}</a>
+                </div>
+                <div class="novel-author">${nv.nickname}</div>
+                <div class="stats">
+                    <div>
+                        <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
+                            <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+                        </button>
+                        <span class="count">${nv.subscribeCount}</span>
+                    </div>
+                    <div>
+                        <i class="far fa-user icon-button"></i>
+                        <span class="count">${nv.totalViews}</span>
+                    </div>
+                    <div>
+                        <i class="far fa-heart icon-button"></i>
+                        <span class="count">${nv.likeCount}</span>
+                    </div>
+                    <div>
+                        <i class="far fa-comment icon-button"></i>
+                        <span class="count">${nv.commentCount}</span>
+                    </div>
+                    <div>
+                        <i class="fa-regular fa-thumbs-up"></i>
+                        <span class="count">${nv.totalRating}</span>
+                    </div>
+                </div>
+            </div>
+        `);
+        });
+    }
+</script>
+</body>
+</html>

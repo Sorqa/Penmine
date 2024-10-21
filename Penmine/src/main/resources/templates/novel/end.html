@@ -9,6 +9,12 @@
       font-family: Arial, sans-serif;
     }
 
+    .sub-container {
+      width: 80%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
     .novel-container {
       display: flex;
       flex-wrap: wrap;
@@ -255,6 +261,11 @@
 </head>
 <body>
 <div class="novel-container" id="novel-container">
+  <div class="logo-box">
+    <a href="/index"><button style="border: none; background-color: transparent;">
+      <img src="/img/logo/logo.png" alt="Logo">
+    </button></a>
+  </div>
   <div class="sub-container" id="sub-container-1" th:if="${n == 1}">
     <div class="tab-menu">
       <ul>
