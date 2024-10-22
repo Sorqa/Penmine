@@ -12,8 +12,8 @@ import java.util.Map;
 
 @Service
 public class PortOneService {
-    private static final String API_KEY = "3238018606344780";
-    private static final String API_SECRET = "Clbi7hJY4xORmjNUotj3FlXtFl77bWRBhp3k6cwoP8qyopgE4nVvzjUwk6S1SHwTGlm8qgoJjS7WDtV9";
+    private static final String API_KEY = "7635050582802116";
+    private static final String API_SECRET = "Ux0Uq1gDgc4GalL1ovoztc5lN9SFWW0z4ohvSTXArLlA93fyZFYbZQRDsqoLlbg6F2L4bfrN9frDOCWJ";
 
     // 포트원 API 토큰 발급
     public String getPortOneToken() {

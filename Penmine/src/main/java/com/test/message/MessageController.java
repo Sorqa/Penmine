@@ -188,4 +188,14 @@ public class MessageController {
         return response;
     }
 
+    @PostMapping("/readAll")
+    @ResponseBody
+    public Map<String,Object> readMessage(@RequestBody List<Integer> msIds) {
+        log.info(msIds.toString());
+        Map<String, Object> response = new HashMap<>();
+        Integer resulte = messageService.readMessages(msIds); // msIds 리스트를 이용해 메시지 삭제 처리
+        response.put("readed", resulte>0);
+        return response;
+    }
+
 }

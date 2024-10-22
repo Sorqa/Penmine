@@ -643,7 +643,7 @@
                 <li><a href="#" onclick="result(1);">완결작품</a></li>
                 <li><a href="#" onclick="result(2);">최신작품</a></li>
                 <li><a href="#" onclick="result(3);">베스트</a></li>
-                <div th:if="${no}">
+                <div sec:authorize="isAuthenticated()">
                     <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
                 </div>
                 <div th:if="${no}">

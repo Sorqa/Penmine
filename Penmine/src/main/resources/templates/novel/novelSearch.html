@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>search</title>
@@ -7,17 +7,98 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
 
+        .novel-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .novel-card {
+            width: 180px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .novel-card:hover {
+            transform: scale(1.05);
+        }
+
+        /*
+        .novel-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }*/
+        .novel-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
+        }
+
+        .novel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .novel-author {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .stats div {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .icon-button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+        }
+
+        .icon-button:hover {
+            color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+        }
+
+        .stats .count {
+            color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
 <div id="root">
     <div class="wrap">
-        <header class="sub-header">
+        <header class="sub-header" id="sub-header">
             <div class="inner">
                 <div class="top-prev">
-                    <button class="back" data-testid="joa-button-back">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
+                    <a href="/index"><i class="fa-solid fa-chevron-left"></i></a>
                 </div>
                 <div class="top-search-input">
                     <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onkeypress="checkEnter(event)">
@@ -33,20 +114,22 @@
                 </div>
             </div>
         </header>
-        <div class="sub-container">
-            <div class="sub-tab">
-                <div class="tab-menu">
-                    <ul><li class="active"><a data-tab="recent" href="/">최근 검색어</a></li>
-                    </ul>
+        <div class="sub-container" id="sub-container">
+            <div class="sub-options" id="sub-options">
+                <div class="sub-tab">
+                    <div class="tab-menu">
+                        <ul><li class="active"><a data-tab="recent" href="/">최근 검색어</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="sub-search-option">
+                    <div class="save-search custom-switch">
+                        <input type="checkbox" name="searchSaveOn" id="searchSaveOn" class="switch" checked="">
+                        <label for="searchSaveOn">검색어 저장</label>
+                    </div>
                 </div>
             </div>
-            <div class="sub-search-option">
-                <div class="save-search custom-switch">
-                    <input type="checkbox" name="searchSaveOn" id="searchSaveOn" class="switch" checked="">
-                    <label for="searchSaveOn">검색어 저장</label>
-                </div>
-            </div>
-            <div class="no-content">
+            <div class="no-content" id="no-content">
                 <div class="inner">
                     <div class="img">
 
@@ -75,10 +158,9 @@
             data: { search: searchTerm },
             success: function(data) {
                 if(data){
-                    $('.sub-tab').hide();
-                    updateSubtab(data.size, data.name, data.tag, data.total);
-                    alert(data.list);
-                    $('.sub-container').hide();
+                    //$('.sub-options').hide();
+                    updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
+                   // $('.sub-container').hide();
                     updateNovelList(data.list);
                 }
             },
@@ -88,22 +170,53 @@
         });
     }
 
-    function updateSubtab(size,name,tag,total) {
-        const tabMenu = document.querySelector('.tab-menu ul');
-        tabMenu.innerHTML = ''; // 기존 내용을 제거
+    function searchY(n) {
+        const searchTerm = document.getElementById('topSearch').value;
+        $.ajax({
+            url: '/novel/searchY',
+            type: 'POST',
+            data: {
+                search: searchTerm,
+                n : n
+            },
+            success: function(data) {
+                if(data){
+                    updateNovelList(data.list);
+                }
+            },
+            error: function(error) {
+                console.error("Error loading data: ", error);
+            }
+        });
+    }
 
-        // 전체, 제목, 작가(또는 태그) 항목 추가
+    function updateSubtab(size,name,tag,total,desc){
+
+        // sub-options 내부의 기존 내용을 대체
+        const subOptions = document.getElementById('sub-options');
+        subOptions.innerHTML = `
+            <div class="sub-tab">
+                <div class="tab-menu">
+                    <ul></ul>
+                </div>
+            </div>
+        `;
+
+        const tabMenu = subOptions.querySelector('.tab-menu ul');
+
+        // 전체, 제목, 작가, 태그 탭 항목을 동적으로 생성
         const tabs = [
-            { name: `전체 (${total})`, dataTab: 'all' }, // 전체 결과 수 표시
-            { name: `제목 (${size})`, dataTab: 'title',isActive: true }, // 제목 관련 결과 수 표시
-            { name: `작가 (${name})`, dataTab: 'title' }, // 제목 관련 결과 수 표시
-            { name: `태그 (${tag})`, dataTab: 'tag' } // 태그 관련 결과 수 표시
+            { name: `전체 (${total})`, dataTab: 'all',functionType: 'search(1)'},
+            { name: `제목 (${size})`, dataTab: 'title', isActive: true,functionType: 'search' },
+            { name: `작가 (${name})`, dataTab: 'author',functionType: 'search(2)' },
+            { name: `키워드 (${tag})`, dataTab: 'tag',functionType: 'search(3)'},
+            { name: `작품소개 (${desc})`, dataTab: 'desc',functionType: 'search(4)'},
         ];
 
         tabs.forEach(tab => {
             const li = document.createElement('li');
             if (tab.isActive) {
-                li.classList.add('active'); // 기본 선택된 탭에 active 클래스 추가
+                li.classList.add('active'); // 기본 활성화된 탭에 active 클래스 추가
             }
 
             const a = document.createElement('a');
@@ -114,7 +227,8 @@
             // 클릭 이벤트 핸들러 추가
             a.addEventListener('click', function(event) {
                 event.preventDefault(); // 기본 링크 클릭 이벤트 방지
-                setActiveTab(tab.dataTab); // 선택된 탭 처리
+                setActiveTab(tab.dataTab); // 선택된 탭 활성화 처리
+                callSearchFunction(tab.functionType); // 클릭된 탭에 맞는 함수 실행
             });
 
             li.appendChild(a);
@@ -133,25 +247,32 @@
         });
     }
 
+    function callSearchFunction(functionType) {
+        if (functionType === 'search') {
+            search();
+        } else {
+            const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
+            searchY(searchNum); // searchY 함수에 숫자 전달
+        }
+    }
+
     function updateNovelList(list) {
-        // Check if the list is empty
+        $('#no-content').empty();
+
         if (list.length === 0) {
-            $('#sub-container').append('<p>검색 결과가 없습니다.</p>');
+            $('#no-content').append('<p>검색 결과가 없습니다.</p>');
             return;
         }
 
-        $('#sub-container').empty();
-
         list.forEach(nv => {
-            console.log("Novel data:", nv); // Log each novel object
-
-            $('#sub-container').append(`
+            $('#no-content').append(`
             <div class="novel-card">
                 <img src="/img/cover/${nv.cover_path}" alt="커버 이미지">
                 <div class="novel-title">
                     <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}</a>
                 </div>
                 <div class="novel-author">${nv.nickname}</div>
+
                 <div class="stats">
                     <div>
                         <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">

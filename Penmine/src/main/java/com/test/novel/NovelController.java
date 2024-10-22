@@ -407,12 +407,24 @@ public class NovelController {
         int title = novelService.searchTC(search);
         int name = novelService.searchNC(search);
         int tag = novelService.searchTAGC(search);
+        int desc = novelService.searchDC(search);
         int total = title + name + tag;
         response.put("list", list);
         response.put("size", title);
         response.put("name", name);
         response.put("tag", tag);
         response.put("total", total);
+        response.put("desc", desc);
+        return response;
+    }
+
+    @PostMapping("/searchY")
+    @ResponseBody
+    public  Map<String, Object> searchY(@RequestParam("search") String search,@RequestParam("n") int n) {
+        List<NovelVO> list = novelService.searchY(search,n);
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("list", list);
         return response;
     }
 

@@ -125,4 +125,14 @@ public interface NovelMapper {
     int searchNC(@Param("search")String search);
 
     int searchTAGC(@Param("search")String search);
+
+    List<NovelVO> searchTotal(@Param("search") String search,@Param("userno") int userno);
+
+    List<NovelVO> searchNickname(@Param("search") String search,@Param("userno") int userno);
+
+    List<NovelVO> searchTag(@Param("search") String search,@Param("userno") int userno);
+
+    int searchDC(String search);
+
+    List<NovelVO> searchDesc(@Param("search") String search, @Param("userno") int userno);
 }

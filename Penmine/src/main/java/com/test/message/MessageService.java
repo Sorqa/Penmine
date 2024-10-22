@@ -162,4 +162,13 @@ public class MessageService {
         }
         return totalDeleted;
     }
+
+    public Integer readMessages(List<Integer> msIds) {
+        int no = getNo();
+        int totalReaded = 0;
+        for(Integer msId : msIds) {
+            totalReaded += messageDAO.readedMsg(msId,no);
+        }
+        return totalReaded;
+    }
 }

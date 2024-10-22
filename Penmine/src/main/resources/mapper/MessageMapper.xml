@@ -121,4 +121,5 @@
         INSERT INTO deletemsg(ms_id,deletesender,deletereceiver) VALUES (#{msId},1,1)
     </insert>
 
+
 </mapper>

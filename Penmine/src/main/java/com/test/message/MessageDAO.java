@@ -77,4 +77,8 @@ public class MessageDAO {
     public void insertdeltemsg(Long msId) {
         mapper.insertdeltemsg(msId);
     }
+
+    public int readedMsg(Integer msId, int no) {
+        return updateRead(msId,no);
+    }
 }

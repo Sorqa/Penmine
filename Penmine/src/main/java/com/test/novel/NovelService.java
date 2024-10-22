@@ -558,4 +558,28 @@ public class NovelService {
     public int searchTAGC(String search) {
         return novelDAO.searchTAGC(search);
     }
+
+    public List<NovelVO> searchY(String search, int n) {
+        List<NovelVO> list;
+        switch (n){
+            case 1: //전체 ->근데 기준을 모르겠음
+                list = novelDAO.searchTotal(search,getUserno());
+                return list;
+            case 2: //작가
+                list = novelDAO.searchNickname(search,getUserno());
+                return list;
+            case 3: //태그
+                list = novelDAO.searchTag(search,getUserno());
+                return list;
+            case 4: //소개
+                list = novelDAO.searchDesc(search,getUserno());
+                return list;
+            default: list = null;
+                return list;
+        }
+    }
+
+    public int searchDC(String search) {
+        return novelDAO.searchDC(search);
+    }
 }

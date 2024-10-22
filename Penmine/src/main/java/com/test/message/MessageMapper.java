@@ -40,4 +40,6 @@ public interface MessageMapper {
     int updaterealdeltemsg(Integer msId, int no);
 
     void insertdeltemsg(Long msId);
+
+
 }

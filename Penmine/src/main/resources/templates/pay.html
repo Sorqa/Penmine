@@ -64,36 +64,40 @@
     </style>
     <script>
 
-
         function requestPay(amount) {
-            IMP.init("imp54723837");
+            IMP.init("imp44676038");
             IMP.request_pay(
                 {
-                    pg: 'html5_inicis',
-                    pay_method: "card",
-                    name: "FITIZEN POINT",
-                    amount: amount,
-                    buyer_email: "gildong@gmail.com",
-                    buyer_name: "홍길동",
-                    buyer_tel: "010-4242-4242",
-                    buyer_addr: "서울특별시 강남구 신사동",
-                    buyer_postcode: "01181"
+                    pg: 'html5_inicis', // 결제 대행사
+                    pay_method: 'card', // 결제 방법 (카드 결제)
+                    name: 'PENMINE POINT', // 결제 상품명
+                    amount: amount, // 결제 금액
+                    buyer_email: 'gildong@gmail.com', // 구매자 이메일
+                    buyer_name: '홍길동', // 구매자 이름
+                    buyer_tel: '010-4242-4242', // 구매자 전화번호
+                    buyer_addr: '서울특별시 강남구 신사동', // 구매자 주소
+                    buyer_postcode: '01181', // 구매자 우편번호
                 },
                 function (rsp) {
                     console.log(rsp);
-                    $.ajax({
-                        type: 'POST',
-                        url: '/verify/' + rsp.imp_uid
-                    }).done(function(data) {
-                        console.log(data);
-                        if (rsp.paid_amount === data.response.amount) {
-                            alert("imp_uid: " + data.imp_uid + " merchant_uid(orderKey) :" + data.merchant_uid);
-                            alert("결제 및 결제검증완료");
-                        } else {
-                            alert("결제 실패");
-                        }
-                    });
-                });
+                    if (rsp.success) {
+                        $.ajax({
+                            type: 'POST',
+                            url: '/verify/' + rsp.imp_uid // 결제 검증을 위한 서버 요청
+                        }).done(function(data) {
+                            console.log(data);
+                            if (rsp.paid_amount === data.response.amount) {
+                                alert("imp_uid: " + data.imp_uid + " merchant_uid(orderKey) :" + data.merchant_uid);
+                                alert("결제 및 결제검증완료");
+                            } else {
+                                alert("결제 실패");
+                            }
+                        });
+                    } else {
+                        alert("결제 실패: " + rsp.error_msg);
+                    }
+                }
+            );
         }
 
         function cancelPay() {
@@ -102,9 +106,9 @@
                 type: "POST",
                 contentType: "application/json",
                 data: JSON.stringify({
-                    merchant_uid: "nobody_1726727312546",
-                    cancel_request_amount:0,
-                    reason: "테스트 결제 환불"
+                    merchant_uid: "TC0ONETIME_12345", // 실제 가맹점 주문 고유 ID로 변경
+                    cancel_request_amount: 0, // 환불 금액
+                    reason: "테스트 결제 환불" // 환불 사유
                 }),
                 dataType: "json",
                 success: function(response) {
@@ -115,6 +119,7 @@
                 }
             });
         }
+
     </script>
 </head>
 <body>

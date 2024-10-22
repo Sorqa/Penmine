@@ -724,4 +724,24 @@ public class NovelDAO {
     public int searchTAGC(String search) {
         return novelMapper.searchTAGC(search);
     }
+
+    public List<NovelVO> searchTotal(String search, int userno) {
+        return novelMapper.searchTotal(search,userno);
+    }
+
+    public List<NovelVO> searchNickname(String search, int userno) {
+        return novelMapper.searchNickname(search,userno);
+    }
+
+    public List<NovelVO> searchTag(String search, int userno) {
+        return novelMapper.searchTag(search,userno);
+    }
+
+    public int searchDC(String search) {
+        return novelMapper.searchDC(search);
+    }
+
+    public List<NovelVO> searchDesc(String search, int userno) {
+        return novelMapper.searchDesc(search,userno);
+    }
 }
