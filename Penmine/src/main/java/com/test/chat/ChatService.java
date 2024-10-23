@@ -36,7 +36,7 @@ public class ChatService {
     @Transactional
     public void sendMessage(String sender, String receiver, String message) {
         // 채팅방 확인
-        ChatRoomVO chatRoom = chatRoomRepository.findChatRoomByParticipants(sender, receiver);
+        /*ChatRoomVO chatRoom = chatRoomRepository.findChatRoomByParticipants(sender, receiver);
         if (chatRoom == null) {
             // 채팅방이 없으면 새로 생성
             chatRoom = new ChatRoomVO();
@@ -51,7 +51,8 @@ public class ChatService {
         chatVO.setSender(sender);
         chatVO.setReceiver(receiver);
         chatVO.setMessage(message);
-        chatRepository.save(chatVO);
+        chatRepository.save(chatVO);*/
+        log.info("Sending message");
     }
 
 

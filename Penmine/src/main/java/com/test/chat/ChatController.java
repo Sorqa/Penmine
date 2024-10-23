@@ -34,20 +34,19 @@ public class ChatController {
         return "WebSocket Test";
     }
 
-    @PostMapping("/in")
-    public String joinChatRoom(@RequestParam("receiver") String receiver,
-                               @RequestParam("chatRoomId") Long chatRoomId,
+    @GetMapping("/in")
+    public String joinChatRoom(
                                HttpServletRequest request, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String sender = ((UserDetails) authentication.getPrincipal()).getUsername();
 
         // 이전 메시지 불러오기
         //List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);
-        String nickname = userDAO.getNickname(receiver);
+        String receiver = "ai";
+        String nickname = "miny";
         // 모델에 필요한 데이터 추가
         model.addAttribute("sender", sender);
         model.addAttribute("receiver", receiver);
-        model.addAttribute("chatRoomId", chatRoomId);
        // model.addAttribute("messages", messages); // 이전 메시지 목록 추가
         model.addAttribute("nickname", nickname);
 
