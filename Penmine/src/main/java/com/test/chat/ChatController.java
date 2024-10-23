@@ -42,19 +42,25 @@ public class ChatController {
         String sender = ((UserDetails) authentication.getPrincipal()).getUsername();
 
         // 이전 메시지 불러오기
-        List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);
+        //List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);
         String nickname = userDAO.getNickname(receiver);
         // 모델에 필요한 데이터 추가
         model.addAttribute("sender", sender);
         model.addAttribute("receiver", receiver);
         model.addAttribute("chatRoomId", chatRoomId);
-        model.addAttribute("messages", messages); // 이전 메시지 목록 추가
+       // model.addAttribute("messages", messages); // 이전 메시지 목록 추가
         model.addAttribute("nickname", nickname);
 
         return "chat/chatForm"; // 채팅 페이지로 리다이렉트
     }
 
-
+    @GetMapping("/public")
+    @ResponseBody
+    public String getReg(){
+        String ask = "배너의 기준이 뭐예요?";
+        String value = chatService.chatgptAsk(ask);
+        return value;
+    }
 
     @GetMapping("/rooms")
     public String chatRoomList(Model model) {
