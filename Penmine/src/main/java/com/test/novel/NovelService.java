@@ -543,6 +543,23 @@ public class NovelService {
         }
     }
 
+    public Object endbestbookOrder(String orderby) {
+        List<NovelVO> list;
+        switch (orderby){
+            case "today":
+                list = novelDAO.getEndBestOrderByToday(getUserno());
+                return list;
+            case "weekly":
+                list = novelDAO.getEndBestOrderByWeek(getUserno());
+                return list;
+            case "monthly":
+                list = novelDAO.getEndBestOrderByMonth(getUserno());
+                return list;
+            default: list = null;
+                return list;
+        }
+    }
+
     public List<NovelVO> search(String search) {
         return novelDAO.search(search,getUserno());
     }
@@ -581,5 +598,18 @@ public class NovelService {
 
     public int searchDC(String search) {
         return novelDAO.searchDC(search);
+    }
+
+
+    public Object endbookRedate() {
+        return novelDAO.getEndOrderByRedate(getUserno());
+    }
+
+    public Object redatebooklist() {
+        return novelDAO.getLatestList(getUserno());
+    }
+
+    public int searchTOC(String search) {
+        return novelDAO.searchTOC(search);
     }
 }

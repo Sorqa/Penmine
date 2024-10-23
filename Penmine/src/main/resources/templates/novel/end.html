@@ -8,6 +8,17 @@
     body {
       font-family: Arial, sans-serif;
     }
+    .logo-box img {
+      max-width: 150px; /* 최대 너비 설정 */
+      height: auto; /* 비율에 맞게 높이 자동 조정 */
+      display: block; /* 블록 요소로 설정 */
+      margin: 0; /* 마진 제거 */
+    }
+    .logo-box {
+      margin-left: 0; /* 왼쪽 여백을 0으로 설정 */
+      /* 필요한 경우 아래의 속성으로 추가 조정을 할 수 있습니다. */
+      padding-left: 10px; /* 필요에 따라 패딩 조정 */
+    }
 
     .sub-container {
       width: 80%;
@@ -15,13 +26,22 @@
       padding: 20px;
     }
 
+    /*
     .novel-container {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 20px;
       padding: 20px;
+    }*/
+    .novels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
     }
+
 
     .novel-card {
       width: calc(25% - 25px);
@@ -157,11 +177,15 @@
           integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
           crossorigin="anonymous"></script>
   <script type="text/javascript">
+
+  let currentStore = ""; // 전체 또는 완결에 따른 상태를 저장하는 변수
     $(document).ready(function() {
       // 페이지 로드 시 초기값에 따라 sub-container 표시
       var initialN = '[[${n}]]'; // 서버에서 값을 받아오는 부분
+      console.log("Initial n value:");
       $('.sub-container').hide(); // 모든 sub-container 숨기기
       $('#sub-container-' + initialN).show(); // 초기값에 해당하는 sub-container 표시
+
     });
 
     function loadList(type) {
@@ -170,15 +194,8 @@
         type: 'GET',
         data: { orderby: type },
         success: function(data) {
-          var nValue = data.n; // 서버에서 받은 n 값
-          console.log("Received n value:", nValue);
-
-          // 모든 sub-container를 숨김
           $('.sub-container').hide();
-          // 해당 n 값의 sub-container만 보임
-          $('#sub-container-' + nValue).show();
-
-          // novel list 업데이트
+          $('#sub-container-1').show(); // sub-container-3 보이기
           updateNovelList(data.novels);
         },
         error: function(error) {
@@ -187,19 +204,54 @@
       });
     }
 
-    function bestList(type) {
+  function endList() {
+    $.ajax({
+      url: '/novel/endlist',
+      type: 'GET',
+      success: function(data) {
+        $('.sub-container').hide();
+        $('#sub-container-2').show(); // sub-container-3 보이기
+        updateNovelList(data.novels);
+      },
+      error: function(error) {
+        console.error("Error loading data: ", error);
+      }
+    });
+  }
+  function redatelist() {
+    $.ajax({
+      url: '/novel/redatelist',
+      type: 'GET',
+      success: function(data) {
+        $('.sub-container').hide();
+        $('#sub-container-2').show(); // sub-container-3 보이기
+        updateNovelList(data.novels);
+      },
+      error: function(error) {
+        console.error("Error loading data: ", error);
+      }
+    });
+  }
+
+    function bestList(type,store) {
+      if (store === 'all') {
+        currentStore = '';
+        store = '';
+      } else {
+        currentStore = store; // store 값이 변경되면 currentStore 업데이트
+      }
+
       $.ajax({
         url: '/novel/bestbook',
         type: 'GET',
-        data: { orderby: type },
+        data: {
+          orderby: type,
+          store : store
+        },
         success: function(data) {
-          var nValue = data.n; // 서버에서 받은 n 값
-          console.log("Received n value:", nValue);
-
-          // 모든 sub-container를 숨김
           $('.sub-container').hide();
-          // 해당 n 값의 sub-container만 보임
-          $('#sub-container-' + nValue).show();
+          $('#sub-container-3').show();
+
           updateNovelList(data.novels);
         },
         error: function(error) {
@@ -211,9 +263,9 @@
 
     function updateNovelList(data) {
       // 기존의 소설 목록을 비우고 새로운 목록으로 업데이트합니다.
-      $('#novel-container').empty();
+      $('#novels').empty();
       data.forEach(nv => {
-        $('#novel-container').append(`
+        $('#novels').append(`
                 <div class="novel-card">
                     <img src="/img/cover/${nv.cover_path}" alt="커버 이미지">
                     <div class="novel-title">
@@ -247,6 +299,7 @@
                 </div>
             `);
       });
+
     }
 
     function updateTabStyle(selectedTab) {
@@ -262,9 +315,9 @@
 <body>
 <div class="novel-container" id="novel-container">
   <div class="logo-box">
-    <a href="/index"><button style="border: none; background-color: transparent;">
+    <a href="/index">
       <img src="/img/logo/logo.png" alt="Logo">
-    </button></a>
+    </a>
   </div>
   <div class="sub-container" id="sub-container-1" th:if="${n == 1}">
     <div class="tab-menu">
@@ -286,8 +339,8 @@
   <div class="sub-container" id="sub-container-2" th:if="${n == 2}"> <!--최신-->
     <div class="tab-menu">
       <ul>
-        <li><a href="#" onclick="reload();">전체</a></li>
-        <li><a href="#" onclick="loadList('redate');">완결</a></li>
+        <li><a href="#" onclick="redatelist();">전체</a></li>
+        <li><a href="#" onclick="endList();">완결</a></li>
       </ul>
     </div>
   </div>
@@ -295,21 +348,22 @@
   <div class="sub-container" id="sub-container-3" th:if="${n == 3}"> <!--베스트-->
     <div class="tab-menu">
       <ul>
-        <li><a href="#" onclick="reload();">전체</a></li>
-        <li><a href="#" onclick="loadList('redate');">완결</a></li>
+        <li><a href="#" id="best-all" onclick="bestList('today', 'all')">전체</a></li>
+        <li><a href="#" id="best-end" onclick="bestList('today', 'finish')">완결</a></li>
       </ul>
     </div>
     <div class="chip-menu">
       <ul>
-        <li><a href="#" onclick="bestList('today');">투데이</a></li>
-        <li><a href="#" onclick="bestList('weekly');">주간</a></li>
-        <li><a href="#" onclick="bestList('monthly');">월간</a></li>
+        <li><a href="#" onclick="bestList('today', currentStore);">투데이</a></li>
+        <li><a href="#" onclick="bestList('weekly', currentStore);">주간</a></li>
+        <li><a href="#" onclick="bestList('monthly', currentStore);">월간</a></li>
       </ul>
     </div>
   </div>
 
 
- <div class="novel-card" th:each="nv:${list}">
+  <div class="novels" id="novels">
+ <div class="novel-card" th:each="nv:${list}" id="novel-card">
     <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
     <div class="novel-title">
       <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
@@ -341,6 +395,7 @@
         <span class="count" th:text="${nv.totalRating}"></span>
       </div>
     </div>
+  </div>
   </div>
 </div>
 </body>

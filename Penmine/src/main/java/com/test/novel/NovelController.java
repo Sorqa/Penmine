@@ -376,22 +376,41 @@ public class NovelController {
     @ResponseBody
     public Map<String, Object> finishbookOrder(@RequestParam("orderby") String orderby) {
         Map<String, Object> response = new HashMap<>();
-        int n = 1;
-        response.put("n", n);
         response.put("novels", novelService.finishbookOrder(orderby));
+        return response;
+    }
+
+    @GetMapping("/endlist")
+    @ResponseBody
+    public Map<String, Object> endbookOrder() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("novels", novelService.endbookRedate());
+        return response;
+    }
+
+    @GetMapping("/redatelist")
+    @ResponseBody
+    public Map<String, Object> redatebookOrder() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("novels", novelService.redatebooklist());
         return response;
     }
 
 
     @GetMapping("/bestbook")
     @ResponseBody
-    public Map<String, Object> bestbookOrder(@Param("orderby") String orderby) {
+    public Map<String, Object> bestbookOrder(@Param("orderby") String orderby,@RequestParam(value = "store", required = false) String store) {
         Map<String, Object> response = new HashMap<>();
-        int n = 3;
-        response.put("n", n);
-        response.put("novels", novelService.bestbookOrder(orderby));
+        if(store == null || store.equals("")) {
+            log.info("없음");
+            response.put("novels", novelService.bestbookOrder(orderby));
+        }else{
+            response.put("novels", novelService.endbestbookOrder(orderby));
+        }
         return response;
     }
+
+
 
     @GetMapping("/search")
     public String search() {
@@ -408,7 +427,7 @@ public class NovelController {
         int name = novelService.searchNC(search);
         int tag = novelService.searchTAGC(search);
         int desc = novelService.searchDC(search);
-        int total = title + name + tag;
+        int total = novelService.searchTOC(search);
         response.put("list", list);
         response.put("size", title);
         response.put("name", name);

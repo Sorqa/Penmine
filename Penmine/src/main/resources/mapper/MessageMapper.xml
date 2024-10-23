@@ -54,7 +54,7 @@
     </select>
 
     <select id="deletedMsg" resultMap="MessageResultMap">
-        SELECT ms.*
+        SELECT ms.ms_id, ms.sender, ms.receiver, ms.ms_title, ms.create_dt, ms.read_yn, ms.deletedbysender, ms.deletedbyreceiver, ms.isdeleted
         FROM message ms
                  LEFT JOIN deletemsg ds ON ms.ms_id = ds.ms_id
         WHERE (
@@ -63,7 +63,7 @@
             (ms.receiver = #{userno} AND ds.deletereceiver = 1 AND ms.deletedbyreceiver = 0)
             )
           AND ms.isdeleted = 1
-        ORDER BY ms_id DESC
+        ORDER BY ms.ms_id DESC
     </select>
 
     <select id="getMessage" resultMap="MessageResultMap">

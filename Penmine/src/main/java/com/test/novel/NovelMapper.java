@@ -135,4 +135,12 @@ public interface NovelMapper {
     int searchDC(String search);
 
     List<NovelVO> searchDesc(@Param("search") String search, @Param("userno") int userno);
+
+    List<NovelVO> getEndBestOrderByToday(int userno);
+
+    List<NovelVO> getEndBestOrderByWeek(int userno);
+
+    List<NovelVO> getEndBestOrderByMonth(int userno);
+
+    int searchTOC(String search);
 }

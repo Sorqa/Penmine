@@ -744,4 +744,17 @@ public class NovelDAO {
     public List<NovelVO> searchDesc(String search, int userno) {
         return novelMapper.searchDesc(search,userno);
     }
+
+    public List<NovelVO> getEndBestOrderByToday(int userno) {return novelMapper.getEndBestOrderByToday(userno);}
+
+    public List<NovelVO> getEndBestOrderByWeek(int userno) {
+        return novelMapper.getEndBestOrderByWeek(userno);
+    }
+
+
+    public List<NovelVO> getEndBestOrderByMonth(int userno) { return novelMapper.getEndBestOrderByMonth(userno);}
+
+    public int searchTOC(String search) {
+        return novelMapper.searchTOC(search);
+    }
 }
