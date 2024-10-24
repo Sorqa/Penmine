@@ -1,5 +1,7 @@
 package com.test.chat;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +11,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.lang.reflect.Type;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,7 +42,7 @@ public class ChatService {
     @Transactional
     public void sendMessage(String sender, String receiver, String message) {
         // 채팅방 확인
-        /*ChatRoomVO chatRoom = chatRoomRepository.findChatRoomByParticipants(sender, receiver);
+        ChatRoomVO chatRoom = chatRoomRepository.findChatRoomByParticipants(sender, receiver);
         if (chatRoom == null) {
             // 채팅방이 없으면 새로 생성
             chatRoom = new ChatRoomVO();
@@ -51,7 +57,7 @@ public class ChatService {
         chatVO.setSender(sender);
         chatVO.setReceiver(receiver);
         chatVO.setMessage(message);
-        chatRepository.save(chatVO);*/
+        chatRepository.save(chatVO);
         log.info("Sending message");
     }
 
@@ -65,7 +71,9 @@ public class ChatService {
     }
 
     public List<ChatVO> getMessagesByChatRoomId(Long chatRoomId) {
-        return chatRepository.findByChatRoomId(chatRoomId);
+        LocalDateTime startOfDay = LocalDateTime.now().with(LocalTime.MIN);  // 자정
+        LocalDateTime endOfDay = LocalDateTime.now().with(LocalTime.MAX);    // 오늘의 끝 시간
+        return chatRepository.findByChatRoomIdAndToday(chatRoomId, startOfDay, endOfDay);
     }
 
     public String chatgptAsk(String ask) {
@@ -86,14 +94,27 @@ public class ChatService {
             String responseBody = response.getBody();
             System.out.println("Response Body: " + responseBody);
 
+            Type listType = new TypeToken<List<String>>() {}.getType();
+            List<String> banners = new Gson().fromJson(responseBody, listType);
             // 응답 본문이 null이 아닌지 확인
             if (responseBody == null) {
                 return "Error: Empty response body";
             }
-            return responseBody;
+            // 첫 번째 배너 가져오기
+            if (!banners.isEmpty()) {
+                String firstBanner = banners.get(0); // 첫 번째 배너 가져오기
+                System.out.println(firstBanner); // 출력
+                return firstBanner; // 첫 번째 배너 반환
+            } else {
+                return "Error: No banners found";
+            }
         } catch (Exception e) {
             e.printStackTrace();
             return "Error: Exception occurred while processing the response";
         }
+    }
+
+    public String getNickname(String userid) {
+        return chatDAO.getNickname(userid);
     }
 }

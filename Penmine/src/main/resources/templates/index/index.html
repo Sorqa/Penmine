@@ -466,6 +466,21 @@
             font-size: 16px;
         }
 
+
+        #chat-container {
+            position: fixed;
+            right: 20px;
+            bottom: 30px;
+            width: 300px;
+            height: 400px;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            z-index: 1000;
+        }
+
+
     </style>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
@@ -614,6 +629,22 @@
                 });
         }
     </script>
+    <script>
+        // 페이지 로드 후 채팅 데이터를 서버에서 가져오는 요청을 보냅니다.
+        $(document).ready(function() {
+            $.ajax({
+                url: "/ws/in",
+                type: "GET",
+                success: function(data) {
+                    // 서버에서 반환된 데이터를 포함한 chatForm.html 부분을 렌더링합니다.
+                    $("#chat-container").html(data);
+                },
+                error: function() {
+                    alert("채팅 정보를 가져오는 데 실패했습니다.");
+                }
+            });
+        });
+    </script>
 </head>
 <body>
 <div class="main-content-wrap">
@@ -729,7 +760,7 @@
     </main>
     </div>
 </div>
-
+<aside  id="chat-container"></aside>
 <!-- Footer Section -->
 <footer>
     <p>&copy; 2024 Penorama. All rights reserved.</p>

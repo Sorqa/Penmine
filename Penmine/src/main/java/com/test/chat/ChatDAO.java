@@ -57,4 +57,8 @@ public class ChatDAO {
         });
     }
 
+    public String getNickname(String userid) {
+        String sql = "SELECT nickname FROM users WHERE userid = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{userid}, String.class);
+    }
 }

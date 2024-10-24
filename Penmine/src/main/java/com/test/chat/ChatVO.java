@@ -26,7 +26,7 @@ public class ChatVO {
     @Column(nullable = false)
     private String receiver;  // 수신자 ID (username)
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String message;  // 메시지 내용
 
     private LocalDateTime timestamp;  // 메시지 전송 시간

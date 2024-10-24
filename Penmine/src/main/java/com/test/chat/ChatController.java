@@ -38,19 +38,35 @@ public class ChatController {
     public String joinChatRoom(
                                HttpServletRequest request, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String sender = ((UserDetails) authentication.getPrincipal()).getUsername();
+        Object principal = authentication.getPrincipal();
+        String sender;
+        if (principal instanceof UserDetails) {
+            sender = ((UserDetails) authentication.getPrincipal()).getUsername(); //id
+            List<ChatRoomVO> chatRooms = chatService.findChatRoomsByUser(sender);
+            Long chatRoomId = 0L;
 
-        // 이전 메시지 불러오기
-        //List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);
+            if (chatRooms.size() > 0 ) {
+                for(ChatRoomVO chatRoom : chatRooms){
+                    chatRoomId = chatRoom.getId();
+                }
+                List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);        //today인걸로 해야함 추가 필요
+                model.addAttribute("chatRoomId", chatRoomId);
+                model.addAttribute("messages", messages); // 이전 메시지 목록 추가}
+            }
+
+        } else {
+            // 기본값 설정 또는 예외 처리
+            sender = "고객"; // 임의로 지정
+        }
+
         String receiver = "ai";
         String nickname = "miny";
         // 모델에 필요한 데이터 추가
         model.addAttribute("sender", sender);
         model.addAttribute("receiver", receiver);
-       // model.addAttribute("messages", messages); // 이전 메시지 목록 추가
         model.addAttribute("nickname", nickname);
 
-        return "chat/chatForm"; // 채팅 페이지로 리다이렉트
+        return "chat/chatForm :: chatForm"; // 채팅 페이지로 리다이렉트
     }
 
     @GetMapping("/public")
