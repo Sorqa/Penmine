@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>키워드</title>
+    <link rel="stylesheet" href="/css/keyword.css?v=1">
+
+
+</head>
+<body>
+
+<h1>키워드 정보</h1>
+
+<div th:if="${keywords != null}">
+    <p>Keyword: <span th:text="${keywords['keyword']}"></span></p>
+    <p>Date: <span th:text="${keywords['date']}"></span></p>
+</div>
+<div th:if="${keywords == null}">
+    <p>키워드가 없습니다.</p>
+</div>
+</body>
+</html>

@@ -7,208 +7,163 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-        }
-/*
-        .novel-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-            padding: 20px;
-        }
-*/
-        .novel-card {
-            width: 600px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s;
-            text-align: center;
-            display: flex; /* Flexbox를 사용하여 내부 요소 정렬 */
-            flex-direction: row; /* 가로 방향으로 정렬 */
-            padding: 15px;
-        }
+    <link rel="stylesheet" th:href="@{/css/novelSearch.css}"/>
+   <script>
+       var g_search = ""; // 사용자가 검색한 키워드
 
-        .novel-card:hover {
-            transform: scale(1.05);
-        }
+       function checkEnter(event) {
+           if (event.key === 'Enter') {
+               g_search = document.getElementById("topSearch").value; // 입력된 검색어를 가져옵니다.
+               setAndStoreCookie(g_search); // 검색어를 쿠키에 저장
+               search(); // 검색 실행
+           }
+       }
 
-        .novel-header {
-            display: flex; /* 가로 정렬 */
-            align-items: center; /* 수직 중앙 정렬 */
-            margin-bottom: 5px; /* 하단 여백 추가 */
-        }
+       function setAndStoreCookie(g_search) {
+           console.log("셋쿠키");
+           let checkingKeywordList = getCookie("keyword");
+           let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
 
-        .novel-image {
-            width: 100%;
-            height: 200px;
-            object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
+           const today = new Date();
+           const dateString = `${today.getMonth() + 1}.${today.getDate()}`; // MM.DD 형식으로 날짜 저장
 
-        }
+           // 같은 검색어가 존재하지 않을 경우 추가
+           if (!search_arr.some(item => item.keyword === g_search) && g_search.trim() !== "") {
+               search_arr.unshift({ keyword: g_search, date: dateString }); // 검색어와 날짜를 배열의 처음에 추가
 
-        .group {
-            display: flex;
-            flex-direction: column; /* 세로 방향으로 정렬 */
-            justify-content: center; /* 중앙 정렬 */
+               // 10개 초과 시 가장 오래된 검색어 삭제
+               if (search_arr.length > 10) {
+                   search_arr.pop(); // 가장 오래된 검색어 삭제
+               }
+               // 쿠키 설정
+               setCookie("keyword", JSON.stringify(search_arr), 7); // 7일 동안 유효
+           }
 
-        }
-
-        .novel-title {
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .novel-author {
-            color: #555;
-            font-size: 14px;
-        }
-
-        .novel-desc {
-            margin: 8px 0; /* 상하 여백 추가 */
-            font-size: 13px;
-        }
-
-        .stats {
-            display: flex; /* 가로 정렬 */
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            align-items: center;
-            margin-top: 10px;
-        }
-
-        .stats div {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .icon-button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-size: 16px;
-            color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
-        }
-
-        .icon-button:hover {
-            color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
-        }
-
-        .stats .count {
-            color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
-            font-size: 14px;
-        }
-
-    </style>
-</head>
-<body>
-<div id="root">
-    <div class="wrap">
-        <header class="sub-header" id="sub-header">
-            <div class="inner">
-                <div class="top-prev">
-                    <a href="/index"><i class="fa-solid fa-chevron-left"></i></a>
-                </div>
-                <div class="top-search-input">
-                    <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onkeypress="checkEnter(event)">
-                </div>
-                <div class="top-menu">
-                    <button class="search-btn" onclick="search()">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-
-                    <a class="nav-btn" href="/">
-                        <i class="fa-solid fa-arrow-up-z-a"></i>
-                    </a>
-                </div>
-            </div>
-        </header>
-        <div class="sub-container" id="sub-container">
-            <div class="sub-options" id="sub-options">
-                <div class="sub-tab">
-                    <div class="tab-menu">
-                        <ul><li class="active"><a data-tab="recent" href="/">최근 검색어</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="sub-search-option">
-                    <div class="save-search custom-switch">
-                        <input type="checkbox" name="searchSaveOn" id="searchSaveOn" class="switch" checked="">
-                        <label for="searchSaveOn">검색어 저장</label>
-                    </div>
-                </div>
-            </div>
-            <div class="no-content" id="no-content">
-                <div class="inner">
-                    <div class="img">
-
-                    </div>
-                    <p>최근 검색 기록이 없습니다.</p>
-                    <span class="check"></span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+           // displayRecentKeywords(search_arr);  최근 검색어를 화면에 표시
+       }
 
 
-<script type="text/javascript">
-    function checkEnter(event) {
-        if (event.key === 'Enter') {
-            search();
-        }
-    }
+       function setCookie(name, value, days) {
+           const expires = new Date(Date.now() + days * 864e5).toUTCString();
+           document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/';
+       }
 
-    function search() {
-        const searchTerm = document.getElementById('topSearch').value;
-        $.ajax({
-            url: '/novel/search',
-            type: 'POST',
-            data: { search: searchTerm },
-            success: function(data) {
-                if(data){
-                    //$('.sub-options').hide();
-                    updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
-                   // $('.sub-container').hide();
-                    updateNovelList(data.list);
-                }
-            },
-            error: function(error) {
-                console.error("Error loading data: ", error);
-            }
-        });
-    }
+       function getCookie(name) {
+           return document.cookie.split('; ').reduce((r, v) => {
+               const parts = v.split('=');
+               return parts[0] === name ? decodeURIComponent(parts[1]) : r;
+           }, '');
+       }
 
-    function searchY(n) {
-        const searchTerm = document.getElementById('topSearch').value;
-        $.ajax({
-            url: '/novel/searchY',
-            type: 'POST',
-            data: {
-                search: searchTerm,
-                n : n
-            },
-            success: function(data) {
-                if(data){
-                    updateNovelList(data.list);
-                }
-            },
-            error: function(error) {
-                console.error("Error loading data: ", error);
-            }
-        });
-    }
 
-    function updateSubtab(size,name,tag,total,desc){
 
-        // sub-options 내부의 기존 내용을 대체
-        const subOptions = document.getElementById('sub-options');
-        subOptions.innerHTML = `
+
+       function displayRecentKeywords(search_arr) {
+           let recentKeywordTag = "";
+           // 최근 검색어 목록 생성
+           for (let i = 0; i < search_arr.length; i++) {
+               recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a></li>`;
+           }
+           //$('#recent_keyword').html(recentKeywordTag); // HTML에 추가
+       }
+
+       function inputKeyword(element) {
+           const keyword = element.textContent.split(' ')[0]; // 검색어만 가져오기
+           document.getElementById("topSearch").value = keyword; // 검색 입력란에 검색어 입력
+       }
+       let isLoading = false;
+       function loadKeyword() {
+           if (isLoading) return; // 이미 호출 중이면 종료
+           isLoading = true; // 호출 시작
+
+           let checkingKeywordList = getCookie("keyword");
+           let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
+
+           const queryParams = new URLSearchParams();
+           search_arr.forEach(keyword => queryParams.append("keywords", JSON.stringify(keyword)));
+           const uniqueQuery = `${queryParams.toString()}&timestamp=${Date.now()}`;
+
+
+           fetch(`/novel/keyword?${uniqueQuery}`, {
+               method: 'GET',
+               cache: "no-store",
+           })
+               .then(response => {
+                   if (!response.ok) {
+                       throw new Error('네트워크 오류 발생');
+                   }
+                   return response.text();
+               })
+               .then(html => {
+                   document.getElementById("recent_keyword").innerHTML = html; // 서버에서 받은 HTML을 삽입
+               })
+               .catch(error => console.error('Error loading keywords:', error))
+               .finally(() => {
+                   isLoading = false; // 요청 완료 후 플래그 초기화
+               });
+       }
+
+
+
+       // 클릭 이벤트를 문서에 추가하여 다른 곳을 클릭했을 때 recent div 숨기기
+       document.addEventListener('click', function(event) {
+           const recentDiv = document.getElementById('recent_keyword');
+           const searchInput = document.getElementById('topSearch');
+
+           // 클릭한 요소가 recent div나 검색 입력 필드가 아닐 경우 숨김
+           if (!recentDiv.contains(event.target) && event.target !== searchInput) {
+               recentDiv.style.display = 'none';
+           }
+       });
+
+
+
+
+       function search() {
+           const searchTerm = document.getElementById('topSearch').value;
+           $.ajax({
+               url: '/novel/search',
+               type: 'POST',
+               data: { search: searchTerm },
+               success: function(data) {
+                   if(data){
+                       //$('.sub-options').hide();
+                       updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
+                       // $('.sub-container').hide();
+                       updateNovelList(data.list);
+                   }
+               },
+               error: function(error) {
+                   console.error("Error loading data: ", error);
+               }
+           });
+       }
+
+       function searchY(n) {
+           const searchTerm = document.getElementById('topSearch').value;
+           $.ajax({
+               url: '/novel/searchY',
+               type: 'POST',
+               data: {
+                   search: searchTerm,
+                   n : n
+               },
+               success: function(data) {
+                   if(data){
+                       updateNovelList(data.list);
+                   }
+               },
+               error: function(error) {
+                   console.error("Error loading data: ", error);
+               }
+           });
+       }
+
+       function updateSubtab(size,name,tag,total,desc){
+
+           // sub-options 내부의 기존 내용을 대체
+           const subOptions = document.getElementById('sub-options');
+           subOptions.innerHTML = `
             <div class="sub-tab">
                 <div class="tab-menu">
                     <ul></ul>
@@ -216,69 +171,69 @@
             </div>
         `;
 
-        const tabMenu = subOptions.querySelector('.tab-menu ul');
+           const tabMenu = subOptions.querySelector('.tab-menu ul');
 
-        // 전체, 제목, 작가, 태그 탭 항목을 동적으로 생성
-        const tabs = [
-            { name: `전체 (${total})`, dataTab: 'all',functionType: 'search(1)'},
-            { name: `제목 (${size})`, dataTab: 'title', isActive: true,functionType: 'search' },
-            { name: `작가 (${name})`, dataTab: 'author',functionType: 'search(2)' },
-            { name: `키워드 (${tag})`, dataTab: 'tag',functionType: 'search(3)'},
-            { name: `작품소개 (${desc})`, dataTab: 'desc',functionType: 'search(4)'},
-        ];
+           // 전체, 제목, 작가, 태그 탭 항목을 동적으로 생성
+           const tabs = [
+               { name: `전체 (${total})`, dataTab: 'all',functionType: 'search(1)'},
+               { name: `제목 (${size})`, dataTab: 'title', isActive: true,functionType: 'search' },
+               { name: `작가 (${name})`, dataTab: 'author',functionType: 'search(2)' },
+               { name: `키워드 (${tag})`, dataTab: 'tag',functionType: 'search(3)'},
+               { name: `작품소개 (${desc})`, dataTab: 'desc',functionType: 'search(4)'},
+           ];
 
-        tabs.forEach(tab => {
-            const li = document.createElement('li');
-            if (tab.isActive) {
-                li.classList.add('active'); // 기본 활성화된 탭에 active 클래스 추가
-            }
+           tabs.forEach(tab => {
+               const li = document.createElement('li');
+               if (tab.isActive) {
+                   li.classList.add('active'); // 기본 활성화된 탭에 active 클래스 추가
+               }
 
-            const a = document.createElement('a');
-            a.setAttribute('data-tab', tab.dataTab);
-            a.href = '#'; // 링크 기본값 설정
-            a.textContent = tab.name;
+               const a = document.createElement('a');
+               a.setAttribute('data-tab', tab.dataTab);
+               a.href = '#'; // 링크 기본값 설정
+               a.textContent = tab.name;
 
-            // 클릭 이벤트 핸들러 추가
-            a.addEventListener('click', function(event) {
-                event.preventDefault(); // 기본 링크 클릭 이벤트 방지
-                setActiveTab(tab.dataTab); // 선택된 탭 활성화 처리
-                callSearchFunction(tab.functionType); // 클릭된 탭에 맞는 함수 실행
-            });
+               // 클릭 이벤트 핸들러 추가
+               a.addEventListener('click', function(event) {
+                   event.preventDefault(); // 기본 링크 클릭 이벤트 방지
+                   setActiveTab(tab.dataTab); // 선택된 탭 활성화 처리
+                   callSearchFunction(tab.functionType); // 클릭된 탭에 맞는 함수 실행
+               });
 
-            li.appendChild(a);
-            tabMenu.appendChild(li);
-        });
-    }
+               li.appendChild(a);
+               tabMenu.appendChild(li);
+           });
+       }
 
-    function setActiveTab(dataTab) {
-        const tabs = document.querySelectorAll('.tab-menu li');
-        tabs.forEach(tab => {
-            if (tab.querySelector('a').getAttribute('data-tab') === dataTab) {
-                tab.classList.add('active'); // 선택된 탭에 active 클래스 추가
-            } else {
-                tab.classList.remove('active'); // 다른 탭은 active 클래스 제거
-            }
-        });
-    }
+       function setActiveTab(dataTab) {
+           const tabs = document.querySelectorAll('.tab-menu li');
+           tabs.forEach(tab => {
+               if (tab.querySelector('a').getAttribute('data-tab') === dataTab) {
+                   tab.classList.add('active'); // 선택된 탭에 active 클래스 추가
+               } else {
+                   tab.classList.remove('active'); // 다른 탭은 active 클래스 제거
+               }
+           });
+       }
 
-    function callSearchFunction(functionType) {
-        if (functionType === 'search') {
-            search();
-        } else {
-            const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
-            searchY(searchNum); // searchY 함수에 숫자 전달
-        }
-    }
+       function callSearchFunction(functionType) {
+           if (functionType === 'search') {
+               search();
+           } else {
+               const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
+               searchY(searchNum); // searchY 함수에 숫자 전달
+           }
+       }
 
-    function updateNovelList(list) {
-        $('#no-content').empty();
+       function updateNovelList(list) {
+           $('#no-content').empty();
 
-        if (list.length === 0) {
-            $('#no-content').append('<p>검색 결과가 없습니다.</p>');
-            return;
-        }
-        list.forEach(nv => {
-            $('#no-content').append(`
+           if (list.length === 0) {
+               $('#no-content').append('<p>검색 결과가 없습니다.</p>');
+               return;
+           }
+           list.forEach(nv => {
+               $('#no-content').append(`
         <div class="novel-card">
             <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
             <div class="group">
@@ -319,9 +274,50 @@
             </div>
         </div>
         `);
-        });
+           });
+       }
+   </script>
+</head>
+<body>
+<div id="root">
+    <div class="wrap">
+        <header class="sub-header" id="sub-header">
+            <div class="inner">
+                <div class="top-prev">
+                    <a href="/index"><i class="fa-solid fa-chevron-left"></i></a>
+                </div>
+                <div class="top-search-input">
+                    <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onfocus="loadKeyword()" onkeypress="checkEnter(event)">
+                </div>
+                <div class="top-menu">
+                    <button class="search-btn" onclick="search()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
 
-    }
-</script>
+                </div>
+            </div>
+        </header>
+        <div class="recent_keyword" id="recent_keyword"></div>
+        <div class="sub-container" id="sub-container">
+            <div class="sub-options" id="sub-options">
+                <div class="sub-tab"><!-- 제목,키워드,작품소개-->
+
+                </div>
+                <div class="sub-search-option">
+                    <div class="save-search custom-switch">
+
+                    </div>
+                </div>
+            </div>
+            <div class="no-content" id="no-content">
+                <div class="inner">
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
