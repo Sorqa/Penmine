@@ -8,6 +8,8 @@
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
     <link rel="stylesheet" th:href="@{/css/novelSearch.css}"/>
+
+
    <script>
        var g_search = ""; // 사용자가 검색한 키워드
 
@@ -56,54 +58,38 @@
        }
 
 
-
-
        function displayRecentKeywords(search_arr) {
            let recentKeywordTag = "";
+
            // 최근 검색어 목록 생성
            for (let i = 0; i < search_arr.length; i++) {
                recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a></li>`;
            }
-           //$('#recent_keyword').html(recentKeywordTag); // HTML에 추가
+
+           // id가 "keyword"인 요소에 HTML로 추가
+           document.getElementById("keyword").innerHTML = recentKeywordTag;
        }
 
        function inputKeyword(element) {
            const keyword = element.textContent.split(' ')[0]; // 검색어만 가져오기
            document.getElementById("topSearch").value = keyword; // 검색 입력란에 검색어 입력
        }
-       let isLoading = false;
-       function loadKeyword() {
-           if (isLoading) return; // 이미 호출 중이면 종료
-           isLoading = true; // 호출 시작
 
+       function loadKeyword() {
+           const recentDiv = document.getElementById('recent_keyword');
+           // recent_keyword 요소를 표시
+           recentDiv.style.display = 'block';
+           // 쿠키에서 검색어 데이터를 가져옴
            let checkingKeywordList = getCookie("keyword");
            let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
 
-           const queryParams = new URLSearchParams();
-           search_arr.forEach(keyword => queryParams.append("keywords", JSON.stringify(keyword)));
-           const uniqueQuery = `${queryParams.toString()}&timestamp=${Date.now()}`;
-
-
-           fetch(`/novel/keyword?${uniqueQuery}`, {
-               method: 'GET',
-               cache: "no-store",
-           })
-               .then(response => {
-                   if (!response.ok) {
-                       throw new Error('네트워크 오류 발생');
-                   }
-                   return response.text();
-               })
-               .then(html => {
-                   document.getElementById("recent_keyword").innerHTML = html; // 서버에서 받은 HTML을 삽입
-               })
-               .catch(error => console.error('Error loading keywords:', error))
-               .finally(() => {
-                   isLoading = false; // 요청 완료 후 플래그 초기화
-               });
+           // 검색어가 존재하면 목록을 표시
+           if (search_arr.length > 0) {
+               displayRecentKeywords(search_arr);
+           } else {
+               document.getElementById("keyword").innerHTML = "<p>키워드가 없습니다.</p>";
+           }
        }
-
-
 
        // 클릭 이벤트를 문서에 추가하여 다른 곳을 클릭했을 때 recent div 숨기기
        document.addEventListener('click', function(event) {
@@ -115,10 +101,6 @@
                recentDiv.style.display = 'none';
            }
        });
-
-
-
-
        function search() {
            const searchTerm = document.getElementById('topSearch').value;
            $.ajax({
@@ -297,7 +279,11 @@
                 </div>
             </div>
         </header>
-        <div class="recent_keyword" id="recent_keyword"></div>
+        <div class="recent_keyword" id="recent_keyword">
+
+            <ul class="keyword" id="keyword"></ul>
+
+        </div>
         <div class="sub-container" id="sub-container">
             <div class="sub-options" id="sub-options">
                 <div class="sub-tab"><!-- 제목,키워드,작품소개-->

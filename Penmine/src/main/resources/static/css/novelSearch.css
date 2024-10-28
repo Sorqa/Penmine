@@ -98,5 +98,5 @@ body {
     border: 1px solid #ccc;
     padding: 10px;
     max-width: 300px;
-    display: none; /* 기본적으로 숨김 */
+    display: none;
 }
