@@ -757,4 +757,18 @@ public class NovelDAO {
     public int searchTOC(String search) {
         return novelMapper.searchTOC(search);
     }
+
+    public void insertORupdateKeyword(String search) {
+        String sql="MERGE INTO search_keywords sk " +
+                "USING (SELECT ? AS keyword FROM dual) src\n" +
+                "ON (sk.keyword = src.keyword) WHEN MATCHED THEN UPDATE SET sk.search_count = sk.search_count + 1,\n" +
+                "sk.last_searched = CURRENT_TIMESTAMP WHEN NOT MATCHED THEN INSERT (keyword) VALUES (src.keyword)";
+
+        jdbcTemplate.update(sql,search);
+    }
+
+    public List<Map<String, Object>> getpoluskeyword() {
+        String sql= "SELECT keyword, search_count FROM search_keywords ORDER BY search_count DESC FETCH FIRST 10 ROWS ONLY";
+        return jdbcTemplate.queryForList(sql);
+    }
 }

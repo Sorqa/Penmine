@@ -28,7 +28,7 @@ function setAndStoreCookie(g_search) {
         setCookie("keyword", JSON.stringify(search_arr), 7); // 7일 동안 유효
     }
 
-   // displayRecentKeywords(search_arr);  최근 검색어를 화면에 표시
+    // displayRecentKeywords(search_arr);  최근 검색어를 화면에 표시
 }
 
 
@@ -45,54 +45,68 @@ function getCookie(name) {
 }
 
 
-
-
 function displayRecentKeywords(search_arr) {
+
     let recentKeywordTag = "";
+
     // 최근 검색어 목록 생성
     for (let i = 0; i < search_arr.length; i++) {
-        recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a></li>`;
+        recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a><a href='#' onclick="deletekeyword(this)">x</a></li>`;
     }
-    //$('#recent_keyword').html(recentKeywordTag); // HTML에 추가
+
+    // id가 "keyword"인 요소에 HTML로 추가
+    document.getElementById("keyword").innerHTML = recentKeywordTag;
 }
 
 function inputKeyword(element) {
     const keyword = element.textContent.split(' ')[0]; // 검색어만 가져오기
     document.getElementById("topSearch").value = keyword; // 검색 입력란에 검색어 입력
+    search();
 }
-let isLoading = false;
-function loadKeyword() {
-    if (isLoading) return; // 이미 호출 중이면 종료
-    isLoading = true; // 호출 시작
+function deletekeyword(element){
+    const keywordText = element.parentElement.textContent.split(' ')[0]; // 삭제할 검색어 가져오기
 
+    // 쿠키에서 검색어 목록을 가져옴
     let checkingKeywordList = getCookie("keyword");
     let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
 
-    const queryParams = new URLSearchParams();
-    search_arr.forEach(keyword => queryParams.append("keywords", JSON.stringify(keyword)));
-    const uniqueQuery = `${queryParams.toString()}&timestamp=${Date.now()}`;
+    // 검색어 목록에서 해당 검색어 제거
+    search_arr = search_arr.filter(item => item.keyword !== keywordText);
 
+    // 업데이트된 검색어 목록을 쿠키에 다시 저장
+    setCookie("keyword", JSON.stringify(search_arr), 7); // 유효 기간 7일, 업데이트
+    displayRecentKeywords(search_arr); //변경된 내용 보여주기
 
-    fetch(`/novel/keyword?${uniqueQuery}`, {
-        method: 'GET',
-        cache: "no-store",
-    })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('네트워크 오류 발생');
-            }
-            return response.text();
-        })
-        .then(html => {
-            document.getElementById("recent_keyword").innerHTML = html; // 서버에서 받은 HTML을 삽입
-        })
-        .catch(error => console.error('Error loading keywords:', error))
-        .finally(() => {
-            isLoading = false; // 요청 완료 후 플래그 초기화
-        });
 }
 
+function loadKeyword() {
+    const recentDiv = document.getElementById('recent_keyword');
+    // recent_keyword 요소를 표시
+    recentDiv.style.display = 'block';
+    // 쿠키에서 검색어 데이터를 가져옴
+    let checkingKeywordList = getCookie("keyword");
+    let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
 
+    /*
+    $.ajax({
+        url: '/novel/keyword',
+        type: 'GET',
+        data: { search_arr: encodeURIComponent(JSON.stringify(search_arr)) }, // JSON 형식으로 전달
+        success: function(data) {
+            $("#recent_keyword").html(data);
+        },
+        error: function(error) {
+            console.error("Error loading data: ", error);
+        }
+    });*/
+
+    // 검색어가 존재하면 목록을 표시
+    if (search_arr.length > 0) {
+        displayRecentKeywords(search_arr);
+    } else {
+        document.getElementById("keyword").innerHTML = "<p>키워드가 없습니다.</p>";
+    }
+}
 
 // 클릭 이벤트를 문서에 추가하여 다른 곳을 클릭했을 때 recent div 숨기기
 document.addEventListener('click', function(event) {
@@ -104,10 +118,6 @@ document.addEventListener('click', function(event) {
         recentDiv.style.display = 'none';
     }
 });
-
-
-
-
 function search() {
     const searchTerm = document.getElementById('topSearch').value;
     $.ajax({
@@ -224,44 +234,79 @@ function updateNovelList(list) {
     list.forEach(nv => {
         $('#no-content').append(`
         <div class="novel-card">
-            <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
-            <div class="group">
-                <div class="novel-header">
-                    <div class="novel-title">
-                        <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}</a>
-                    </div>
-                    <p>|</p>
-                    <div class="novel-author">${nv.nickname}</div>
-                </div>
-
-                <div class="novel-desc">${nv.nv_desc}</div>
-
-                <div class="stats">
-                    <div>
-                        <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
-                            <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
-                        </button>
-                        <span class="count">${nv.subscribeCount}</span>
-                    </div>
-                    <div>
-                        <i class="far fa-user icon-button"></i>
-                        <span class="count">${nv.totalViews}</span>
-                    </div>
-                    <div>
-                        <i class="far fa-heart icon-button"></i>
-                        <span class="count">${nv.likeCount}</span>
-                    </div>
-                    <div>
-                        <i class="far fa-comment icon-button"></i>
-                        <span class="count">${nv.commentCount}</span>
-                    </div>
-                    <div>
-                        <i class="fa-regular fa-thumbs-up"></i>
-                        <span class="count">${nv.totalRating}</span>
-                    </div>
-                </div>
+  
+            <div class="novel-title">
+               <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}&nbsp;&nbsp;|</a>
             </div>
+                
+            <div class="novel-author">${nv.nickname}</div>
+               
+
+            <div class="novel-desc">${nv.nv_desc}</div>
+
+             <div class="stats">
+                 <div>
+                    <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
+                       <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+                    </button>
+                    <span class="count">${nv.subscribeCount}</span>
+                 </div>
+                 <div>
+                 <i class="far fa-user icon-button"></i>
+                 <span class="count">${nv.totalViews}</span>
+                 </div>
+                 <div>
+                    <i class="far fa-heart icon-button"></i>
+                    <span class="count">${nv.likeCount}</span>
+                 </div>
+                 <div>
+                     <i class="far fa-comment icon-button"></i>
+                     <span class="count">${nv.commentCount}</span>
+                 </div>
+                 <div>
+                     <i class="far fa-regular fa-thumbs-up icon-button"></i>
+                     <span class="count">${nv.totalRating}</span>
+                 </div>
+             </div>
+                
+             <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
+            
         </div>
+        <br>
         `);
     });
+}
+
+function tabkeyword(n){
+    if(n === 1){
+        loadKeyword();
+    }else if(n === 2){
+        popluskeyword();
+    }
+}
+
+function popluskeyword(){
+    const recentDiv = document.getElementById('recent_keyword');
+    recentDiv.style.display = 'block';
+    $.ajax({
+        url: '/novel/poplus',
+        type: 'GET',
+        success: function(data) {
+            // 데이터가 성공적으로 로드되면 recentKeywordTag 생성
+            let recentKeywordTag = "";
+
+            for (let i = 0; i < data.length; i++) {
+                // 대문자 키를 소문자로 변환하여 접근
+                const keyword = data[i].KEYWORD; // 대문자 키
+                const searchCount = data[i].SEARCH_COUNT; // 대문자 키
+                recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${keyword} (${searchCount})</a></li>`;
+            }
+
+            document.getElementById("keyword").innerHTML = recentKeywordTag;
+        },
+        error: function(error) {
+            console.error("Error loading data: ", error);
+        }
+    });
+
 }

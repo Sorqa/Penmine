@@ -560,7 +560,9 @@ public class NovelService {
         }
     }
 
+    @Transactional
     public List<NovelVO> search(String search) {
+        novelDAO.insertORupdateKeyword(search);
         return novelDAO.search(search,getUserno());
     }
 
@@ -576,8 +578,10 @@ public class NovelService {
         return novelDAO.searchTAGC(search);
     }
 
+    @Transactional
     public List<NovelVO> searchY(String search, int n) {
         List<NovelVO> list;
+        novelDAO.insertORupdateKeyword(search);
         switch (n){
             case 1: //전체 ->근데 기준을 모르겠음
                 list = novelDAO.searchTotal(search,getUserno());
@@ -611,5 +615,9 @@ public class NovelService {
 
     public int searchTOC(String search) {
         return novelDAO.searchTOC(search);
+    }
+
+    public List<Map<String, Object>> getPoplusKeyword() {
+        return novelDAO.getpoluskeyword();
     }
 }

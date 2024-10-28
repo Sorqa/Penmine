@@ -3,6 +3,8 @@ package com.test.novel;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.test.users.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.util.*;
 
 @Slf4j
@@ -449,17 +452,15 @@ public class NovelController {
         return response;
     }
 
-    @GetMapping("/keyword")
-    public String getKeywords(@RequestParam String keywords, Model model) throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper();
-        Map<String, String> keywordMap = objectMapper.readValue(keywords, new TypeReference<Map<String, String>>() {});
-
-        model.addAttribute("keywords", keywordMap); // List가 아닌 Map으로 전달
-
-        // 데이터 확인을 위한 로그
-        System.out.println("Keywords: " + keywordMap);
-        return "novel/keyword"; // 템플릿 이름
+    @GetMapping("/poplus")
+    @ResponseBody
+    public List<Map<String, Object>> poplus() {
+        List<Map<String, Object>> toppopulus = novelService.getPoplusKeyword();
+        log.info("파풀러스 {}",toppopulus);
+        return toppopulus;
     }
+
+
 
 
 
