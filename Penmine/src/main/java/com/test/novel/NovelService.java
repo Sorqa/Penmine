@@ -620,4 +620,18 @@ public class NovelService {
     public List<Map<String, Object>> getPoplusKeyword() {
         return novelDAO.getpoluskeyword();
     }
+
+
+    public List<NovelVO> searchFilter(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds) {
+        List<NovelVO> list;
+        novelDAO.insertORupdateKeyword(search);
+        if (genIds.contains("0")){
+            log.info("전체 장르");
+            return novelDAO.searchFilter(minChapter, maxChapter, interval, orderby, search, getUserno());
+        }else {
+           log.info("다른 장르");
+           log.info("genIds {}",genIds);
+           return novelDAO.searchFilterCate(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds);
+        }
+    }
 }

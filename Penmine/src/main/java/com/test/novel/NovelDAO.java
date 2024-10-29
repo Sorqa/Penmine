@@ -771,4 +771,15 @@ public class NovelDAO {
         String sql= "SELECT keyword, search_count FROM search_keywords ORDER BY search_count DESC FETCH FIRST 10 ROWS ONLY";
         return jdbcTemplate.queryForList(sql);
     }
+
+    public List<NovelVO> searchFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno) {
+        return novelMapper.searchFilterByCondition(minChapter, maxChapter, interval, orderby, search, userno);
+    }
+
+
+    public List<NovelVO> searchFilterCate(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds) {
+        return novelMapper.CatesearchFilterByCondition(minChapter,maxChapter,interval,orderby,search,userno,genIds);
+    }
+
+
 }

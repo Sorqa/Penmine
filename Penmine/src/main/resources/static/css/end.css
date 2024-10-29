@@ -1,0 +1,163 @@
+body {
+    font-family: Arial, sans-serif;
+}
+.logo-box img {
+    max-width: 150px; /* 최대 너비 설정 */
+    height: auto; /* 비율에 맞게 높이 자동 조정 */
+    display: block; /* 블록 요소로 설정 */
+    margin: 0; /* 마진 제거 */
+}
+.logo-box {
+    margin-left: 0; /* 왼쪽 여백을 0으로 설정 */
+    /* 필요한 경우 아래의 속성으로 추가 조정을 할 수 있습니다. */
+    padding-left: 10px; /* 필요에 따라 패딩 조정 */
+}
+
+.sub-container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/*
+.novel-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+}*/
+.novels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+
+.novel-card {
+    width: calc(25% - 25px);
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    text-align: center;
+    padding: 15px;
+}
+
+.novel-card:hover {
+    transform: scale(1.05);
+}
+
+.novel-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+}
+
+.novel-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.novel-author {
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.stats div {
+    display: flex;
+    align-items: center;
+    /*gap: 5px;*/
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: #BCC6D0 !important;
+}
+
+.icon-button:hover {
+    color: #A2A2A2;
+}
+
+.stats .count {
+    color: #333;
+    font-size: 14px;
+}
+
+/* 탭 스타일 */
+.tab-menu ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 10px;
+}
+
+.tab-menu li {
+    display: inline;
+}
+
+.tab-menu a {
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    background-color: transparent;
+    color: #000; /* 기본 글자색 */
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.tab-menu a.active {
+    background-color: #000; /* 선택된 배경색 */
+    color: #fff; /* 선택된 글자색 */
+}
+
+.chip-menu ul li {
+    display: inline;
+    margin-right: 20px;
+}
+
+.chip-menu ul li a {
+    text-decoration: none;
+    color: #000; /* 기본 글자색 */
+    padding: 5px 10px;
+}
+
+.chip-menu ul li.active a {
+    background-color: black; /* 배경색 */
+    color: white; /* 글자색 */
+    border-radius: 5px; /* 둥근 모서리 */
+}
+
+/* Header의 위치 조정 */
+.novel-container {
+    margin-left: 350px; /* left-category-content의 너비 만큼 여백 설정 */
+    position: relative; /* 상대 위치 */
+    z-index: 100; /* 필요시 z-index 조정 */
+    height: 60px; /* 원하는 높이 설정 */
+    margin-right: 300px;
+    padding: 10px 20px; /* 패딩 조정 */
+
+}
+
+/* Main content wrap의 여백을 설정 */
+.novel-container-wrap {
+    margin-left: 50px;  /*left-category-content의 너비 만큼 여백 설정 */
+    margin-top: 10px; /* header 아래 여백 추가 */
+}
+

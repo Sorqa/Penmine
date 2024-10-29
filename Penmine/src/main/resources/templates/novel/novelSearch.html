@@ -25,7 +25,9 @@
                     <button class="search-btn" onclick="search()">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
-
+                    <button class="sort-btn" onclick="sort()" id="sortButton">
+                        <i class="fa-solid fa-arrow-down-wide-short" id="sortIcon"></i>
+                    </button>
                 </div>
             </div>
         </header>
@@ -37,20 +39,17 @@
             <ul class="keyword" id="keyword"></ul>
 
         </div>
-            <div class="sub-container" id="sub-container">
-                <div class="sub-options" id="sub-options">
-                    <div class="sub-tab"><!-- 제목,키워드,작품소개-->
-
-                    </div>
+        <div class="sub-container" id="sub-container">
+            <div class="sub-options" id="sub-options">
+                <div class="sub-tab"><!-- 제목,키워드,작품소개-->
                 </div>
-                <div class="no-content" id="no-content">
-                    <div class="inner">
-
-
-                    </div>
+            </div>
+            <div class="no-content" id="no-content">
+                <div class="inner">
                 </div>
             </div>
         </div>
+    </div>
 </div>
 
 </body>

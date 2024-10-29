@@ -143,4 +143,10 @@ public interface NovelMapper {
     List<NovelVO> getEndBestOrderByMonth(int userno);
 
     int searchTOC(String search);
+
+    List<NovelVO> searchFilterByCondition(String minChapter, String maxChapter, String interval, String orderby, String search, int userno);
+
+    List<NovelVO> CatesearchFilterByCondition(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds);
+
+
 }

@@ -456,8 +456,39 @@ public class NovelController {
     @ResponseBody
     public List<Map<String, Object>> poplus() {
         List<Map<String, Object>> toppopulus = novelService.getPoplusKeyword();
-        log.info("파풀러스 {}",toppopulus);
         return toppopulus;
+    }
+
+    @PostMapping("/searchFilter")
+    @ResponseBody
+    public Map<String, Object> searchFilter(@RequestBody Map<String, Object> requestData) {
+        String minChapter = (String) requestData.get("minChapter"); //total,숫자
+        String maxChapter = (String) requestData.get("maxChapter"); //total,숫자
+        String interval = (String) requestData.get("interval");
+        String orderby = (String) requestData.get("orderby");
+        String search = (String) requestData.get("g_search");
+        List<String> genIds  = (List<String>) requestData.get("genIds");
+        log.info("민{},맥스{},등록일{},정렬기준{},장르{}",minChapter,maxChapter,interval,orderby,genIds);
+
+
+
+        List<NovelVO> list = novelService.searchFilter(minChapter,maxChapter,interval,orderby,search,genIds);
+        Map<String, Object> response = new HashMap<>();
+        /*
+        int title = novelService.searchFTC(search);
+        int name = novelService.searchFNC(search);
+        int tag = novelService.searchFTAGC(search);
+        int desc = novelService.searchFDC(search);
+        int total = novelService.searchFTOC(search);
+        response.put("list", list);
+        response.put("size", title);
+        response.put("name", name);
+        response.put("tag", tag);
+        response.put("total", total);
+        response.put("desc", desc);*/
+        response.put("list", list);
+        return response;
+        //return "과연";
     }
 
 

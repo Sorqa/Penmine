@@ -27,8 +27,6 @@ function setAndStoreCookie(g_search) {
         // 쿠키 설정
         setCookie("keyword", JSON.stringify(search_arr), 7); // 7일 동안 유효
     }
-
-    // displayRecentKeywords(search_arr);  최근 검색어를 화면에 표시
 }
 
 
@@ -86,19 +84,6 @@ function loadKeyword() {
     // 쿠키에서 검색어 데이터를 가져옴
     let checkingKeywordList = getCookie("keyword");
     let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
-
-    /*
-    $.ajax({
-        url: '/novel/keyword',
-        type: 'GET',
-        data: { search_arr: encodeURIComponent(JSON.stringify(search_arr)) }, // JSON 형식으로 전달
-        success: function(data) {
-            $("#recent_keyword").html(data);
-        },
-        error: function(error) {
-            console.error("Error loading data: ", error);
-        }
-    });*/
 
     // 검색어가 존재하면 목록을 표시
     if (search_arr.length > 0) {
@@ -159,7 +144,6 @@ function searchY(n) {
 }
 
 function updateSubtab(size,name,tag,total,desc){
-
     // sub-options 내부의 기존 내용을 대체
     const subOptions = document.getElementById('sub-options');
     subOptions.innerHTML = `
@@ -234,16 +218,11 @@ function updateNovelList(list) {
     list.forEach(nv => {
         $('#no-content').append(`
         <div class="novel-card">
-  
             <div class="novel-title">
                <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}&nbsp;&nbsp;|</a>
             </div>
-                
             <div class="novel-author">${nv.nickname}</div>
-               
-
             <div class="novel-desc">${nv.nv_desc}</div>
-
              <div class="stats">
                  <div>
                     <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
@@ -264,13 +243,12 @@ function updateNovelList(list) {
                      <span class="count">${nv.commentCount}</span>
                  </div>
                  <div>
-                     <i class="far fa-regular fa-thumbs-up icon-button"></i>
+                     <i class="fa-regular fa-thumbs-up icon-button"></i>
                      <span class="count">${nv.totalRating}</span>
                  </div>
              </div>
                 
              <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
-            
         </div>
         <br>
         `);
@@ -285,13 +263,13 @@ function tabkeyword(n){
     }
 }
 
-function popluskeyword(){
+function popluskeyword() {
     const recentDiv = document.getElementById('recent_keyword');
     recentDiv.style.display = 'block';
     $.ajax({
         url: '/novel/poplus',
         type: 'GET',
-        success: function(data) {
+        success: function (data) {
             // 데이터가 성공적으로 로드되면 recentKeywordTag 생성
             let recentKeywordTag = "";
 
@@ -304,9 +282,243 @@ function popluskeyword(){
 
             document.getElementById("keyword").innerHTML = recentKeywordTag;
         },
-        error: function(error) {
+        error: function (error) {
             console.error("Error loading data: ", error);
         }
     });
 
+}
+function sort() {
+    const sortIcon = document.getElementById("sortIcon");
+    sortIcon.className = "fa-solid fa-x";
+
+    // onclick 속성 변경
+    const sortButton = document.getElementById("sortButton");
+    sortButton.setAttribute("onclick", "back()");
+    // onclick 속성 변경
+    const topSearch = document.getElementById("topSearch");
+    topSearch.setAttribute("onkeypress", "filtercheckEnter(event)");
+
+    const subContainer = document.getElementById("sub-container");
+
+    subContainer.innerHTML = `
+            <div class="item">
+                <label for="min-chapter" class="label-title">편수</label>
+                <div class="item-group">
+                 <select name="min-chapter" id="min-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span class="swung-dash">~</span>
+                <select name="max-chapter" id="max-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                </div>
+            </div>
+            <div class="item">
+                <label for="interval" class="label-title">등록일</label>
+                <select name="interval" id="interval">
+                    <option value="total">전체</option>
+                    <option value="7">일주일</option>
+                    <option value="30">1개월</option>
+                    <option value="90">3개월</option>
+                    <option value="180">6개월</option>
+                </select>
+            </div>
+             <div class="item">
+                <label for="orderby" class="label-title">정렬기준</label>
+                <select name="orderby" id="orderby">
+                    <option value="redate">최신순</option>
+                    <option value="views">조회수</option>
+                    <option value="like">추천수</option>
+                    <option value="subcribe">구독수</option>
+                    <option value="pages">편수</option>
+                </select>
+            </div>
+            <div class="item">
+                <div class="label-title">장르</div>
+                <div class="select-list">
+                <ul>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre0" data-genre="0" checked>
+                        <label for="favoriteGenre0">전체작품</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre1" data-genre="1" >
+                        <label for="favoriteGenre1">로맨스판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre2" data-genre="2" >
+                        <label for="favoriteGenre2">판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre3" data-genre="3" >
+                        <label for="favoriteGenre3">무협</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre4" data-genre="4" >
+                        <label for="favoriteGenre4">추리</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre5" data-genre="5" >
+                        <label for="favoriteGenre5">로맨스</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre6" data-genre="6" >
+                        <label for="favoriteGenre6">현대판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre7" data-genre="7" >
+                        <label for="favoriteGenre7">드라마</label>
+                    </li>
+                </ul>
+                </div>
+            </div>
+            <div class="btn-zone">
+                <div class="btn-reset">
+                    <a class="reset" href="/">
+                        <i class="fa-solid fa-arrow-rotate-right"></i>
+                        <span>초기화</span>
+                    </a>
+                    
+                </div>
+                <div class="btn-apply">
+                    <a href="/">검색</a>
+                </div>
+            </div>
+            
+        `;
+// 전체작품과 다른 체크박스 간의 체크 제어 로직
+    const allCheckbox = document.getElementById("favoriteGenre0"); // 전체작품 체크박스
+    const genreCheckboxes = document.querySelectorAll("input[name='favoriteGenre']:not(#favoriteGenre0)"); // 나머지 체크박스
+
+    allCheckbox.addEventListener("change", function() {
+        if (allCheckbox.checked) {
+            // 전체작품 체크 시 나머지 체크박스 해제
+            genreCheckboxes.forEach(checkbox => checkbox.checked = false);
+        }
+    });
+
+    genreCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", function() {
+            if (checkbox.checked) {
+                // 다른 체크박스 체크 시 전체작품 해제
+                allCheckbox.checked = false;
+            } else {
+                // 모든 체크박스 해제 시 전체작품 체크
+                const isAnyChecked = Array.from(genreCheckboxes).some(cb => cb.checked);
+                if (!isAnyChecked) {
+                    allCheckbox.checked = true;
+                }
+            }
+        });
+    });
+
+}
+
+function back() {
+    // 아이콘 원래대로 변경
+    const sortIcon = document.getElementById("sortIcon");
+    sortIcon.className = "fa-solid fa-arrow-down-wide-short";
+
+    // onclick 속성 원래대로 변경
+    const sortButton = document.getElementById("sortButton");
+    sortButton.setAttribute("onclick", "sort()");
+
+    const subContainer = document.getElementById("sub-container");
+
+    subContainer.innerHTML = ` 
+    <div class="sub-options" id="sub-options">
+                <div class="sub-tab"><!-- 제목,키워드,작품소개-->
+                </div>
+    </div>
+    <div class="no-content" id="no-content">
+          <div class="inner">
+          </div>
+    </div>
+    `;
+}
+
+function filtercheckEnter(event) {
+    if (event.key === 'Enter') {
+        g_search = document.getElementById("topSearch").value; // 입력된 검색어를 가져옵니다.
+        setAndStoreCookie(g_search); // 검색어를 쿠키에 저장
+        searchFileter(g_search); // 검색 실행
+    }
+}
+function pageCheck(minChapter,maxChapter){
+    switch (minChapter){
+        case "total":
+            return true;
+        case "10":
+            return true;
+        case "30":
+            if(maxChapter ==="10"){
+                return false;
+            }else {
+                return true;
+            }
+        case "50":
+            if(maxChapter ==="10"){
+                return false;
+            }else if(maxChapter ==="30"){
+                return false;
+            }else {
+                return true;
+            }
+        case "100":
+            return true;
+        default:
+            alert('잘못된 값입니다');
+            return false;
+    }
+
+}
+
+function searchFileter(g_search){
+    const minChapter = document.getElementById("min-chapter").value;
+    const maxChapter = document.getElementById("max-chapter").value;
+    const interval = document.getElementById("interval").value; //등록일
+    const orderby = document.getElementById("orderby").value;   //정렬기준
+
+    if (pageCheck(minChapter,maxChapter)) {
+        const checkedBoxes = Array.from(document.querySelectorAll('input[name="favoriteGenre"]')).filter(checkbox => checkbox.checked);
+        const genIds = checkedBoxes.map(checkbox => checkbox.getAttribute('data-genre'));
+        var obj = {
+            minChapter: minChapter,
+            maxChapter: maxChapter,
+            interval: interval,
+            orderby: orderby,
+            genIds: genIds,
+            g_search:g_search
+        };
+
+        $.ajax({
+            url: '/novel/searchFilter',
+            method: 'POST',
+            cache: false,
+            contentType: 'application/json',
+            data: JSON.stringify(obj),
+            dataType: 'json',
+            success: function(data) {
+                alert('성공');
+                if(data){
+                    //updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
+                    updateNovelList(data.list);
+                }
+            },
+            error: function (error) {
+                console.error("Error loading data: ", error);
+            }
+        });
+    }else{
+        alert('범위를 다시 지정해주세요');
+    }
 }

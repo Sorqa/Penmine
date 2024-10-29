@@ -1,0 +1,12 @@
+#resultSection {
+    display: none; /* 초기에는 결과 섹션을 숨김 */
+    margin-top: 20px;
+}
+#formSection {
+    display: block; /* 초기에는 폼 섹션을 보임 */
+}
+#timer {
+    margin-top: 10px;
+    color: red;
+    display: block; /* 처음에 숨김 */
+}
