@@ -19,7 +19,7 @@ public class EpisodeVO {
     private int likeCount;
 
     private Integer commentCount;
-    private int rating;
+    private float rating;
 
     public EpisodeVO(int epId, String epTitle, String epContents, Date epDate, int epViews, Integer commentCount) {
         this.ep_id = epId;

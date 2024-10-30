@@ -837,8 +837,13 @@ public class NovelDAO {
         if(!novelList.isEmpty()){
             return novelMapper.getNovelStatistics(novelList,orderby, userno);
         }
-        // 두 번째 쿼리로 추가적인 통계 정보를 가져옵니다.
+
         return null;
+    }
+
+    public int firstEp(int nvId) {
+        String sql = "SELECT count(ep.ep_id) FROM novels nv JOIN episode ep ON ep.nv_id = nv.nv_id WHERE nv.nv_id = ?";
+        return jdbcTemplate.queryForObject(sql, Integer.class, nvId);
     }
 
 }

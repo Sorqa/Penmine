@@ -69,14 +69,6 @@ public class ChatController {
         return "chat/chatForm :: chatForm"; // 채팅 페이지로 리다이렉트
     }
 
-    @GetMapping("/public")
-    @ResponseBody
-    public String getReg(){
-        String ask = "배너의 기준이 뭐예요?";
-        String value = chatService.chatgptAsk(ask);
-        return value;
-    }
-
     @GetMapping("/rooms")
     public String chatRoomList(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

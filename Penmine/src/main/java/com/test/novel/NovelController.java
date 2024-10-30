@@ -353,7 +353,7 @@ public class NovelController {
 
     @PostMapping("/saveRating")
     @ResponseBody
-    public Map<String, Object> saveRating(@RequestParam int nv_id, @RequestParam int rating, @RequestParam int ev_id) {
+    public Map<String, Object> saveRating(@RequestParam int nv_id, @RequestParam float rating, @RequestParam int ev_id) {
         Map<String, Object> response = new HashMap<>();
         int a = novelService.saveRating(nv_id,ev_id,rating);
         response.put("success", a>0);
@@ -503,6 +503,13 @@ public class NovelController {
         Map<String, Object> response = new HashMap<>();
         response.put("list", list);
         return response;
+    }
+
+    @GetMapping("/saveOrGo/{ep_id}/{nv_id}")
+    public String save(@PathVariable int ep_id, @PathVariable int nv_id) {
+        int n = novelService.SaveAI(ep_id, nv_id);
+        log.info("결과: {}", n);
+        return "redirect:/novel/episode/" + ep_id;  // 수정된 부분
     }
 
 

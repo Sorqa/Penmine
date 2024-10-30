@@ -1,5 +1,7 @@
 package com.test.novel;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.test.message.MessageService;
 import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +21,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.time.LocalDate;
@@ -45,11 +50,15 @@ public class NovelService {
             + File.separator + "img" + File.separator + "epfiles";
 
     private final MessageService messageService;
+    private final RestTemplate restTemplate;
+
     @Autowired
     @Lazy  // 순환 의존성 해결
-    public NovelService(MessageService messageService) {
+    public NovelService(MessageService messageService, RestTemplate restTemplate) {
         this.messageService = messageService;
+        this.restTemplate = restTemplate;
     }
+
 
     public int getUserno() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -171,7 +180,6 @@ public class NovelService {
     public Map<String, Object> handleEpisodeUpload(int nv_id, String ep_title, String editorContent) {
         EpisodeVO ev = createEpisode(nv_id, ep_title, editorContent);
         int ep_id = novelDAO.addEp(ev);  // 데이터베이스에 에피소드 추가
-
         // 응답 데이터 구성
         Map<String, Object> result = new HashMap<>();
         result.put("ep_id", ep_id);
@@ -179,6 +187,143 @@ public class NovelService {
 
         return result;
     }
+
+    @Transactional
+    public int SaveAI(int ep_id,int nv_id){
+        log.info("nv_id: " + nv_id);
+        int ok = firstEp(nv_id);
+        log.info("ok는 {}",ok);
+        if(ok == 1){
+            log.info("id는 {}",ep_id);
+            int r = gptRating(ep_id,nv_id);
+            log.info("r은 {}",r);
+            int c = gptComment(ep_id);
+            log.info("c는 {}",c);
+            return r+c;
+        }return 0;
+    }
+
+    private int firstEp(int nv_id){
+        return novelDAO.firstEp(nv_id);
+    }
+
+    private int gptRating(int ep_id,int nv_id) {
+        String rating = chatgptRating(ep_id);
+        EpisodeVO ev = new EpisodeVO();
+        ev.setEp_id(ep_id);
+        ev.setNv_id(nv_id);
+        float ratings = Float.valueOf(rating);
+        ev.setRating(ratings);
+        int key = novelDAO.saveRatting(ev,7);
+        return key;
+    }
+
+    //gpt rating
+    public String chatgptRating(int ep_id) {
+        String url = "http://localhost:8000/rating"; //220.67.113.238
+        String json = """
+            {
+                "n": "%d"
+            }
+            """.formatted(ep_id);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Content-Type", "application/json");
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(url, new HttpEntity<>(json, headers), String.class);
+            System.out.println("Status Code: " + response.getStatusCodeValue());
+
+            String responseBody = response.getBody();
+            System.out.println("Response Body: " + responseBody);
+
+            Type listType = new TypeToken<List<String>>() {}.getType();
+            List<String> banners = new Gson().fromJson(responseBody, listType);
+
+// 응답 본문이 null이 아닌지 확인
+            if (responseBody == null) {
+                return "Error: Empty response body";
+            }
+
+// 첫 번째 배너 가져오기
+            if (!banners.isEmpty()) {
+                String firstBanner = banners.get(0); // "최종 평점: 5.0점" 추출
+
+                // "최종 평점: "을 제거하고, "점"도 제거하여 숫자만 남김
+                String score = firstBanner.replace("최종 평점: ", "").replace("점", "").trim();
+
+                System.out.println(score); // 결과: 5.0
+                return score;
+            } else {
+                return "Error: No banners found in response";
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error: Exception occurred while processing the response";
+        }
+    }
+
+    public int gptComment(int ep_id) {
+        log.info("ep_id는{}", ep_id);
+        String comment = chatgptComment(ep_id);
+        CommentDTO cv = new CommentDTO();
+        cv.setEpId(ep_id);
+        cv.setUserno(7);
+        cv.setCommentContents(comment);
+        cv.setParentCommentId(0);
+        cv.setIsUpdated(0);
+        return novelDAO.addComment(cv);
+    }
+
+    //gpt comment
+    public String chatgptComment(int ep_id) {
+        String url = "http://localhost:8000/review"; //220.67.113.238
+        String json = """
+            {
+                "n": "%d"
+            }
+            """.formatted(ep_id);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Content-Type", "application/json");
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(url, new HttpEntity<>(json, headers), String.class);
+            System.out.println("Status Code: " + response.getStatusCodeValue());
+
+            String responseBody = response.getBody();
+            System.out.println("Response Body: " + responseBody);
+
+            // 응답 본문이 null이 아닌지 확인
+            if (responseBody == null) {
+                return "Error: Empty response body";
+            }
+            if (responseBody != null) {
+                // JSON을 배열로 가정
+                Type listType = new TypeToken<List<String>>() {}.getType();
+                List<String> banners = new Gson().fromJson(responseBody, listType);
+
+                // 첫 번째 배너 가져오기
+                if (!banners.isEmpty()) {
+                    String firstBanner = banners.get(0);
+                    firstBanner = firstBanner.replace("리뷰: ", "").replace("조언: ", "");
+
+                    System.out.println(firstBanner);
+
+                    return firstBanner;
+                } else {
+                    return "Error: No banners found";
+                }
+            } else {
+                return "Error: Empty response body";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error: Exception occurred while processing the response";
+        }
+    }
+
 
     // 에피소드 생성 로직을 별도로 분리
     private EpisodeVO createEpisode(int nv_id, String ep_title, String editorContent) {
@@ -408,7 +553,7 @@ public class NovelService {
         return novelDAO.getNovelsBySubCategory(subCategoryUID,getUserno());
     }
 
-    public int saveRating(int nvId, int evId, int rating) {
+    public int saveRating(int nvId, int evId, float rating) {
         EpisodeVO ev = new EpisodeVO();
         ev.setEp_id(evId);
         ev.setNv_id(nvId);
