@@ -1,5 +1,5 @@
 var g_search = ""; // 사용자가 검색한 키워드
-
+let isBackMode = false;
 function checkEnter(event) {
     if (event.key === 'Enter') {
         g_search = document.getElementById("topSearch").value; // 입력된 검색어를 가져옵니다.
@@ -44,14 +44,11 @@ function getCookie(name) {
 
 
 function displayRecentKeywords(search_arr) {
-
     let recentKeywordTag = "";
-
     // 최근 검색어 목록 생성
     for (let i = 0; i < search_arr.length; i++) {
         recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a><a href='#' onclick="deletekeyword(this)">x</a></li>`;
     }
-
     // id가 "keyword"인 요소에 HTML로 추가
     document.getElementById("keyword").innerHTML = recentKeywordTag;
 }
@@ -180,7 +177,8 @@ function updateSubtab(size,name,tag,total,desc){
         a.addEventListener('click', function(event) {
             event.preventDefault(); // 기본 링크 클릭 이벤트 방지
             setActiveTab(tab.dataTab); // 선택된 탭 활성화 처리
-            callSearchFunction(tab.functionType); // 클릭된 탭에 맞는 함수 실행
+            const functionToCall = isBackMode ? callFilterSearchFunction : callSearchFunction;
+            functionToCall(tab.functionType); // 클릭된 탭에 맞는 함수 실행
         });
 
         li.appendChild(a);
@@ -298,103 +296,19 @@ function sort() {
     // onclick 속성 변경
     const topSearch = document.getElementById("topSearch");
     topSearch.setAttribute("onkeypress", "filtercheckEnter(event)");
+    //소설 안보이게
+    const subcontainer = document.getElementById("sub-container");
+    if (subcontainer) subcontainer.style.display = 'none';
 
-    const subContainer = document.getElementById("sub-container");
+    //필터 보이게
+    const items = document.querySelectorAll(".item");
+    items.forEach(item => {
+        item.style.display = 'block';
+    });
 
-    subContainer.innerHTML = `
-            <div class="item">
-                <label for="min-chapter" class="label-title">편수</label>
-                <div class="item-group">
-                 <select name="min-chapter" id="min-chapter">
-                    <option value="total">전체</option>
-                    <option value="10">10</option>
-                    <option value="30">30</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                <span class="swung-dash">~</span>
-                <select name="max-chapter" id="max-chapter">
-                    <option value="total">전체</option>
-                    <option value="10">10</option>
-                    <option value="30">30</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                </div>
-            </div>
-            <div class="item">
-                <label for="interval" class="label-title">등록일</label>
-                <select name="interval" id="interval">
-                    <option value="total">전체</option>
-                    <option value="7">일주일</option>
-                    <option value="30">1개월</option>
-                    <option value="90">3개월</option>
-                    <option value="180">6개월</option>
-                </select>
-            </div>
-             <div class="item">
-                <label for="orderby" class="label-title">정렬기준</label>
-                <select name="orderby" id="orderby">
-                    <option value="redate">최신순</option>
-                    <option value="views">조회수</option>
-                    <option value="like">추천수</option>
-                    <option value="subcribe">구독수</option>
-                    <option value="pages">편수</option>
-                </select>
-            </div>
-            <div class="item">
-                <div class="label-title">장르</div>
-                <div class="select-list">
-                <ul>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre0" data-genre="0" checked>
-                        <label for="favoriteGenre0">전체작품</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre1" data-genre="1" >
-                        <label for="favoriteGenre1">로맨스판타지</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre2" data-genre="2" >
-                        <label for="favoriteGenre2">판타지</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre3" data-genre="3" >
-                        <label for="favoriteGenre3">무협</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre4" data-genre="4" >
-                        <label for="favoriteGenre4">추리</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre5" data-genre="5" >
-                        <label for="favoriteGenre5">로맨스</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre6" data-genre="6" >
-                        <label for="favoriteGenre6">현대판타지</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre7" data-genre="7" >
-                        <label for="favoriteGenre7">드라마</label>
-                    </li>
-                </ul>
-                </div>
-            </div>
-            <div class="btn-zone">
-                <div class="btn-reset">
-                    <a class="reset" href="/">
-                        <i class="fa-solid fa-arrow-rotate-right"></i>
-                        <span>초기화</span>
-                    </a>
-                    
-                </div>
-                <div class="btn-apply">
-                    <a href="/">검색</a>
-                </div>
-            </div>
-            
-        `;
+    const btnzone = document.getElementById("btn-zone");
+    if (btnzone)btnzone.style.display='block';
+
 // 전체작품과 다른 체크박스 간의 체크 제어 로직
     const allCheckbox = document.getElementById("favoriteGenre0"); // 전체작품 체크박스
     const genreCheckboxes = document.querySelectorAll("input[name='favoriteGenre']:not(#favoriteGenre0)"); // 나머지 체크박스
@@ -424,6 +338,7 @@ function sort() {
 }
 
 function back() {
+    isBackMode = true;
     // 아이콘 원래대로 변경
     const sortIcon = document.getElementById("sortIcon");
     sortIcon.className = "fa-solid fa-arrow-down-wide-short";
@@ -431,19 +346,21 @@ function back() {
     // onclick 속성 원래대로 변경
     const sortButton = document.getElementById("sortButton");
     sortButton.setAttribute("onclick", "sort()");
+    const topSearch = document.getElementById("topSearch");
+    topSearch.setAttribute("onkeypress", "filtercheckEnter(event)");
+    //checkEnter(event)
+    // 필터 요소 숨기기
+    const items = document.querySelectorAll(".item");
+    items.forEach(item => {
+        item.style.display = 'none';
+    });
+
+    const btnzone = document.getElementById("btn-zone");
+    if (btnzone)btnzone.style.display='none';
 
     const subContainer = document.getElementById("sub-container");
-
-    subContainer.innerHTML = ` 
-    <div class="sub-options" id="sub-options">
-                <div class="sub-tab"><!-- 제목,키워드,작품소개-->
-                </div>
-    </div>
-    <div class="no-content" id="no-content">
-          <div class="inner">
-          </div>
-    </div>
-    `;
+    if (subContainer) subContainer.style.display = 'block';
+    console.log(subContainer.style.display);
 }
 
 function filtercheckEnter(event) {
@@ -479,7 +396,6 @@ function pageCheck(minChapter,maxChapter){
             alert('잘못된 값입니다');
             return false;
     }
-
 }
 
 function searchFileter(g_search){
@@ -509,8 +425,9 @@ function searchFileter(g_search){
             dataType: 'json',
             success: function(data) {
                 alert('성공');
+                back();
                 if(data){
-                    //updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
+                    updateSubtab(data.size, data.name, data.tag, data.total,data.desc);
                     updateNovelList(data.list);
                 }
             },
@@ -520,5 +437,57 @@ function searchFileter(g_search){
         });
     }else{
         alert('범위를 다시 지정해주세요');
+    }
+}
+
+function searchFileterY(n){
+    const searchTerm = document.getElementById('topSearch').value;
+    const minChapter = document.getElementById("min-chapter").value;
+    const maxChapter = document.getElementById("max-chapter").value;
+    const interval = document.getElementById("interval").value; //등록일
+    const orderby = document.getElementById("orderby").value;   //정렬기준
+
+    if (pageCheck(minChapter,maxChapter)) {
+        const checkedBoxes = Array.from(document.querySelectorAll('input[name="favoriteGenre"]')).filter(checkbox => checkbox.checked);
+        const genIds = checkedBoxes.map(checkbox => checkbox.getAttribute('data-genre'));
+        var obj = {
+            minChapter: minChapter,
+            maxChapter: maxChapter,
+            interval: interval,
+            orderby: orderby,
+            genIds: genIds,
+            g_search:searchTerm,
+            n:n
+        };
+
+        $.ajax({
+            url: '/novel/searchFilterY',
+            method: 'POST',
+            cache: false,
+            contentType: 'application/json',
+            data: JSON.stringify(obj),
+            dataType: 'json',
+            success: function(data) {
+                if(data){
+                    updateNovelList(data.list);
+                }
+            },
+            error: function (error) {
+                console.error("Error loading data: ", error);
+            }
+        });
+    }else{
+        alert('범위를 다시 지정해주세요');
+    }
+}
+
+
+function callFilterSearchFunction(functionType){
+    const searchTerm = document.getElementById('topSearch').value;
+    if (functionType === 'search') {
+        searchFileter(searchTerm);
+    } else {
+        const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
+        searchFileterY(searchNum); // searchY 함수에 숫자 전달
     }
 }

@@ -781,5 +781,64 @@ public class NovelDAO {
         return novelMapper.CatesearchFilterByCondition(minChapter,maxChapter,interval,orderby,search,userno,genIds);
     }
 
+    //필터 제목 갯수
+    public int searchFTC(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFTC(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFTC(minChapter,maxChapter,interval,search,genIds);
+    }
+    //필터 작가명 갯수
+    public int searchFNC(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFNC(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFNC(minChapter,maxChapter,interval,search,genIds);
+    }
+
+    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFTAGC(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds);
+    }
+
+    public int searchFDC(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFDC(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFDC(minChapter,maxChapter,interval,search,genIds);
+    }
+
+    public int searchFTOC(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFTOC(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds);
+    }
+
+
+    public List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,String n) {
+        log.info("서치필터"); //수정필요 갯수랑 결과 불일치
+        int nInt = Integer.parseInt(n);
+        return novelMapper.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,userno,nInt);
+    }
+
+    public List<NovelVO> CatesearchTotalFilter(String minChapter, String maxChapter, String interval, String search, List<String> genIds, String orderby, int userno, String n) {
+        int nInt = Integer.parseInt(n); // String을 int로 변환
+
+        List<NovelVO> novelList = novelMapper.getBasicNovelInfo(minChapter, maxChapter, interval, search, genIds,  userno, nInt);
+        log.info("노블리스트 {}",novelList);
+        if(!novelList.isEmpty()){
+            return novelMapper.getNovelStatistics(novelList,orderby, userno);
+        }
+        // 두 번째 쿼리로 추가적인 통계 정보를 가져옵니다.
+        return null;
+    }
 
 }

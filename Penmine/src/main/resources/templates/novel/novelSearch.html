@@ -37,7 +37,6 @@
                 <li><a href="#" onclick="tabkeyword(2)">인기 검색어</a></li>
             </div>
             <ul class="keyword" id="keyword"></ul>
-
         </div>
         <div class="sub-container" id="sub-container">
             <div class="sub-options" id="sub-options">
@@ -47,6 +46,97 @@
             <div class="no-content" id="no-content">
                 <div class="inner">
                 </div>
+            </div>
+        </div>
+        <div class="item">
+            <label for="min-chapter" class="label-title">편수</label>
+            <div class="item-group">
+                <select name="min-chapter" id="min-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span class="swung-dash">~</span>
+                <select name="max-chapter" id="max-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+        <div class="item">
+            <label for="interval" class="label-title">등록일</label>
+            <select name="interval" id="interval">
+                <option value="total">전체</option>
+                <option value="7">일주일</option>
+                <option value="30">1개월</option>
+                <option value="90">3개월</option>
+                <option value="180">6개월</option>
+            </select>
+        </div>
+        <div class="item">
+            <label for="orderby" class="label-title">정렬기준</label>
+            <select name="orderby" id="orderby">
+                <option value="redate">최신순</option>
+                <option value="views">조회수</option>
+                <option value="like">추천수</option>
+                <option value="subcribe">구독수</option>
+                <option value="pages">편수</option>
+            </select>
+        </div>
+        <div class="item">
+            <div class="label-title">장르</div>
+            <div class="select-list">
+                <ul>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre0" data-genre="0" checked>
+                        <label for="favoriteGenre0">전체작품</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre1" data-genre="1" >
+                        <label for="favoriteGenre1">로맨스판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre2" data-genre="2" >
+                        <label for="favoriteGenre2">판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre3" data-genre="3" >
+                        <label for="favoriteGenre3">무협</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre4" data-genre="4" >
+                        <label for="favoriteGenre4">추리</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre5" data-genre="5" >
+                        <label for="favoriteGenre5">로맨스</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre6" data-genre="6" >
+                        <label for="favoriteGenre6">현대판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre7" data-genre="7" >
+                        <label for="favoriteGenre7">드라마</label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="btn-zone">
+            <div class="btn-reset">
+                <a class="reset" href="/">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                    <span>초기화</span>
+                </a>
+
+            </div>
+            <div class="btn-apply">
+                <a href="/">검색</a>
             </div>
         </div>
     </div>

@@ -149,4 +149,30 @@ public interface NovelMapper {
     List<NovelVO> CatesearchFilterByCondition(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds);
 
 
+    int searchFTC(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+    int searchFNC(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+    int searchFTAGC(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+    int searchFDC(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+    int searchFTOC(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+
+    List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,Integer n);
+
+    List<NovelVO> getBasicNovelInfo(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, Integer n);
+
+    List<NovelVO> getNovelStatistics(List<NovelVO> novelList, String orderby, int userno);
 }

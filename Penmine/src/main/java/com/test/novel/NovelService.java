@@ -626,12 +626,61 @@ public class NovelService {
         List<NovelVO> list;
         novelDAO.insertORupdateKeyword(search);
         if (genIds.contains("0")){
-            log.info("전체 장르");
             return novelDAO.searchFilter(minChapter, maxChapter, interval, orderby, search, getUserno());
         }else {
-           log.info("다른 장르");
-           log.info("genIds {}",genIds);
            return novelDAO.searchFilterCate(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds);
         }
+    }
+
+
+    public int searchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        if (genIds.contains("0")){
+            int n = novelDAO.searchFTC(minChapter, maxChapter, interval,search);
+            log.info("에은{},",n);
+            return n;
+        }else {
+            return novelDAO.CatesearchFTC(minChapter,maxChapter,interval,search,genIds);
+        }
+    }
+
+    public int searchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        if (genIds.contains("0")){
+            return novelDAO.searchFNC(minChapter, maxChapter, interval,search);
+        }else {
+            return novelDAO.CatesearchFNC(minChapter,maxChapter,interval,search,genIds);
+        }
+    }
+
+    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        if (genIds.contains("0")){
+            return novelDAO.searchFTAGC(minChapter, maxChapter, interval,search);
+        }else {
+            return novelDAO.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds);
+        }
+    }
+
+    public int searchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        if (genIds.contains("0")){
+            return novelDAO.searchFDC(minChapter, maxChapter, interval,search);
+        }else {
+            return novelDAO.CatesearchFDC(minChapter,maxChapter,interval,search,genIds);
+        }
+    }
+
+    public int searchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        if (genIds.contains("0")){
+            return novelDAO.searchFTOC(minChapter, maxChapter, interval,search);
+        }else {
+            return novelDAO.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds);
+        }
+    }
+
+    public List<NovelVO> searchFilterY(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds, String n) {
+        novelDAO.insertORupdateKeyword(search);
+       if(genIds.contains("0")){
+           return novelDAO.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,getUserno(),n);
+       }else {
+           return novelDAO.CatesearchTotalFilter(minChapter,maxChapter,interval,search,genIds,orderby,getUserno(),n);
+       }
     }
 }
