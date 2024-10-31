@@ -257,7 +257,10 @@
             <!-- 서버에서 전달된 HTML 콘텐츠가 삽입됩니다 -->
         </div>
     </div>
+    <div id="customContextMenu" style="display: none; position: absolute; background-color: white; border: 1px solid black; z-index: 1000;">
+        <div id="bookmark" onclick="bookmarkAction('책갈피')"><i class="fa-regular fa-bookmark"></i>책갈피 저장</div>
 
+    </div>
     <div>
         <button class="icon-button like-btn"
                 th:data-id="${ev.ep_id}"
@@ -420,7 +423,6 @@
 
     checkedRate();
 
-
     rateWrap.forEach(wrap => {
         wrap.addEventListener('mouseenter', () => {
             stars = wrap.querySelectorAll('.star-icon');
@@ -496,13 +498,7 @@
             });
         });
 
-        console.log("Initial Rating:", initialRating);
-        console.log("Selected index:", index); // 이제 index 변수가 정의된 후에 로그가 찍히므로 오류가 발생하지 않음
     });
-
-
-
-
 
     function saveRating() {
         const rating = document.getElementById('ratingValue').innerText;
@@ -546,7 +542,7 @@
                 let starIcon = previousSiblings[i].querySelector('.star-icon');
                 if (starIcon) {
                     starIcon.classList.add('filled');
-                    console.log(`Filled previous star: ${starIcon}`);
+
                 } else {
                     console.warn("Previous star icon not found.");
                 }
@@ -556,7 +552,7 @@
             let currentStarIcon = radio.parentElement.querySelector('.star-icon');
             if (currentStarIcon) {
                 currentStarIcon.classList.add('filled');
-                console.log(`Filled current star: ${currentStarIcon}`);
+
             } else {
                 console.warn("Current star icon not found.");
             }
@@ -579,6 +575,33 @@
         for (let i = 0; i < stars.length; i++) {
             stars[i].classList.remove('filled');
         }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const quillViewer = document.getElementById('quillViewer');
+        const customContextMenu = document.getElementById('customContextMenu');
+        let selectedText = '';
+        quillViewer.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            selectedText = window.getSelection().toString();
+            // 커스텀 메뉴 위치 설정
+            customContextMenu.style.top = `${e.clientY}px`;
+            customContextMenu.style.left = `${e.clientX}px`;
+            customContextMenu.style.display = 'block';
+        });
+
+        document.addEventListener('click', function() {
+            customContextMenu.style.display = 'none'; // 메뉴 닫기
+        });
+        document.getElementById('bookmark').addEventListener('click', function() {
+            alert(`책갈피 선택: "${selectedText}"`);
+            customContextMenu.style.display = 'none'; // 메뉴 닫기
+        });
+    });
+
+    function bookmarkAction(bookmarkName) {
+
+        document.getElementById('customContextMenu').style.display = 'none'; // 메뉴 닫기
     }
 
 </script>

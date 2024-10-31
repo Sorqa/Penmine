@@ -190,15 +190,10 @@ public class NovelService {
 
     @Transactional
     public int SaveAI(int ep_id,int nv_id){
-        log.info("nv_id: " + nv_id);
         int ok = firstEp(nv_id);
-        log.info("ok는 {}",ok);
         if(ok == 1){
-            log.info("id는 {}",ep_id);
             int r = gptRating(ep_id,nv_id);
-            log.info("r은 {}",r);
             int c = gptComment(ep_id);
-            log.info("c는 {}",c);
             return r+c;
         }return 0;
     }
@@ -220,7 +215,7 @@ public class NovelService {
 
     //gpt rating
     public String chatgptRating(int ep_id) {
-        String url = "http://localhost:8000/rating"; //220.67.113.238
+        String url = "http://220.67.113.238:8000/rating"; //220.67.113.238
         String json = """
             {
                 "n": "%d"
@@ -240,12 +235,10 @@ public class NovelService {
             Type listType = new TypeToken<List<String>>() {}.getType();
             List<String> banners = new Gson().fromJson(responseBody, listType);
 
-// 응답 본문이 null이 아닌지 확인
             if (responseBody == null) {
                 return "Error: Empty response body";
             }
 
-// 첫 번째 배너 가져오기
             if (!banners.isEmpty()) {
                 String firstBanner = banners.get(0); // "최종 평점: 5.0점" 추출
 
@@ -278,7 +271,7 @@ public class NovelService {
 
     //gpt comment
     public String chatgptComment(int ep_id) {
-        String url = "http://localhost:8000/review"; //220.67.113.238
+        String url = "http://220.67.113.238:8000/review"; //220.67.113.238
         String json = """
             {
                 "n": "%d"
