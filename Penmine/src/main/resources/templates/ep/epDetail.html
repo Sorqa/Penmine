@@ -258,7 +258,7 @@
         </div>
     </div>
     <div id="customContextMenu" style="display: none; position: absolute; background-color: white; border: 1px solid black; z-index: 1000;">
-        <div id="bookmark" onclick="bookmarkAction('책갈피')"><i class="fa-regular fa-bookmark"></i>책갈피 저장</div>
+        <div id="bookmark" onclick="bookmarkAction()"><i class="fa-regular fa-bookmark"></i>책갈피 저장</div>
 
     </div>
     <div>
@@ -596,12 +596,35 @@
         document.getElementById('bookmark').addEventListener('click', function() {
             alert(`책갈피 선택: "${selectedText}"`);
             customContextMenu.style.display = 'none'; // 메뉴 닫기
+            bookmarkAction();
         });
     });
 
-    function bookmarkAction(bookmarkName) {
-
+    function bookmarkAction() {
+        const nvid = document.getElementById('nv_id').value;
+        const evid = document.getElementById('ev_id').value;
         document.getElementById('customContextMenu').style.display = 'none'; // 메뉴 닫기
+        $.ajax({
+            url: '/novel/bookmark',
+            method: 'POST',
+            data: {
+                ep_id: evid,
+                nv_id: nvid,
+                mark : selectedText
+            },
+            success: function (response) {
+                if (response.success) {
+                    const button = $(`button[data-id="${ep_id}"]`);
+                    button.data('liked', response.liked);
+                    location.reload();
+                } else {
+                    alert('좋아요 처리에 실패했습니다.');
+                }
+            },
+            error: function (xhr, status, err) {
+                alert('좋아요 처리에 실패했습니다.');
+            }
+        });
     }
 
 </script>
