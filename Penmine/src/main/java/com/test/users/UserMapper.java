@@ -36,4 +36,6 @@ public interface UserMapper {
     Integer updatepwdByID(String encodedPwd, String savedUserId);
 
     String getNicknameByNo(int userno);
+
+
 }

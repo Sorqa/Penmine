@@ -1,5 +1,6 @@
 package com.test.users;
 
+import com.test.chat.ChatRoomRepository;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelService;
@@ -12,15 +13,20 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class UserService {
 
     @Autowired
     private UserDAO userDAO;
+    @Autowired
+    private SaveRepository saveRepository;
 
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
@@ -82,5 +88,28 @@ public class UserService {
 
     public String getNicknameByNo(int userno) {
         return userDAO.getNicknameByNo(userno);
+    }
+
+    public int savepoint(int ep_id, int nv_id, String text) {
+        Optional<Savescript> existingScript = saveRepository.findByNvIdAndUserNo(nv_id, novelService.getUserno());
+
+        Savescript savescript;
+        if (existingScript.isPresent()) {
+            // 기존 데이터 업데이트
+            savescript = existingScript.get();
+            savescript.setEpId(ep_id);
+            savescript.setText(text);
+        } else {
+            // 새 데이터 삽입
+            savescript = new Savescript();
+            savescript.setEpId(ep_id);
+            savescript.setNvId(nv_id);
+            savescript.setText(text);
+            savescript.setUserNo(novelService.getUserno());
+        }
+
+        // 저장 (업데이트 또는 삽입)
+        saveRepository.save(savescript);
+        return 1; // 성공적으로 수행된 경우 반환
     }
 }

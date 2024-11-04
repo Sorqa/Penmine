@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
+
 @Mapper
 @Repository
 public interface IndexMapper {
@@ -18,4 +20,8 @@ public interface IndexMapper {
     int getUsernoByEmail(String email);
 
     int getNotRead(int no);
+
+    List<NovelVO> getSubNovelList(int no);
+
+    List<Map<Integer, Integer>> getEpIds(List<Integer> nvIds);
 }

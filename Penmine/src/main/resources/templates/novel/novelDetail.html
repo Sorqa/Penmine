@@ -4,199 +4,12 @@
     <meta charset="UTF-8">
     <title>소설 상세보기</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            background-color: #f9f9f9;
-            text-align: center;
-        }
-
-        .cover-container {
-            position: relative;
-            width: 100%; /* 배경 이미지의 가로 크기 */
-            height: 300px; /* 배경 이미지의 높이 */
-            overflow: visible; /* 자식 요소가 컨테이너를 넘어가도 보이도록 */
-        }
-
-        .cover-background {
-            position: relative;
-            top: 0;
-            left: 0;
-            width: 80%;
-            height: 100%;
-            filter: blur(20px); /* 배경 블러 효과 */
-        }
-
-        .cover-image {
-            position: absolute;
-            top: 80%; /* 이미지가 더 아래로 내려옴 */
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 150px;
-            height: 200px;
-            z-index: 2;
-            border-radius: 8px;
-            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        .novel-details {
-            margin-top: 20px;
-            padding: 20px;
-        }
-
-        .novel-details h1 {
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-
-        .novel-details p {
-            font-size: 16px;
-            color: #666;
-        }
-
-        .novel-details .nv-desc {
-            font-size: 14px;
-            margin-top: 15px;
-            color: #555;
-        }
-
-        .stats {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            align-items: center;
-            margin-top: 10px;
-        }
-
-        .stats div {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .icon-button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-size: 20px;
-            color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
-        }
-
-        .icon-button:hover {
-            color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
-        }
-
-        .stats i {
-            font-size: 20px;
-            cursor: default;
-            color: #BCC6D0;
-        }
-
-        .stats .non-clickable-icon:hover {
-            color: #BCC6D0; /* 호버 시 색상 유지 */
-        }
-
-        .stats .count {
-            color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
-            font-size: 14px;
-        }
-
-        .info-section {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #888;
-        }
-
-        .info-section label {
-            font-weight: bold;
-            color: #444;
-        }
-
-        .tags {
-            display: flex;
-            justify-content: center; /* 태그들을 가운데 정렬 */
-            flex-wrap: wrap; /* 여러 줄로 넘어갈 경우에도 자동으로 줄바꿈 */
-            gap: 10px; /* 태그 간의 간격 설정 */
-            margin-top: 20px; /* 위쪽에 약간의 여백 추가 */
-        }
-
-        .tag {
-            display: inline-block;
-            background-color: #e0e4e8;
-            padding: 5px 10px;
-            border-radius: 12px;
-            font-size: 14px;
-            color: #333;
-        }
-
-
-        .episode-table {
-            width: 90%;
-            margin: 20px auto;
-            border-collapse: collapse;
-            text-align: center;
-        }
-
-        .episode-table th, .episode-table td {
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-            font-size: 14px;
-        }
-
-        .episode-table th {
-            background-color: #f0f0f0;
-        }
-
-        .episode-table a {
-            text-decoration: none;
-            color: #333;
-        }
-
-        .episode-table a:hover {
-            color: #007bff;
-        }
-
-
-
-        /* 드롭다운 버튼 스타일 */
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        /* 드롭다운 내용 */
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-            z-index: 1;
-        }
-
-        /* 드롭다운 링크 스타일 */
-        .dropdown-content a {
-            color: black;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-        }
-
-        .dropdown-content a:hover {
-            background-color: #f1f1f1;
-        }
-        /* 드롭다운 버튼을 클릭했을 때 보이도록 설정 */
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/novelDetail.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
     <script>
         function showOverlay() {
-            console.log('오버왔음');
             document.getElementById('sendForm').style.display = 'block';
             loadSettingHTML();
             // "쪽지 보내기" 링크 숨기기
@@ -219,6 +32,54 @@
                 console.error("Error loading senderForm.html: " + xhr.status);
             });
         }
+
+        function novelList() {
+            console.log("소설목록이 선택되었습니다.");
+            // 여기에 소설 목록을 불러오는 로직을 추가하세요.
+        }
+
+        function anotherNovel() {
+            console.log("작가의 다른 작품이 선택되었습니다.");
+            const nickname = document.getElementById('nickname').value;
+            $.ajax({
+                url: '/novel/anotherNovels',
+                method: 'POST',
+                data: {
+                    nickname: nickname,
+                },
+                success: function (response) {
+                alert('성공');
+                },
+                error: function (xhr, status, err) {
+                    alert('실패했습니다.');
+                }
+            });
+
+        }
+
+        function recommend() {
+            console.log("맞춤 추천이 선택되었습니다.");
+            // 여기에 맞춤 추천 로직을 추가하세요.
+        }
+
+        function bookmark() {
+            console.log("책갈피가 선택되었습니다.");
+            const nvid = document.getElementById('nv_id').value;
+            $.ajax({
+                url: '/getBookMark',
+                method: 'POST',
+                data: {
+                    nvid: nvid,
+                },
+                success: function (response) {
+                    alert('성공');
+                },
+                error: function (xhr, status, err) {
+                    alert('실패했습니다.');
+                }
+            });
+        }
+
     </script>
     <script>
         $(document).ready(function() {
@@ -340,33 +201,43 @@
             <span class="count" th:text="${nv.totalRating}"></span>
         </div>
     </div>
+    <div class="option-container">
+        <li onclick="novelList()">소설목록</li>
+        <li onclick="anotherNovel()">작가의 다른작품</li>
+        <li onclick="recommend()">맞춤추천</li>
+        <li onclick="bookmark()">책갈피</li>
+    </div>
 
-    <table class="episode-table">
-        <thead>
-        <tr>
-            <th>에피소드 번호</th>
-            <th>소제목</th>
-            <th>생성일자</th>
-            <th>조회수</th>
-            <th>댓글수</th>
-        </tr>
-        </thead>
 
-        <div class="sort-buttons">
-            <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
-            <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
-        </div>
+    <div class="content">
+        <table class="episode-table">
+            <div class="sort-buttons">
+                <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
+                <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
+            </div>
+            <thead>
+            <tr>
+                <th>에피소드 번호</th>
+                <th>소제목</th>
+                <th>생성일자</th>
+                <th>조회수</th>
+                <th>댓글수</th>
+            </tr>
+            </thead>
 
-        <tbody>
-        <tr th:each="ep:${eplist}">
-            <td>[[${ep.ep_id}]]</td>
-            <td><a th:href="|/novel/episode/${ep.ep_id}|">[[${ep.ep_title}]]</a></td>
-            <td>[[${ep.ep_date}]]</td>
-            <td>[[${ep.ep_views}]]</td>
-            <td>[[${ep.commentCount}]]</td>
-        </tr>
-        </tbody>
-    </table>
+
+            <tbody>
+            <tr th:each="ep:${eplist}">
+                <td>[[${ep.ep_id}]]</td>
+                <td><a th:href="|/novel/episode/${ep.ep_id}|">[[${ep.ep_title}]]</a></td>
+                <td>[[${ep.ep_date}]]</td>
+                <td>[[${ep.ep_views}]]</td>
+                <td>[[${ep.commentCount}]]</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
     <p>
         <a href="/" th:href="@{/}"><button>홈페이지</button></a>
         <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>

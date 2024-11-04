@@ -5,7 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Slf4j
 @Repository
 public class IndexDAO {
@@ -31,4 +35,16 @@ public class IndexDAO {
     public int getNotRead(int no) {
         return indexMapper.getNotRead(no);
     }
+
+    public List<NovelVO> subNovelList(int no) {
+        return indexMapper.getSubNovelList(no);
+    }
+
+    public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist) {
+        List<Integer> nvIds = nlist.stream()
+                .map(NovelVO::getNv_id)
+                .collect(Collectors.toList());
+        return indexMapper.getEpIds(nvIds);
+    }
+
 }

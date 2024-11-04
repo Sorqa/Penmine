@@ -69,11 +69,11 @@ public class JdbcSecurityConfig {
                                 "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
                                 "/novel/category","novel/list/genre","/novel/order","/message/getNoReadMsg/*",
                                 "/novel/result","/novel/finishbook","/novel/bestbook","novel/search","novel/searchY","/novel/searchFilter","/novel/searchFilterY",
-                                "/adult/*","/novel/endlist","/novel/redatelist","/ws/chat", "/ws/**","/novel/keyword","/novel/keyword/**","/novel/poplus","/novel/saveOrGo/**").permitAll()
+                                "/adult/*","/novel/endlist","/novel/redatelist","/ws/chat", "/ws/**","/novel/keyword","/novel/keyword/**","/novel/poplus","/novel/saveOrGo/**","/novel/anotherNovels").permitAll()
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
-                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*","/message/files/download/**","/message/read/*","/message/readAll").hasAnyRole("USER", "ADMIN", "MASTER")
+                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*","/message/files/download/**","/message/read/*","/message/readAll","/bookmark","/getBookMark").hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다
                 )
                 .csrf(csrfConf -> csrfConf.disable())

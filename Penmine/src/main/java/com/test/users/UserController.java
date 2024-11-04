@@ -223,4 +223,25 @@ public class UserController {
         Map<String,Integer> response = userService.updatepwdByID(newpwd,savedUserId);
         return response;
     }
+
+    @PostMapping("/bookmark")
+    @ResponseBody
+    public Map<String,Object> bookmark(@RequestBody Map<String, Object> requestData) {
+        String ev_id = (String) requestData.get("ev_id");
+        String nv_id = (String) requestData.get("nv_id");
+        String text = (String) requestData.get("text");
+        log.info("ev_id는 {},nv_id는 {},makr{}",ev_id,nv_id,text);
+        int i = userService.savepoint(Integer.parseInt(ev_id),Integer.parseInt(nv_id),text);
+        Map<String,Object> response = new HashMap<>();
+        response.put("result", i);
+
+        return response;
+    }
+
+    @PostMapping("/getBookMark")
+    @ResponseBody
+    public Map<String, Object> getBookMark(@RequestParam int nvid) {
+
+        return null;
+    }
 }

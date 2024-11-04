@@ -15,8 +15,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Controller
@@ -34,7 +38,6 @@ public class IndexController {
     public String home(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         int no = 0;
-
         if (authentication != null) {
             Object principal = authentication.getPrincipal();
 
@@ -75,6 +78,56 @@ public class IndexController {
                 }
             }
             model.addAttribute("no", no);
+            List<NovelVO> nlist = indexService.subNovel(no);
+            List<Map<Integer, Integer>> eplist = indexService.subNovelEP(nlist);
+            log.info("eplist 내용: {}", eplist);
+
+// `eplist`를 `Map` 형태로 변환하여 `nv_id`를 키로 사용
+            Map<Integer, Integer> epMap = eplist.stream()
+                    .filter(map -> map.get("NV_ID") != null && map.get("EP_ID") != null) // 대문자 사용
+                    .collect(Collectors.toMap(
+                            map -> {
+                                Object nvIdObj = map.get("NV_ID");
+                                if (nvIdObj instanceof BigDecimal) {
+                                    return ((BigDecimal) nvIdObj).intValue(); // BigDecimal일 경우
+                                } else if (nvIdObj instanceof Integer) {
+                                    return (Integer) nvIdObj; // Integer일 경우
+                                }
+                                return null; // 둘 다 아닐 경우
+                            },
+                            map -> {
+                                Object epIdObj = map.get("EP_ID");
+                                if (epIdObj instanceof BigDecimal) {
+                                    return ((BigDecimal) epIdObj).intValue(); // BigDecimal일 경우
+                                } else if (epIdObj instanceof Integer) {
+                                    return (Integer) epIdObj; // Integer일 경우
+                                }
+                                return null; // 둘 다 아닐 경우
+                            }
+                    ));
+
+
+// `nlist`와 `ep_id` 값을 함께 저장하는 리스트 생성
+            List<Map<String, Object>> novelWithEpList = new ArrayList<>();
+
+            for (NovelVO novel : nlist) {
+                Map<String, Object> novelMap = new HashMap<>();
+                novelMap.put("nv_id", novel.getNv_id());
+                novelMap.put("nv_title", novel.getNv_title());
+                novelMap.put("cover_path", novel.getCover_path());
+
+
+                Integer epId = epMap.get(novel.getNv_id());
+                novelMap.put("ep_id", epId); // ep_id는 null일 수 있음
+
+                novelWithEpList.add(novelMap);
+            }
+            log.info("이피리스트{},", novelWithEpList);
+// model에 novelWithEpList 추가
+            model.addAttribute("novelWithEpList", novelWithEpList);
+
+
+
             //int mes = indexService.getNotRead(no);
             /*if (mes > 0) {
                 model.addAttribute("mes", mes);

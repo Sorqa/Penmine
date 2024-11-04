@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -32,5 +33,13 @@ public class IndexService {
 
     public int getNotRead(int no) {
         return indexDAO.getNotRead(no);
+    }
+
+    public List<NovelVO> subNovel(int no) {
+        return indexDAO.subNovelList(no);
+    }
+
+    public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist) {
+        return indexDAO.subNovelEP(nlist);
     }
 }

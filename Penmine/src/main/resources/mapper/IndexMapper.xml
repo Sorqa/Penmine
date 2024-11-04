@@ -35,4 +35,54 @@
     <select id="getNotRead">
         SELECT count(ms_id) FROM message WHERE receiver = #{no} AND read_yn = 1 AND deletedbyreceiver = 1
     </select>
+
+    <select id="getSubNovelList" resultType="com.test.novel.NovelVO">
+        SELECT DISTINCT nv.nv_id, nv.nv_title, nv.cover_path, hi.max_rdate
+        FROM novels nv
+                 JOIN novel_subscribe su ON su.nv_id = nv.nv_id
+                 LEFT JOIN (
+            SELECT nv_id, MAX(rdate) AS max_rdate
+            FROM view_history
+            GROUP BY nv_id
+        ) hi ON hi.nv_id = nv.nv_id
+        WHERE su.userno = #{no}
+        ORDER BY hi.max_rdate DESC
+
+
+
+    </select>
+
+    <select id="getEpIds" resultType="map">
+
+            SELECT nv.nv_id,
+            MAX(COALESCE(vh.ep_id, (SELECT MIN(ep_id) FROM episode WHERE nv_id = nv.nv_id))) AS ep_id
+            FROM (
+            SELECT DISTINCT nv_id
+            FROM (
+            SELECT nv_id
+            FROM view_history
+            WHERE nv_id IN
+            <foreach item="nvId" collection="nvIds" open="(" separator="," close=")">
+                #{nvId}
+            </foreach>
+            UNION ALL
+            <foreach item="nvId" collection="nvIds" open="" separator=" UNION ALL " close="">
+                SELECT #{nvId} AS nv_id
+                FROM dual
+                WHERE NOT EXISTS (
+                SELECT 1 FROM view_history WHERE nv_id = #{nvId}
+                )
+            </foreach>
+            ) sub
+            ) nv
+            LEFT JOIN view_history vh ON nv.nv_id = vh.nv_id
+            GROUP BY nv.nv_id
+
+
+    </select>
+
+
+
+
+
 </mapper>

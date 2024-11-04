@@ -407,15 +407,12 @@ public class NovelController {
     public Map<String, Object> bestbookOrder(@Param("orderby") String orderby,@RequestParam(value = "store", required = false) String store) {
         Map<String, Object> response = new HashMap<>();
         if(store == null || store.equals("")) {
-            log.info("없음");
             response.put("novels", novelService.bestbookOrder(orderby));
         }else{
             response.put("novels", novelService.endbestbookOrder(orderby));
         }
         return response;
     }
-
-
 
     @GetMapping("/search")
     public String search() {
@@ -505,12 +502,22 @@ public class NovelController {
         return response;
     }
 
+    //에피소드 업로드시 1화일 경우 ai 평점과 리뷰 써주기
     @GetMapping("/saveOrGo/{ep_id}/{nv_id}")
     public String save(@PathVariable int ep_id, @PathVariable int nv_id) {
         int n = novelService.SaveAI(ep_id, nv_id);
         log.info("결과: {}", n);
         return "redirect:/novel/episode/" + ep_id;  // 수정된 부분
     }
+
+    @PostMapping("/anotherNovels")
+    @ResponseBody
+    public List<NovelVO> anotherNovels(@RequestParam String nickname) {
+        log.info("nickname{}", nickname);
+        //novelService.anotherNovels(nickname);
+        return null;
+    }
+
 
 
 

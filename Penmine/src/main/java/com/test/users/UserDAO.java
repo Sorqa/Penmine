@@ -195,4 +195,6 @@ public class UserDAO {
     public String getNicknameByNo(int userno) {
         return userMapper.getNicknameByNo(userno);
     }
+
+
 }
