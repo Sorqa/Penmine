@@ -183,3 +183,104 @@ body {
 .dropdown:hover .dropdown-content {
     display: block;
 }
+/*작가의 다른작품*/
+
+.novel-card {
+    width: 600px;
+    border: 2px solid #ddd;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: transform 0.2s;
+    text-align: center;
+    display: flex; /* Flexbox를 사용하여 내부 요소 정렬 */
+    flex-direction: row; /* 가로 방향으로 정렬 */
+    padding: 15px;
+    position: relative;
+    height: 159px;
+    background-color: #fafaf5;
+
+}
+
+.novel-image {
+    width: 160px;
+    height: 190px;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin-right: 20px;
+}
+
+.novel-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-left: 170px;
+    margin-right: 20px; /* 오른쪽 여백 추가 */
+    color: #000000;
+    line-height: 26.0px;
+    display: inline-block;
+    position: relative;
+    white-space: nowrap; /* 줄 바꿈 방지 */
+
+}
+
+.novel-author {
+    font-size: 20px;
+    font-weight: bold;
+    color: #000000;
+    text-align: right;
+    line-height: 26.0px;
+    display: inline-block;
+    /*margin-left: 20px;  저자와 제목 간의 간격 조정 */
+    white-space: nowrap; /* 줄 바꿈 방지 */
+}
+
+.novel-desc {
+    font-size: 13px;
+    top: 51px;
+    left: 184px;
+    font-weight: 400;
+    line-height: 16.9px;
+    position: absolute;
+    letter-spacing: 0;
+    max-height: calc(7 * 16.9px); /* 7줄의 최대 높이 설정 */
+    overflow: hidden; /* 넘치는 내용 숨김 */
+    text-overflow: ellipsis; /* 넘치는 텍스트를 '...'로 표시 */
+    display: -webkit-box; /* Flexbox로 설정 */
+    -webkit-box-orient: horizontal; /* 가로 방향으로 설정 */
+    -webkit-line-clamp: 7; /* 7줄로 제한 */
+}
+
+.stats2 {
+    display: flex; /* 가로 정렬 */
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    left: 50%; /* 부모 기준으로 가운데 정렬 시작 */
+    transform: translateX(-50%); /* 요소를 정확히 가운데에 위치 */
+}
+
+
+.stats2 div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+}
+
+.icon-button:hover {
+    color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+}
+
+.stats .count {
+    color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+    font-size: 14px;
+}

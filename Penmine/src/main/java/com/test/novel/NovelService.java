@@ -3,6 +3,7 @@ package com.test.novel;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.test.message.MessageService;
+import com.test.users.Savescript;
 import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
@@ -31,6 +32,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -820,5 +822,18 @@ public class NovelService {
        }else {
            return novelDAO.CatesearchTotalFilter(minChapter,maxChapter,interval,search,genIds,orderby,getUserno(),n);
        }
+    }
+
+    public List<NovelVO> anotherNovels(String nickname,int nvid) {
+        return novelDAO.anotherNovels(nickname,getUserno(),nvid);
+    }
+
+    public List<Map<Integer, Integer>> getCountEp(List<Savescript> list) {
+        Map<Integer, Integer> epIds = list.stream()
+                .collect(Collectors.toMap(Savescript::getEpId, Savescript::getNvId));
+        if(epIds.size() > 0) {
+            return novelDAO.getCountEp(epIds);
+        }
+        return null;
     }
 }

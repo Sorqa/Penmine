@@ -240,8 +240,7 @@ public class UserController {
 
     @PostMapping("/getBookMark")
     @ResponseBody
-    public Map<String, Object> getBookMark(@RequestParam int nvid) {
-
-        return null;
+    public List<Map<String, Object>> getBookMark(@RequestParam int nvid) {
+        return userService.getBookMark(nvid);
     }
 }

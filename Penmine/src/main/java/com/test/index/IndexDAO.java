@@ -44,7 +44,10 @@ public class IndexDAO {
         List<Integer> nvIds = nlist.stream()
                 .map(NovelVO::getNv_id)
                 .collect(Collectors.toList());
-        return indexMapper.getEpIds(nvIds);
+        if(nvIds.size() > 0) {
+            return indexMapper.getEpIds(nvIds);
+        }
+        return null;
     }
 
 }

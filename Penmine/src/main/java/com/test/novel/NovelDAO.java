@@ -2,6 +2,7 @@ package com.test.novel;
 
 import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -837,7 +838,6 @@ public class NovelDAO {
         if(!novelList.isEmpty()){
             return novelMapper.getNovelStatistics(novelList,orderby, userno);
         }
-
         return null;
     }
 
@@ -846,4 +846,18 @@ public class NovelDAO {
         return jdbcTemplate.queryForObject(sql, Integer.class, nvId);
     }
 
+    public List<NovelVO> anotherNovels(String nickname ,int no, int nvid) {
+        /* novelDetail에서 오류나면 수정
+        List<NovelVO> novelList = novelMapper.anotherNovels(nickname);
+        if(!novelList.isEmpty()){
+            return novelList;
+        }
+        return null;*/
+        return novelMapper.anotherNovels(nickname,no,nvid);
+    }
+
+
+    public List<Map<Integer, Integer>> getCountEp(Map<Integer, Integer> epIds) {
+        return novelMapper.getCountEp(epIds);
+    }
 }

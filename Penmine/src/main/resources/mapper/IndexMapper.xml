@@ -47,13 +47,9 @@
         ) hi ON hi.nv_id = nv.nv_id
         WHERE su.userno = #{no}
         ORDER BY hi.max_rdate DESC
-
-
-
     </select>
 
     <select id="getEpIds" resultType="map">
-
             SELECT nv.nv_id,
             MAX(COALESCE(vh.ep_id, (SELECT MIN(ep_id) FROM episode WHERE nv_id = nv.nv_id))) AS ep_id
             FROM (

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <title>소설 상세보기</title>
@@ -39,16 +39,62 @@
         }
 
         function anotherNovel() {
-            console.log("작가의 다른 작품이 선택되었습니다.");
-            const nickname = document.getElementById('nickname').value;
+            const nickname = document.getElementById('writer').getAttribute('data-nickname');
+            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
+            const nvid = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
             $.ajax({
                 url: '/novel/anotherNovels',
                 method: 'POST',
                 data: {
                     nickname: nickname,
+                    nvid: nvid
                 },
                 success: function (response) {
                 alert('성공');
+                    if(response.length > 0){
+                        console.log(response);
+                        $('#content').empty();
+                        response.forEach(nv => {
+                            $('#content').append(`
+        <div class="novel-card">
+            <div class="novel-title">
+               <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}&nbsp;&nbsp;|</a>
+            </div>
+            <div class="novel-author">${nv.nickname}</div>
+            <div class="novel-desc">${nv.nv_desc}</div>
+            <div class="stats2">
+                <div>
+                    <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
+                       <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+                    </button>
+                    <span class="count">${nv.subscribeCount}</span>
+                </div>
+                <div>
+                 <i class="far fa-user icon-button"></i>
+                 <span class="count">${nv.totalViews}</span>
+                </div>
+                <div>
+                    <i class="far fa-heart icon-button"></i>
+                    <span class="count">${nv.likeCount}</span>
+                </div>
+                <div>
+                     <i class="far fa-comment icon-button"></i>
+                     <span class="count">${nv.commentCount}</span>
+                </div>
+                <div>
+                     <i class="fa-regular fa-thumbs-up icon-button"></i>
+                     <span class="count">${nv.totalRating}</span>
+                </div>
+             </div>
+
+             <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
+        </div>
+        <br>
+        `);
+                        });
+                    } else {
+                        $('#content').append('<p>다른 작품이 없습니다.</p>');
+                    }
                 },
                 error: function (xhr, status, err) {
                     alert('실패했습니다.');
@@ -64,7 +110,9 @@
 
         function bookmark() {
             console.log("책갈피가 선택되었습니다.");
-            const nvid = document.getElementById('nv_id').value;
+            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
+            const nvid = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
+            const novelTitle = document.querySelector('.novel-details h1').textContent;
             $.ajax({
                 url: '/getBookMark',
                 method: 'POST',
@@ -73,6 +121,31 @@
                 },
                 success: function (response) {
                     alert('성공');
+                    if(response.length > 0){
+                        console.log(response);
+                        $('#content').empty();
+                        response.forEach(epMap => {
+                            const dateOnly = epMap.see.split(' ')[0]; // 첫 번째 요소인 날짜 부분 가져오기
+                            $('#content').append(`
+                        <div class="bookmark" id="bookmark">
+                            <div class="mark-item">
+                                <a href="/novel/episode/${epMap.ep_id}">
+                                    <div class="text" id="text">${epMap.text}</div>
+                                  <div class="title" id="title">${novelTitle} ${epMap.count}화 ${dateOnly}</div>
+                                </a>
+                                <dif class="deleteMark">
+                                <div class="markdelete" id="markdelete">x</div>
+                                <
+
+</dif>
+                            </div>
+                        </div>
+                    `);
+                        });
+
+                    } else {
+                        $('#content').append('<p>다른 책갈피가 없습니다.</p>');
+                    }
                 },
                 error: function (xhr, status, err) {
                     alert('실패했습니다.');
@@ -155,7 +228,7 @@
     <div class="novel-details">
         <h1 th:text="*{nv_title}">소설 제목</h1>
         <div class="dropdown">
-        <p class="writer" id="writer" th:text="*{nickname}">작가명</p>
+        <p class="writer" id="writer" th:text="*{nickname}" th:data-nickname="*{nickname}">작가명</p>
             <div class="dropdown-content">
                 <a href="javascript:void(0);" onclick="showOverlay()">쪽지 보내기</a>
                 <div class="sendFrom" id="sendForm">
@@ -205,11 +278,13 @@
         <li onclick="novelList()">소설목록</li>
         <li onclick="anotherNovel()">작가의 다른작품</li>
         <li onclick="recommend()">맞춤추천</li>
-        <li onclick="bookmark()">책갈피</li>
+        <div sec:authorize="isAuthenticated()">
+            <li onclick="bookmark()">책갈피</li>
+        </div>
     </div>
 
 
-    <div class="content">
+    <div class="content" id="content">
         <table class="episode-table">
             <div class="sort-buttons">
                 <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>

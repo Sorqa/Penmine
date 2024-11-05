@@ -512,10 +512,10 @@ public class NovelController {
 
     @PostMapping("/anotherNovels")
     @ResponseBody
-    public List<NovelVO> anotherNovels(@RequestParam String nickname) {
+    public List<NovelVO> anotherNovels(@RequestParam String nickname, @RequestParam int nvid) {
         log.info("nickname{}", nickname);
-        //novelService.anotherNovels(nickname);
-        return null;
+        log.info("nvid{}",nvid);
+        return novelService.anotherNovels(nickname,nvid);
     }
 
 

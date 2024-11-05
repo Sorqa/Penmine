@@ -5,6 +5,7 @@ import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,13 +14,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class UserService {
 
@@ -91,7 +92,7 @@ public class UserService {
     }
 
     public int savepoint(int ep_id, int nv_id, String text) {
-        Optional<Savescript> existingScript = saveRepository.findByNvIdAndUserNo(nv_id, novelService.getUserno());
+        Optional<Savescript> existingScript = saveRepository.findByNvIdAndUserNoAndEpId(nv_id, novelService.getUserno(),ep_id);
 
         Savescript savescript;
         if (existingScript.isPresent()) {
@@ -111,5 +112,56 @@ public class UserService {
         // 저장 (업데이트 또는 삽입)
         saveRepository.save(savescript);
         return 1; // 성공적으로 수행된 경우 반환
+    }
+
+    public List<Map<String, Object>> getBookMark(int nvid) {
+        int userNo = novelService.getUserno(); // 사용자 ID를 가져옵니다
+        List<Savescript> list = saveRepository.findByNvIdAndUserNoOrderByEpIdAsc(nvid, userNo); // 정렬된 결과 반환
+        List<Map<Integer, Integer>> eplist = novelService.getCountEp(list);
+        log.info("eplist 내용: {}", eplist);
+
+        if (!(eplist == null)) {
+            // `eplist`를 `Map` 형태로 변환하여 `nv_id`를 키로 사용
+            Map<Integer, Integer> epMap = eplist.stream()
+                    .filter(map -> map.get("EP_ID") != null && map.get("RN") != null) // 대문자 사용
+                    .collect(Collectors.toMap(
+                            map -> {
+                                Object nvIdObj = map.get("EP_ID");
+                                if (nvIdObj instanceof BigDecimal) {
+                                    return ((BigDecimal) nvIdObj).intValue(); // BigDecimal일 경우
+                                } else if (nvIdObj instanceof Integer) {
+                                    return (Integer) nvIdObj; // Integer일 경우
+                                }
+                                return null; // 둘 다 아닐 경우
+                            },
+                            map -> {
+                                Object epIdObj = map.get("RN");
+                                if (epIdObj instanceof BigDecimal) {
+                                    return ((BigDecimal) epIdObj).intValue(); // BigDecimal일 경우
+                                } else if (epIdObj instanceof Integer) {
+                                    return (Integer) epIdObj; // Integer일 경우
+                                }
+                                return null; // 둘 다 아닐 경우
+                            }
+                    ));
+
+
+            List<Map<String, Object>> novelWithEpList = new ArrayList<>();
+
+            for (Savescript save : list) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("scid", save.getScid());
+                Integer rn = epMap.get(save.getEpId());
+                map.put("epId", save.getEpId());
+                map.put("nv_id", save.getNvId());
+                map.put("see", save.getSee());
+                map.put("text", save.getText());
+                map.put("count",rn);
+                novelWithEpList.add(map);
+            }
+            return novelWithEpList; // 정렬된 결과 반환
+        }else{
+            return null;
+        }
     }
 }

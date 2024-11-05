@@ -175,4 +175,8 @@ public interface NovelMapper {
     List<NovelVO> getBasicNovelInfo(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, Integer n);
 
     List<NovelVO> getNovelStatistics(List<NovelVO> novelList, String orderby, int userno);
+
+    List<NovelVO> anotherNovels(@Param("nickname") String nickname,@Param("no") int no,@Param("nvid") int nvid);
+
+    List<Map<Integer, Integer>> getCountEp(Map<Integer, Integer> epIds);
 }
