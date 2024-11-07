@@ -555,7 +555,15 @@ public class NovelDAO {
     }
 
     public void addViewHistory(ViewHistoryVO viewHistory) {
-        novelMapper.addViewHistory(viewHistory);
+        String sql = "SELECT COUNT(1) FROM view_history WHERE userno = ? AND nv_id = ?";
+        int count = jdbcTemplate.queryForObject(sql, Integer.class, viewHistory.getUserno(), viewHistory.getNv_id());
+
+        if(count > 0) {
+           String sql2 = "UPDATE view_history SET ep_id =? ,rdate = SYSDATE WHERE userno = ? AND nv_id = ?";
+           jdbcTemplate.update(sql2, viewHistory.getEp_id(), viewHistory.getUserno(),viewHistory.getNv_id());
+        } else{
+            novelMapper.addViewHistory(viewHistory);
+        }
     }
 
     public List<NovelVO> getNewNovelsByCategory(String category) {

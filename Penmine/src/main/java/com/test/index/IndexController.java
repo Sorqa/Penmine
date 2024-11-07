@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -157,6 +158,11 @@ public class IndexController {
         return "index/bannerForm";
     }
 
+    @GetMapping("/viewtest")
+    @ResponseBody
+    public void viewRequestNovels(){
+        indexService.viewRecommend(1);
+    }
 
 
 

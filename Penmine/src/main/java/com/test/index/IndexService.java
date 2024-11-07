@@ -3,7 +3,11 @@ package com.test.index;
 import com.test.novel.NovelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 import java.util.Map;
@@ -13,6 +17,13 @@ import java.util.Map;
 public class IndexService {
     @Autowired
     IndexDAO indexDAO;
+
+    private final RestTemplate restTemplate;
+
+
+    public IndexService(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     public List<NovelVO> top5Views() {
         List<NovelVO> list = indexDAO.top5Views();
@@ -41,5 +52,20 @@ public class IndexService {
 
     public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist) {
         return indexDAO.subNovelEP(nlist);
+    }
+
+    public void viewRecommend(int n) {
+        String url = "http://220.67.113.231:8000/viewRecommend/" + n;
+
+        ResponseEntity<Map<String, List<String>>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<Map<String, List<String>>>() {}
+        );
+
+        System.out.println("Status Code: " + response.getStatusCodeValue());
+        System.out.println("Response Body: " + response.getBody()); //Response Body: {Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
+        log.info("Response Body:{} ",response.getBody()); //Response Body:{Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
     }
 }
