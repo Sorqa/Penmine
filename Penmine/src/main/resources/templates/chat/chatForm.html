@@ -220,7 +220,7 @@
 
             return `${ampm} ${formattedHours}:${formattedMinutes}`;
         }
-
+        document
         document.querySelectorAll('.formattedTime').forEach(function(element) {
             const timestamp = element.textContent.trim(); // 타임스탬프 문자열 가져오기
             element.innerText = formatTimestamp(timestamp); // 포맷팅된 시간으로 변경

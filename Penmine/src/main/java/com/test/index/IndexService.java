@@ -54,18 +54,24 @@ public class IndexService {
         return indexDAO.subNovelEP(nlist);
     }
 
-    public void viewRecommend(int n) {
+    public List<Integer> viewRecommend(int n) {
         String url = "http://220.67.113.231:8000/viewRecommend/" + n;
 
-        ResponseEntity<Map<String, List<String>>> response = restTemplate.exchange(
+        ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 null,
-                new ParameterizedTypeReference<Map<String, List<String>>>() {}
+                new ParameterizedTypeReference<Map<String, List<Integer>>>() {}
         );
 
+        List<Integer> recommendList = response.getBody().get("Recommend");
         System.out.println("Status Code: " + response.getStatusCodeValue());
         System.out.println("Response Body: " + response.getBody()); //Response Body: {Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
-        log.info("Response Body:{} ",response.getBody()); //Response Body:{Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
+        log.info("Response Body:{} ",recommendList); //Response Body:{Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
+        return recommendList;
+    }
+
+    public List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no) {
+        return indexDAO.getNovelListByid(recommendlist,no);
     }
 }

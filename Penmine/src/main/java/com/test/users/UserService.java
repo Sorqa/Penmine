@@ -116,14 +116,15 @@ public class UserService {
 
     public List<Map<String, Object>> getBookMark(int nvid) {
         int userNo = novelService.getUserno(); // 사용자 ID를 가져옵니다
-        List<Savescript> list = saveRepository.findByNvIdAndUserNoOrderByEpIdAsc(nvid, userNo); // 정렬된 결과 반환
+        List<Savescript> list = saveRepository.findByNvIdAndUserNoOrderByEpIdAsc(nvid, userNo); // 정렬된 결과 반환log
+        log.info("리스트{}",list);
         List<Map<Integer, Integer>> eplist = novelService.getCountEp(list);
         log.info("eplist 내용: {}", eplist);
 
-        if (!(eplist == null)) {
+        if (eplist != null && !eplist.isEmpty()) {
             // `eplist`를 `Map` 형태로 변환하여 `nv_id`를 키로 사용
             Map<Integer, Integer> epMap = eplist.stream()
-                    .filter(map -> map.get("EP_ID") != null && map.get("RN") != null) // 대문자 사용
+                    .filter(map -> map.get("EP_ID") != null && map.get("POSITION") != null) // 대문자 사용
                     .collect(Collectors.toMap(
                             map -> {
                                 Object nvIdObj = map.get("EP_ID");
@@ -135,7 +136,7 @@ public class UserService {
                                 return null; // 둘 다 아닐 경우
                             },
                             map -> {
-                                Object epIdObj = map.get("RN");
+                                Object epIdObj = map.get("POSITION");
                                 if (epIdObj instanceof BigDecimal) {
                                     return ((BigDecimal) epIdObj).intValue(); // BigDecimal일 경우
                                 } else if (epIdObj instanceof Integer) {

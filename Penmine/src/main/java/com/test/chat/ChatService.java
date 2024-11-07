@@ -117,4 +117,8 @@ public class ChatService {
     public String getNickname(String userid) {
         return chatDAO.getNickname(userid);
     }
+
+    public String getUseridByEmail(String email) {
+        return chatDAO.getUseridByEmail(email);
+    }
 }

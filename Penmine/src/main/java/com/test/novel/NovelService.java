@@ -829,11 +829,28 @@ public class NovelService {
     }
 
     public List<Map<Integer, Integer>> getCountEp(List<Savescript> list) {
-        Map<Integer, Integer> epIds = list.stream()
-                .collect(Collectors.toMap(Savescript::getEpId, Savescript::getNvId));
-        if(epIds.size() > 0) {
-            return novelDAO.getCountEp(epIds);
+        if (list != null && !list.isEmpty()) {
+            // epIds Map 생성
+            Map<Integer, Integer> epIds = list.stream()
+                    .collect(Collectors.toMap(
+                            Savescript::getEpId,
+                            Savescript::getNvId,
+                            (existing, replacement) -> existing // 중복 처리
+                    ));
+            log.info("epIds{}", epIds);
+
+            // Map의 key 값들만 List로 변환
+            List<Integer> epIdList = new ArrayList<>(epIds.keySet());
+
+            // nvId 추출 (첫 번째 값을 사용)
+            Integer nvId = epIds.values().stream().findFirst().orElse(null); // nvId 값을 추출
+
+            if (epIdList.size() > 0 && nvId != null) {
+                // nvId를 List<Integer>로 감싸서 전달
+                return novelDAO.getCountEp(epIdList, Collections.singletonList(nvId)); // nvId를 List로 감싸서 전달
+            }
         }
         return null;
     }
+
 }

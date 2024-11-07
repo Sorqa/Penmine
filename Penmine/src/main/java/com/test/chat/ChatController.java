@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Controller
@@ -52,6 +54,46 @@ public class ChatController {
                 List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);        //today인걸로 해야함 추가 필요
                 model.addAttribute("chatRoomId", chatRoomId);
                 model.addAttribute("messages", messages); // 이전 메시지 목록 추가}
+            }
+
+        } else if (principal instanceof OAuth2User) {
+            OAuth2User oAuth2User = (OAuth2User) principal;
+
+            // Retrieve user attributes
+            Map<String, Object> attributes = oAuth2User.getAttributes();
+            String email = null;
+
+            // Kakao email extraction
+            if (attributes.containsKey("kakao_account")) {
+                Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
+                email = (String) kakaoAccount.get("email");
+
+                // Naver email extraction
+            } else if (attributes.containsKey("response")) {
+                Map<String, Object> naverResponse = (Map<String, Object>) attributes.get("response");
+                email = (String) naverResponse.get("email");
+
+                // Google email extraction
+            } else if (attributes.containsKey("email")) {
+                email = (String) attributes.get("email");
+            }
+
+            // Log the extracted email
+            log.info("이메일: " + email);
+
+            // Return user number by email
+
+            sender = chatService.getUseridByEmail(email);
+            List<ChatRoomVO> chatRooms = chatService.findChatRoomsByUser(sender);
+            Long chatRoomId = 0L;
+
+            if (chatRooms.size() > 0 ) {
+                 for(ChatRoomVO chatRoom : chatRooms){
+                    chatRoomId = chatRoom.getId();
+                 }
+                 List<ChatVO> messages = chatService.getMessagesByChatRoomId(chatRoomId);        //today인걸로 해야함 추가 필요
+                 model.addAttribute("chatRoomId", chatRoomId);
+                 model.addAttribute("messages", messages); // 이전 메시지 목록 추가}
             }
 
         } else {

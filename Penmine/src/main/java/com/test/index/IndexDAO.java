@@ -50,4 +50,7 @@ public class IndexDAO {
         return null;
     }
 
+    public List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no) {
+        return indexMapper.getNovelListByid(recommendlist,no);
+    }
 }

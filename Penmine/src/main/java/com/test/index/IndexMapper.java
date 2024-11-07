@@ -24,4 +24,6 @@ public interface IndexMapper {
     List<NovelVO> getSubNovelList(int no);
 
     List<Map<Integer, Integer>> getEpIds(List<Integer> nvIds);
+
+    List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no);
 }

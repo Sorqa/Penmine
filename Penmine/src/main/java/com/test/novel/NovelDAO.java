@@ -865,7 +865,8 @@ public class NovelDAO {
     }
 
 
-    public List<Map<Integer, Integer>> getCountEp(Map<Integer, Integer> epIds) {
-        return novelMapper.getCountEp(epIds);
+    public List<Map<Integer, Integer>> getCountEp(List<Integer> epIdList, List<Integer> nvIdList) {
+        return novelMapper.getCountEp(epIdList, nvIdList);
     }
+
 }

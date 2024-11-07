@@ -199,8 +199,7 @@
                 <li><a href="#" onclick="result(3);">베스트</a></li>
                 <div sec:authorize="isAuthenticated()">
                     <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
-                </div>
-                <div th:if="${no}">
+
                     <span id="messageCount" class="message-icon"></span>
                 </div>
                 <li><a href="#" th:onclick="'storage(' + ${no} + ');'">쪽지</a></li>

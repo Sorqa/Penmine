@@ -61,4 +61,9 @@ public class ChatDAO {
         String sql = "SELECT nickname FROM users WHERE userid = ?";
         return jdbcTemplate.queryForObject(sql, new Object[]{userid}, String.class);
     }
+
+    public String getUseridByEmail(String email) {
+        String sql = "SELECT userid FROM users WHERE email = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{email}, String.class);
+    }
 }

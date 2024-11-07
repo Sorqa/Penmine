@@ -138,7 +138,7 @@
                  LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_id=#{nvId}
         GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
-
+        ORDER BY nv.nv_id DESC
     </select>
 
     <select id="okRating" parameterType="map" >
@@ -1379,21 +1379,26 @@
         ]]>
     </select>
 
-    <select id="getCountEp" parameterType="map" resultType="map">
+    <select id="getCountEp" resultType="java.util.HashMap">
         SELECT ep_id, rn AS position
         FROM (
         SELECT ep_id,
         ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn
         FROM episode
-        WHERE nv_id = #{nvId}
+        WHERE nv_id IN
+        <foreach item="nvId" collection="nvIdList" open="(" separator="," close=")">
+            #{nvId}
+        </foreach>
         AND ep_id IN
-        <foreach item="epId" collection="epIds" open="(" separator="," close=")">
+        <foreach item="epId" collection="epIdList" open="(" separator="," close=")">
             #{epId}
         </foreach>
         ) ranked_episodes
-        WHERE ep_id = #{epId}
+        WHERE ep_id IN
+        <foreach item="epId" collection="epIdList" open="(" separator="," close=")">
+            #{epId}
+        </foreach>
     </select>
-
 
 
 

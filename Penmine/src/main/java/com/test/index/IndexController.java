@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import org.springframework.security.core.GrantedAuthority;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,8 +40,11 @@ public class IndexController {
     @GetMapping("")
     public String home(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAnonymous = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ANONYMOUS"));
         int no = 0;
-        if (authentication != null) {
+        if (!isAnonymous) {
             Object principal = authentication.getPrincipal();
 
             if (principal instanceof UserDetails) {
@@ -78,6 +83,7 @@ public class IndexController {
                     no =indexService.getUsernoByEmail(email);
                 }
             }
+            log.info("no{}",no); //로그인 안해도 0
             model.addAttribute("no", no);
             List<NovelVO> nlist = indexService.subNovel(no);
             List<Map<Integer, Integer>> eplist = indexService.subNovelEP(nlist);
@@ -124,10 +130,16 @@ public class IndexController {
 
                     novelWithEpList.add(novelMap);
                 }
-                log.info("이피리스트{},", novelWithEpList);
-// model에 novelWithEpList 추가
+                log.info("이피리스트{}", novelWithEpList);
+                // model에 novelWithEpList 추가
                 model.addAttribute("novelWithEpList", novelWithEpList);
+
+                //List<Integer> recommendlist = indexService.viewRecommend(no);
+                //List<NovelVO> novelRecommendlist = indexService.getNovelListByid(recommendlist,no);
+                //log.info("novelRecommendlist: {}", novelRecommendlist);
             }
+
+
 
         }
 

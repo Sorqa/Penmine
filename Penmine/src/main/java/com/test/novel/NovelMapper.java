@@ -178,7 +178,6 @@ public interface NovelMapper {
 
     List<NovelVO> anotherNovels(@Param("nickname") String nickname,@Param("no") int no,@Param("nvid") int nvid);
 
-    List<Map<Integer, Integer>> getCountEp(Map<Integer, Integer> epIds);
 
-
+    List<Map<Integer, Integer>> getCountEp(List<Integer> epIdList, List<Integer> nvIdList);
 }
