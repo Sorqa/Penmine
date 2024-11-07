@@ -408,6 +408,10 @@ fieldset {
     margin-top: 5px; /* 제목과 이미지 간의 간격 */
 }
 
+.novel-name {
+    display: none;
+}
+
 
 .img-container {
     position: relative; /* 부모 요소에 상대 위치 설정 */

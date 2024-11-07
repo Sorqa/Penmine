@@ -35,7 +35,9 @@
 
         function novelList() {
             console.log("소설목록이 선택되었습니다.");
-            // 여기에 소설 목록을 불러오는 로직을 추가하세요.
+            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
+            const nv_id = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
+            location.href = '/novel/detail/' + nv_id;
         }
 
         function anotherNovel() {
@@ -50,7 +52,7 @@
                     nvid: nvid
                 },
                 success: function (response) {
-                alert('성공');
+
                     $('#content').empty();
                     if(response.length > 0){
                         console.log(response);
@@ -121,7 +123,6 @@
                     nvid: nvid,
                 },
                 success: function (response) {
-                    alert('성공');
                     $('#content').empty();
                     if(response.length > 0){
                         console.log(response);

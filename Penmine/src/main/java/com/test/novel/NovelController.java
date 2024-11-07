@@ -98,6 +98,7 @@ public class NovelController {
     public String detail(@PathVariable("nv_id") int nv_id, Model model){
         NovelVO nv = novelService.getNovel(nv_id);
         List<EpisodeVO> eplist = novelService.getEpList(nv_id);
+        log.info("eplist{}", eplist);
         model.addAttribute("nv", nv);
         model.addAttribute("eplist", eplist);
         return "novel/novelDetail";
@@ -517,7 +518,6 @@ public class NovelController {
         log.info("nvid{}",nvid);
         return novelService.anotherNovels(nickname,nvid);
     }
-
 
 
 

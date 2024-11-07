@@ -9,6 +9,8 @@ import java.util.Optional;
 
 @Repository
 public interface SaveRepository extends JpaRepository<Savescript, Long> {
-    Optional<Savescript> findByNvIdAndUserNoAndEpId(int nvId, int userno, int epId);
+
     List<Savescript> findByNvIdAndUserNoOrderByEpIdAsc(int nvId, int userNo);
+
+    Optional<Savescript> findByNvIdAndUserNoAndEpIdAndText(int nvId, int userno, int epId, String text);
 }

@@ -424,7 +424,6 @@ function searchFileter(g_search){
             data: JSON.stringify(obj),
             dataType: 'json',
             success: function(data) {
-                alert('성공');
                 back();
                 if(data){
                     updateSubtab(data.size, data.name, data.tag, data.total,data.desc);

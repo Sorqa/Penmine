@@ -92,13 +92,13 @@ public class UserService {
     }
 
     public int savepoint(int ep_id, int nv_id, String text) {
-        Optional<Savescript> existingScript = saveRepository.findByNvIdAndUserNoAndEpId(nv_id, novelService.getUserno(),ep_id);
+        Optional<Savescript> existingScript = saveRepository.findByNvIdAndUserNoAndEpIdAndText(nv_id, novelService.getUserno(),ep_id,text);
 
         Savescript savescript;
         if (existingScript.isPresent()) {
             // 기존 데이터 업데이트
             savescript = existingScript.get();
-            savescript.setEpId(ep_id);
+           // savescript.setEpId(ep_id);
             savescript.setText(text);
         } else {
             // 새 데이터 삽입

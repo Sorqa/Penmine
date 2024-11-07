@@ -133,13 +133,12 @@ public class IndexController {
                 log.info("이피리스트{}", novelWithEpList);
                 // model에 novelWithEpList 추가
                 model.addAttribute("novelWithEpList", novelWithEpList);
-
-                //List<Integer> recommendlist = indexService.viewRecommend(no);
-                //List<NovelVO> novelRecommendlist = indexService.getNovelListByid(recommendlist,no);
-                //log.info("novelRecommendlist: {}", novelRecommendlist);
             }
 
-
+            //List<Integer> recommendlist = indexService.viewRecommend(no);
+            //List<NovelVO> novelRecommendlist = indexService.getNovelListByid(recommendlist,no);
+            //log.info("novelRecommendlist: {}", novelRecommendlist);
+            //model.addAttribute("novelRecommendlist", novelRecommendlist);
 
         }
 
