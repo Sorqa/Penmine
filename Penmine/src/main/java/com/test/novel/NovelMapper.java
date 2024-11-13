@@ -180,4 +180,12 @@ public interface NovelMapper {
 
 
     List<Map<Integer, Integer>> getCountEp(List<Integer> epIdList, List<Integer> nvIdList);
+
+    int getBeforeEpid(int b, int nvId);
+
+    int getNextEpid(int b, int nvId);
+
+    int getMinEpid(int nvId);
+
+    int getCountEpid(int b, int nvId);
 }

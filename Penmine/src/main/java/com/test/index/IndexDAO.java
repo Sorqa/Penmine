@@ -53,4 +53,12 @@ public class IndexDAO {
     public List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no) {
         return indexMapper.getNovelListByid(recommendlist,no);
     }
+
+    public void insertRecommend(int n,List<Integer> recommendlist) {
+        indexMapper.insertRecommend(n,recommendlist);
+    }
+
+    public List<NovelVO> getNovelListByno(int no) {
+        return indexMapper.getNovelListByno(no);
+    }
 }

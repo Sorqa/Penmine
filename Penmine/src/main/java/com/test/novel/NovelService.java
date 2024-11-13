@@ -744,7 +744,6 @@ public class NovelService {
         return novelDAO.searchDC(search);
     }
 
-
     public Object endbookRedate() {
         return novelDAO.getEndOrderByRedate(getUserno());
     }
@@ -853,4 +852,27 @@ public class NovelService {
         return null;
     }
 
+    public int getViewEpid(int nvId) {
+        return novelDAO.getViewEpid(nvId,getUserno());
+    }
+
+    public int getCountEpid(int b, int nv_id) {
+        return novelDAO.getCountEpid(b,nv_id);
+    }
+
+    public int getBeforeEpid(int b, int nv_id) {
+        return novelDAO.getBeforeEpid(b,nv_id);
+    }
+
+    public int getMaxEpid(int nvId) {
+        return novelDAO.getMaxEpid(nvId);
+    }
+
+    public int getNextEpid(int b, int nvId) {
+        return novelDAO.getNextEpid(b,nvId);
+    }
+
+    public int getMinEpid(int nvId) {
+        return novelDAO.getMinEpid(nvId);
+    }
 }

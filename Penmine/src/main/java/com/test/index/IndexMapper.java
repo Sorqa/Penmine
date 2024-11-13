@@ -3,6 +3,7 @@ package com.test.index;
 import com.test.novel.NovelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,4 +27,8 @@ public interface IndexMapper {
     List<Map<Integer, Integer>> getEpIds(List<Integer> nvIds);
 
     List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no);
+
+    void insertRecommend(@Param("n") int n, @Param("recommendlist") List<Integer> recommendlist);
+
+    List<NovelVO> getNovelListByno(int no);
 }

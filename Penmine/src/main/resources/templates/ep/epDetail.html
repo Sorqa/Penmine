@@ -10,6 +10,7 @@
             crossorigin="anonymous"></script>
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/3.0.1/js.cookie.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
     <style>
@@ -349,12 +350,12 @@
     new Vue({
         el: '#quillViewer',
         data: {
-            bgColor: localStorage.getItem('theme') || '#ffffff',
-            fontSize: localStorage.getItem('fontSize') || '16',
-            fontFamily: localStorage.getItem('fontFamily') || 'Arial',
-            lineHeight: localStorage.getItem('lineHeight') || '1.6',
+            bgColor: Cookies.get('theme') || '#ffffff',
+            fontSize: Cookies.get('fontSize') || '16',
+            fontFamily: Cookies.get('fontFamily') || 'Arial',
+            lineHeight: Cookies.get('lineHeight') || '1.6',
             bgImage: '',
-            textColor: localStorage.getItem('textColor') || '#000000'
+            textColor: Cookies.get('textColor') || '#000000'
         },
         computed: {
             viewerStyle() {
@@ -368,7 +369,25 @@
                 };
             },
         },
+        watch: {
+            bgColor(newColor) {
+                Cookies.set('theme', newColor, { expires: 7 }); // 7일 후 만료
+            },
+            fontSize(newSize) {
+                Cookies.set('fontSize', newSize, { expires: 7 });
+            },
+            fontFamily(newFamily) {
+                Cookies.set('fontFamily', newFamily, { expires: 7 });
+            },
+            lineHeight(newHeight) {
+                Cookies.set('lineHeight', newHeight, { expires: 7 });
+            },
+            textColor(newColor) {
+                Cookies.set('textColor', newColor, { expires: 7 });
+            }
+        }
     });
+
 
 </script>
 <script>
@@ -392,10 +411,10 @@
 
     window.addEventListener('message', function(event) {
         if (event.data) {
-            const {bgColor, fontSize, lineHeight,  fontFamily,textColor} = event.data;
+            const { bgColor, fontSize, lineHeight, fontFamily, textColor } = event.data;
 
-            // Vue 인스턴스에 직접 데이터 업데이트
             const vueInstance = document.querySelector('#quillViewer').__vue__; // Vue 인스턴스 가져오기
+
             if (bgColor.startsWith('url')) {
                 vueInstance.bgImage = bgColor;
                 vueInstance.bgColor = ''; // 배경 색상 초기화
@@ -408,9 +427,16 @@
             vueInstance.lineHeight = lineHeight;
             vueInstance.fontFamily = fontFamily;
             vueInstance.textColor = textColor;
-            // Vue 인스턴스의 computed 속성에 의해 스타일 자동 업데이트
+
+            // Cookie에 저장
+            Cookies.set('theme', vueInstance.bgColor, { expires: 7 });
+            Cookies.set('fontSize', vueInstance.fontSize, { expires: 7 });
+            Cookies.set('lineHeight', vueInstance.lineHeight, { expires: 7 });
+            Cookies.set('fontFamily', vueInstance.fontFamily, { expires: 7 });
+            Cookies.set('textColor', vueInstance.textColor, { expires: 7 });
         }
     });
+
 
     //평점
     const rateWrap = document.querySelectorAll('.rating'),
@@ -476,6 +502,7 @@
         }
     }
 
+    //로드시 별 갖고오는 것
     document.addEventListener('DOMContentLoaded', function() {
         const ratingInputs = document.querySelectorAll('.rating__input');
         const initialRating = parseFloat(document.getElementById('ratingValue').innerText);
@@ -500,6 +527,7 @@
 
     });
 
+    //별 저장
     function saveRating() {
         const rating = document.getElementById('ratingValue').innerText;
         const ev_id = document.getElementById('ev_id').value;
@@ -526,7 +554,7 @@
         });
     }
 
-
+    //별 누르기
     function checkedRate() {
         let checkedRadio = document.querySelectorAll('.rating input[type="radio"]:checked');
 
@@ -570,6 +598,7 @@
         });
     }
 
+    //별 채우기
     function initStars() {
         const stars = document.querySelectorAll('.star-icon');
         for (let i = 0; i < stars.length; i++) {
@@ -577,6 +606,7 @@
         }
     }
 
+    //책갈피
     document.addEventListener('DOMContentLoaded', function() {
         const quillViewer = document.getElementById('quillViewer');
         const customContextMenu = document.getElementById('customContextMenu');

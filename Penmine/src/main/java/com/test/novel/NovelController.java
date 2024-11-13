@@ -99,6 +99,30 @@ public class NovelController {
         NovelVO nv = novelService.getNovel(nv_id);
         List<EpisodeVO> eplist = novelService.getEpList(nv_id);
         log.info("eplist{}", eplist);
+        int b = novelService.getViewEpid(nv_id);
+        log.info("b{}", b);
+        int s = 1;
+        if(b != 0){
+            //s:화
+            s = novelService.getCountEpid(b,nv_id);
+            log.info("s{}", s);
+            /* -> episode에서 사용하자 <hearder,footer에 넣어서
+            if(s != 1){
+                int a = novelService.getBeforeEpid(b,nv_id);
+                log.info("a{}", a);
+                model.addAttribute("a", a);
+            }
+            //epid가 최대인가 확인
+            int m = novelService.getMaxEpid(nv_id);
+            if(m != b){
+              int c = novelService.getNextEpid(b,nv_id);
+              model.addAttribute("c", c);
+            }*/
+        }else{
+            b = novelService.getMinEpid(nv_id);
+        }
+        model.addAttribute("s",s);
+        model.addAttribute("b", b);
         model.addAttribute("nv", nv);
         model.addAttribute("eplist", eplist);
         return "novel/novelDetail";

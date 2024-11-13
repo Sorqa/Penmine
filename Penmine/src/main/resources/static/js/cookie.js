@@ -47,26 +47,34 @@ function displayRecentKeywords(search_arr) {
     let recentKeywordTag = "";
     // 최근 검색어 목록 생성
     for (let i = 0; i < search_arr.length; i++) {
-        recentKeywordTag += `<li><a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword} ${search_arr[i].date}</a><a href='#' onclick="deletekeyword(this)">x</a></li>`;
+        recentKeywordTag += `
+            <li>
+                <a href='#' onclick='inputKeyword(this)'>${search_arr[i].keyword}</a>
+                <span>${search_arr[i].date}</span>
+                <a href='#' class='delete' onclick='deletekeyword(this)'>x</a>
+            </li>`;
     }
     // id가 "keyword"인 요소에 HTML로 추가
     document.getElementById("keyword").innerHTML = recentKeywordTag;
 }
 
+
 function inputKeyword(element) {
     const keyword = element.textContent.split(' ')[0]; // 검색어만 가져오기
+    console.log(keyword);
     document.getElementById("topSearch").value = keyword; // 검색 입력란에 검색어 입력
     search();
 }
 function deletekeyword(element){
-    const keywordText = element.parentElement.textContent.split(' ')[0]; // 삭제할 검색어 가져오기
-
+    const listItem = element.closest('li'); // 삭제 버튼의 부모 <li> 찾기
+    const keyword = listItem.querySelector('a').textContent.split(' ')[0]; // 키워드 가져오기
+   // console.log(keyword);
     // 쿠키에서 검색어 목록을 가져옴
     let checkingKeywordList = getCookie("keyword");
     let search_arr = checkingKeywordList ? JSON.parse(checkingKeywordList) : [];
 
     // 검색어 목록에서 해당 검색어 제거
-    search_arr = search_arr.filter(item => item.keyword !== keywordText);
+    search_arr = search_arr.filter(item => item.keyword !== keyword);
 
     // 업데이트된 검색어 목록을 쿠키에 다시 저장
     setCookie("keyword", JSON.stringify(search_arr), 7); // 유효 기간 7일, 업데이트
@@ -100,6 +108,7 @@ document.addEventListener('click', function(event) {
         recentDiv.style.display = 'none';
     }
 });
+
 function search() {
     const searchTerm = document.getElementById('topSearch').value;
     $.ajax({
@@ -216,10 +225,12 @@ function updateNovelList(list) {
     list.forEach(nv => {
         $('#no-content').append(`
         <div class="novel-card">
+           <div class="group">
             <div class="novel-title">
                <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}&nbsp;&nbsp;|</a>
             </div>
             <div class="novel-author">${nv.nickname}</div>
+          </div>  
             <div class="novel-desc">${nv.nv_desc}</div>
              <div class="stats">
                  <div>
@@ -403,10 +414,14 @@ function searchFileter(g_search){
     const maxChapter = document.getElementById("max-chapter").value;
     const interval = document.getElementById("interval").value; //등록일
     const orderby = document.getElementById("orderby").value;   //정렬기준
+    const end = document.getElementById("end").value;
 
     if (pageCheck(minChapter,maxChapter)) {
         const checkedBoxes = Array.from(document.querySelectorAll('input[name="favoriteGenre"]')).filter(checkbox => checkbox.checked);
         const genIds = checkedBoxes.map(checkbox => checkbox.getAttribute('data-genre'));
+        //여기에  제외 검색어
+
+
         var obj = {
             minChapter: minChapter,
             maxChapter: maxChapter,

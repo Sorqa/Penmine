@@ -1,13 +1,5 @@
 
 let currentStore = ""; // 전체 또는 완결에 따른 상태를 저장하는 변수
-$(document).ready(function() {
-    // 페이지 로드 시 초기값에 따라 sub-container 표시
-    var initialN = '[[${n}]]'; // 서버에서 값을 받아오는 부분
-    console.log("Initial n value:");
-    $('.sub-container').hide(); // 모든 sub-container 숨기기
-    $('#sub-container-' + initialN).show(); // 초기값에 해당하는 sub-container 표시
-
-});
 
 function loadList(type) {
     $.ajax({

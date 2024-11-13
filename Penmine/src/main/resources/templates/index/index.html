@@ -165,19 +165,35 @@
     </script>
     <script>
         // 페이지 로드 후 채팅 데이터를 서버에서 가져오는 요청을 보냅니다.
-        $(document).ready(function() {
+        function chatStart() {
             $.ajax({
                 url: "/ws/in",
                 type: "GET",
                 success: function(data) {
-                    // 서버에서 반환된 데이터를 포함한 chatForm.html 부분을 렌더링합니다.
-                    $("#chat-container").html(data);
+                    // Hide the entire chat-icons container and show chat content
+                    $("#chat-icons").hide(); // Hide the chat-icons container
+                    $("#chat-content").html(`
+                <div id="chat-header">
+                    <span id="chat-message">홈페이지 이용에 궁금한 점을 물어보세요</span>
+                    <img src="/img/etc/x.png" alt="close" id="chat-close-icon" onclick="closeChat()">
+                </div>
+                <div id="chat-body">${data}</div>
+            `).css("display", "block");
                 },
                 error: function() {
                     alert("채팅 정보를 가져오는 데 실패했습니다.");
                 }
             });
-        });
+        }
+
+        function closeChat(){
+            $("#chat-content").hide();
+            $("#chat-icons").css("display","block");
+        }
+
+        function chatClose(){
+            $("#chat-icons").hide();
+        }
     </script>
 </head>
 <body>
@@ -320,7 +336,19 @@
     </main>
     </div>
 </div>
-<aside  id="chat-container"></aside>
+<aside id="chat-container">
+    <div id="chat-icons">
+        <div class="chatbot-container">
+            <img src="/img/etc/chatbot.png" alt="chatbot" onclick="chatStart()" class="chatbot">
+            <img src="/img/etc/x.png" alt="close" id="close-icon" onclick="chatClose()">
+        </div>
+    </div>
+    <div id="chat-content"></div> <!-- AJAX로 채팅 내용을 로드할 공간 -->
+</aside>
+
+
+
+
 <!-- Footer Section -->
 <footer>
     <p>&copy; 2024 Penorama. All rights reserved.</p>

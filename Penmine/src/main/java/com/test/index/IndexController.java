@@ -11,10 +11,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import org.springframework.security.core.GrantedAuthority;
 
@@ -136,7 +133,7 @@ public class IndexController {
             }
 
             //List<Integer> recommendlist = indexService.viewRecommend(no);
-            //List<NovelVO> novelRecommendlist = indexService.getNovelListByid(recommendlist,no);
+            //List<NovelVO> novelRecommendlist = indexService.getNovelListByno(no);
             //log.info("novelRecommendlist: {}", novelRecommendlist);
             //model.addAttribute("novelRecommendlist", novelRecommendlist);
 
@@ -169,10 +166,11 @@ public class IndexController {
         return "index/bannerForm";
     }
 
-    @GetMapping("/viewtest")
+    @GetMapping("/viewtest/{n}")
     @ResponseBody
-    public void viewRequestNovels(){
-        indexService.viewRecommend(1);
+    public void viewRequestNovels(@PathVariable int n){
+        List<Integer> recommendlist = indexService.viewRecommend(n);
+        indexService.insert(n,recommendlist);
     }
 
 

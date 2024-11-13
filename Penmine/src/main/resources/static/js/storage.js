@@ -152,7 +152,7 @@ function updateTableContent(messages) {
         };
 
         // 읽지 않은 메시지 배경색 설정
-        if (message.readYn === 0 || message.sender == '[[${no}]]') {
+        if (message.readYn === 0 || message.sender == no) {
             tr.style.backgroundColor = '#ADD8E6';
         }
 

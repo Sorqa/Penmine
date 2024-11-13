@@ -1380,11 +1380,8 @@
     </select>
 
     <select id="getCountEp" resultType="java.util.HashMap">
-        SELECT ep_id, rn AS position
-        FROM (
-        SELECT ep_id,
-        ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn
-        FROM episode
+        SELECT ep_id, rn AS position FROM (
+        SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn FROM episode
         WHERE nv_id IN
         <foreach item="nvId" collection="nvIdList" open="(" separator="," close=")">
             #{nvId}
@@ -1399,6 +1396,37 @@
             #{epId}
         </foreach>
     </select>
+
+    <select id="getBeforeEpid">
+        SELECT ep_id
+        FROM (
+                 SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn FROM episode WHERE nv_id = #{nvId}
+             ) AS subquery
+        WHERE rn = ( SELECT rn - 1 FROM (
+                     SELECT ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn  FROM episode
+                     WHERE nv_id = #{nvId} AND ep_id = #{b}
+                 ) AS inner_subquery
+        )
+    </select>
+
+    <select id="getNextEpid">
+        SELECT ep_id
+        FROM (
+                 SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn FROM episode WHERE nv_id = #{nvId}
+             ) AS subquery
+        WHERE rn = ( SELECT rn + 1 FROM (
+                                            SELECT ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn  FROM episode
+                                            WHERE nv_id = #{nvId} AND ep_id = #{b}
+                                        ) AS inner_subquery
+        )
+    </select>
+
+    <select id="getCountEpid" resultType="int">
+        SELECT COUNT(*)
+        FROM episode
+        WHERE nv_id = #{nvId} AND ep_id &lt;= #{b}
+    </select>
+
 
 
 

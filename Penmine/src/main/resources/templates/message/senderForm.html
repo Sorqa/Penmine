@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>senderForm</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="/css/senderForm.css">
     <script type="text/javascript">
         $(document).ready(function() {
 
@@ -98,11 +99,11 @@
     </div>
     <div><label for="msTitle">제목</label><input type="text" name="msTitle" id="msTitle"></div>
     <div>
-        <label for="file">첨부이미지</label>
+        <label for="file"></label>
         <input type="file" id="file" name="file" accept="image/*">
     </div>
     <div>
-        <label for="msContent"></label><textarea name="msContent" id="msContent"></textarea>
+        <label for="msContent">보낼 내용</label><textarea name="msContent" id="msContent"></textarea>
     </div>
     <button type="button" id="sendButton" onclick="sendMessage();">보내기</button>
 

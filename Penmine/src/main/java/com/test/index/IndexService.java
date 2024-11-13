@@ -1,8 +1,11 @@
 package com.test.index;
 
+import com.test.message.MessageService;
 import com.test.novel.NovelVO;
+import com.test.users.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +22,13 @@ public class IndexService {
     IndexDAO indexDAO;
 
     private final RestTemplate restTemplate;
+    private final UserService userService;
 
-
-    public IndexService(RestTemplate restTemplate) {
+    @Autowired
+    @Lazy
+    public IndexService(RestTemplate restTemplate, UserService userService) {
         this.restTemplate = restTemplate;
+        this.userService = userService;
     }
 
     public List<NovelVO> top5Views() {
@@ -73,5 +79,13 @@ public class IndexService {
 
     public List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no) {
         return indexDAO.getNovelListByid(recommendlist,no);
+    }
+
+    public void insert(int n,List<Integer> recommendlist) {
+        indexDAO.insertRecommend(n,recommendlist);
+    }
+
+    public List<NovelVO> getNovelListByno(int no) {
+        return indexDAO.getNovelListByno(no);
     }
 }

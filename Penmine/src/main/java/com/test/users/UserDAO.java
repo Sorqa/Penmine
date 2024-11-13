@@ -67,14 +67,17 @@ public class UserDAO {
                 "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
+                "ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating "+
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id " +
                 "WHERE nv.is_secret = 0 AND nv.nv_id IN (SELECT nv_id FROM novel_subscribe WHERE userno = ?) " + // profileUserno의 구독 소설만 가져옴
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,  ra.totalRating " +
+                "ORDER BY (SELECT MAX(ep_date) FROM episode WHERE nv_id = nv.nv_id) DESC ";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, i) ->
                 new NovelVO(
@@ -90,7 +93,8 @@ public class UserDAO {
                         rs.getInt("isSubscribed"),
                         rs.getInt("likeCount"),
                         rs.getInt("commentCount"),
-                        rs.getInt("totalViews")
+                        rs.getInt("totalViews"),
+                        rs.getFloat("totalRating")
                 )
         );
 
@@ -140,14 +144,17 @@ public class UserDAO {
                 "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
+                "ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating " +
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id "+
                 "WHERE nv.userno = ? AND nv.is_secret = 0 " +
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating " +
+                "ORDER BY (SELECT MAX(ep_date) FROM episode WHERE nv_id = nv.nv_id) DESC";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, i) ->
                 new NovelVO(
@@ -163,7 +170,8 @@ public class UserDAO {
                         rs.getInt("isSubscribed"),
                         rs.getInt("likeCount"),
                         rs.getInt("commentCount"),
-                        rs.getInt("totalViews")
+                        rs.getInt("totalViews"),
+                        rs.getFloat("totalRating")
                 )
         );
 

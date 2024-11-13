@@ -1,6 +1,7 @@
 package com.test.users;
 
 import com.test.chat.ChatRoomRepository;
+import com.test.index.IndexService;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelService;
@@ -33,6 +34,10 @@ public class UserService {
     private BCryptPasswordEncoder passwordEncoder;
     @Autowired
     private NovelService novelService;
+
+    @Autowired
+    private IndexService indexService;
+
 
     public void registerUser(UserVO userVO) {
         // 비밀번호 암호화
@@ -164,5 +169,14 @@ public class UserService {
         }else{
             return null;
         }
+    }
+
+
+    public void deleteBookMark(int scid) {
+        saveRepository.deleteById(Long.valueOf(scid));
+    }
+
+    public List<Map<Integer, Integer>> getSubNovelsList(List<NovelVO> subNovels) {
+        return indexService.subNovelEP(subNovels);
     }
 }

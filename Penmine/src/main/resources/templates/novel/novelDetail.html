@@ -8,152 +8,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
-    <script>
-        function showOverlay() {
-            document.getElementById('sendForm').style.display = 'block';
-            loadSettingHTML();
-            // "쪽지 보내기" 링크 숨기기
-            const sendLink = document.querySelector('.dropdown-content a'); // "쪽지 보내기" 링크를 선택
-            if (sendLink) {
-                sendLink.style.display = 'none'; // 링크 숨기기
-            }
-        }
-
-        function hideOverlay() {
-            document.getElementById('sendForm').style.display = 'none';
-        }
-
-        function loadSettingHTML() {
-            const receiver = document.getElementById('writer').innerText; // 또는 textContent
-            console.log(receiver);
-            $.get("/message/write", { receiver: receiver }, function(response) { // 정렬을 위한 요청에 카테고리 값을 추가
-                $("#send").html(response);
-            }).fail(function(xhr) {
-                console.error("Error loading senderForm.html: " + xhr.status);
-            });
-        }
-
-        function novelList() {
-            console.log("소설목록이 선택되었습니다.");
-            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
-            const nv_id = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
-            location.href = '/novel/detail/' + nv_id;
-        }
-
-        function anotherNovel() {
-            const nickname = document.getElementById('writer').getAttribute('data-nickname');
-            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
-            const nvid = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
-            $.ajax({
-                url: '/novel/anotherNovels',
-                method: 'POST',
-                data: {
-                    nickname: nickname,
-                    nvid: nvid
-                },
-                success: function (response) {
-
-                    $('#content').empty();
-                    if(response.length > 0){
-                        console.log(response);
-
-                        response.forEach(nv => {
-                            $('#content').append(`
-        <div class="novel-card">
-            <div class="novel-title">
-               <a href="/novel/detail/${nv.nv_id}">${nv.nv_title}&nbsp;&nbsp;|</a>
-            </div>
-            <div class="novel-author">${nv.nickname}</div>
-            <div class="novel-desc">${nv.nv_desc}</div>
-            <div class="stats2">
-                <div>
-                    <button class="icon-button subscribe-btn" data-id="${nv.nv_id}" data-subscribed="${nv.isSubscribed}">
-                       <i class="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
-                    </button>
-                    <span class="count">${nv.subscribeCount}</span>
-                </div>
-                <div>
-                 <i class="far fa-user icon-button"></i>
-                 <span class="count">${nv.totalViews}</span>
-                </div>
-                <div>
-                    <i class="far fa-heart icon-button"></i>
-                    <span class="count">${nv.likeCount}</span>
-                </div>
-                <div>
-                     <i class="far fa-comment icon-button"></i>
-                     <span class="count">${nv.commentCount}</span>
-                </div>
-                <div>
-                     <i class="fa-regular fa-thumbs-up icon-button"></i>
-                     <span class="count">${nv.totalRating}</span>
-                </div>
-             </div>
-
-             <img src="/img/cover/${nv.cover_path}" alt="커버 이미지" class="novel-image">
-        </div>
-        <br>
-        `);
-                        });
-                    } else {
-                        $('#content').append('<p>다른 작품이 없습니다.</p>');
-                    }
-                },
-                error: function (xhr, status, err) {
-                    alert('실패했습니다.');
-                }
-            });
-
-        }
-
-        function recommend() {
-            console.log("맞춤 추천이 선택되었습니다.");
-            // 여기에 맞춤 추천 로직을 추가하세요.
-        }
-
-        function bookmark() {
-            console.log("책갈피가 선택되었습니다.");
-            const button = document.querySelector('.subscribe-btn'); // 버튼 선택
-            const nvid = button.getAttribute('data-id'); // data-id 속성에서 값 가져오기
-            const novelTitle = document.querySelector('.novel-details h1').textContent;
-            $.ajax({
-                url: '/getBookMark',
-                method: 'POST',
-                data: {
-                    nvid: nvid,
-                },
-                success: function (response) {
-                    $('#content').empty();
-                    if(response.length > 0){
-                        console.log(response);
-                        response.forEach(epMap => {
-                            const dateOnly = epMap.see.split('T')[0]; // 날짜 부분만 추출
-                            const formattedDate = dateOnly.substring(2, 4) + '.' + dateOnly.substring(5, 7) + '.' + dateOnly.substring(8, 10);
-                            $('#content').append(`
-                        <div class="bookmark" id="bookmark">
-                            <div class="mark-item">
-                                <a href="/novel/episode/${epMap.epId}">
-                                    <div class="text" id="text">${epMap.text}</div>
-                                  <div class="title" id="title">${novelTitle} ${epMap.count}화 | ${formattedDate}</div>
-                                </a>
-                                <div class="deleteMark">
-                                <div class="markdelete" id="markdelete" th:value="${epMap.scid}">x</div>
-                                </div>
-                            </div>
-                        </div>
-                    `);
-                        });
-
-                    } else {
-                        $('#content').append('<p>다른 책갈피가 없습니다.</p>');
-                    }
-                },
-                error: function (xhr, status, err) {
-                    alert('실패했습니다.');
-                }
-            });
-        }
-
+    <script src="/js/novelDetail.js">
     </script>
     <script>
         $(document).ready(function() {
@@ -198,17 +53,19 @@
                         // 테이블 내용 업데이트
                         const tbody = $('.episode-table tbody');
                         tbody.empty();
-                        response.eplist.forEach(ep => {
+                        response.eplist.forEach((ep, index) => {
+                            // sortType에 따라 ID를 다르게 표시
+                            const epId = sortType === 'latest' ? response.eplist.length - index : index + 1;
                             tbody.append(`
-                        <tr>
-                            <td>${ep.ep_id}</td>
+                <tr>
+                    <td>${epId}화</td>
                             <td><a href="/novel/episode/${ep.ep_id}">${ep.ep_title}</a></td>
                             <td>${ep.ep_date}</td>
                             <td>${ep.ep_views}</td>
                             <td>${ep.commentCount}</td>
-                        </tr>
-                    `);
-                        });
+                            </tr>
+                            `);
+        });
                     },
                     error: function() {
                         alert('에피소드 정렬에 실패했습니다.');
@@ -230,10 +87,12 @@
         <h1 th:text="*{nv_title}">소설 제목</h1>
         <div class="dropdown">
         <p class="writer" id="writer" th:text="*{nickname}" th:data-nickname="*{nickname}">작가명</p>
-            <div class="dropdown-content">
-                <a href="javascript:void(0);" onclick="showOverlay()">쪽지 보내기</a>
-                <div class="sendFrom" id="sendForm">
-                    <div id="send">
+            <div sec:authorize="isAuthenticated()">
+                <div class="dropdown-content">
+                    <a href="javascript:void(0);" onclick="showOverlay()">쪽지 보내기</a>
+                    <div class="sendFrom" id="sendForm">
+                        <div id="send">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -276,21 +135,21 @@
         </div>
     </div>
     <div class="option-container">
-        <li onclick="novelList()">소설목록</li>
+        <li onclick="novelList()">연재목록</li>
         <li onclick="anotherNovel()">작가의 다른작품</li>
-        <li onclick="recommend()">맞춤추천</li>
         <div sec:authorize="isAuthenticated()">
+            <li onclick="recommend()">맞춤추천</li>
             <li onclick="bookmark()">책갈피</li>
         </div>
     </div>
 
-
+    <br>
     <div class="content" id="content">
+        <div class="sort-buttons">
+            <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
+            <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
+        </div>
         <table class="episode-table">
-            <div class="sort-buttons">
-                <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
-                <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
-            </div>
             <thead>
             <tr>
                 <th>에피소드 번호</th>
@@ -303,8 +162,8 @@
 
 
             <tbody>
-            <tr th:each="ep:${eplist}">
-                <td>[[${ep.ep_id}]]</td>
+            <tr th:each="ep, iterStat:${eplist}">
+                <td th:text="${eplist.size() - iterStat.index}+'화'"></td>
                 <td><a th:href="|/novel/episode/${ep.ep_id}|">[[${ep.ep_title}]]</a></td>
                 <td>[[${ep.ep_date}]]</td>
                 <td>[[${ep.ep_views}]]</td>
@@ -321,6 +180,12 @@
         <a th:href="@{/novel/list}"><button>소설 목록</button></a>
     </p>
 </main>
+<footer>
+    <a th:href="|/novel/episode/${b}|">
+        <span th:text="${s}"></span>
+        <span th:text="${s == 1} ? '화 보기' : '화 이어보기' " style="margin-left: 8px;"></span>
+    </a>
+</footer>
 
 </body>
 </html>

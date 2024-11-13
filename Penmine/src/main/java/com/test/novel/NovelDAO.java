@@ -82,15 +82,19 @@ public class NovelDAO {
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
                 "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
-                "COALESCE(SUM(ra.rating), 0) / NULLIF(COUNT(ra.rating), 0) AS totalRating " +
+                "ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating " +
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
-                "LEFT JOIN ratings ra ON ev.ep_id = ra.ep_id AND nv.nv_id = ra.nv_id " +
+                "LEFT JOIN (\n" +
+                "            SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating\n" +
+                "            FROM ratings\n" +
+                "            GROUP BY nv_id\n" +
+                "        ) ra ON nv.nv_id = ra.nv_id " +
                 "WHERE nv.is_secret = 0 " +
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname " +
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating  " +
                 "ORDER BY nv.nv_id DESC";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{userno}, (rs, i) ->
@@ -869,4 +873,38 @@ public class NovelDAO {
         return novelMapper.getCountEp(epIdList, nvIdList);
     }
 
+    public int getViewEpid(int nvId, int userno) {
+        String sql = "SELECT ep_id FROM view_history WHERE nv_id = ? AND userno = ?";
+        List<Integer> results = jdbcTemplate.query(sql, new Object[]{nvId, userno}, (rs, rowNum) -> rs.getInt("ep_id"));
+        try {
+            return jdbcTemplate.queryForObject(sql, Integer.class, nvId, userno);
+        } catch (EmptyResultDataAccessException e) {
+            // 결과가 없을 때의 처리
+            return 0; // 또는 적절한 기본값
+        }
+
+    }
+
+    public int getCountEpid(int b, int nvId) {
+        return novelMapper.getCountEpid(b,nvId);
+    }
+
+
+    public int getBeforeEpid(int b, int nvId) {
+        return novelMapper.getBeforeEpid(b,nvId);
+    }
+
+    public int getMaxEpid(int nvId) {
+        String sql = "SELECT max(ep_id) FROM episode WHERE nv_id = ?";
+        return jdbcTemplate.queryForObject(sql,Integer.class,nvId);
+    }
+
+    public int getNextEpid(int b, int nvId) {
+        return novelMapper.getNextEpid(b,nvId);
+    }
+
+    public int getMinEpid(int nvId) {
+        String sql = "SELECT min(ep_id) FROM episode WHERE nv_id = ?";
+        return jdbcTemplate.queryForObject(sql,Integer.class,nvId);
+    }
 }

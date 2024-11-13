@@ -97,6 +97,18 @@
         ORDER BY (SELECT MAX(ep_date) FROM episode WHERE nv_id = nv.nv_id) DESC
     </select>
 
+    <insert id="insertRecommend" parameterType="map">
+        INSERT INTO recommend (userno, nv_id)
+        VALUES
+        <foreach collection="recommendlist" item="no" separator=",">
+            (#{n}, #{no})
+        </foreach>
+    </insert>
+
+    <select id="getNovelListByno" resultType="com.test.novel.NovelVO">
+
+    </select>
+
 
 
 
