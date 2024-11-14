@@ -803,49 +803,56 @@ public class NovelDAO {
         return novelMapper.CatesearchFTC(minChapter,maxChapter,interval,search,genIds);
     }
     //필터 작가명 갯수
-    public int searchFNC(String minChapter, String maxChapter, String interval, String search) {
-        return novelMapper.searchFNC(minChapter,maxChapter,interval,search);
+    public int searchFNCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFNCException(minChapter,maxChapter,interval,search,e,keywords,exIds);
     }
 
-    public int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        return novelMapper.CatesearchFNC(minChapter,maxChapter,interval,search,genIds);
+    public int CatesearchFNCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFNCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
     }
 
-    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search) {
-        return novelMapper.searchFTAGC(minChapter,maxChapter,interval,search);
+    public int searchFNC(String minChapter, String maxChapter, String interval, String search, int e) {
+        return novelMapper.searchFNC(minChapter,maxChapter,interval,search,e);
     }
 
-    public int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        return novelMapper.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds);
+    public int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e) {
+        return novelMapper.CatesearchFNC(minChapter,maxChapter,interval,search,genIds,e);
     }
 
-    public int searchFDC(String minChapter, String maxChapter, String interval, String search) {
-        return novelMapper.searchFDC(minChapter,maxChapter,interval,search);
+    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search, int e) {
+        return novelMapper.searchFTAGC(minChapter,maxChapter,interval,search,e);
     }
 
-    public int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        return novelMapper.CatesearchFDC(minChapter,maxChapter,interval,search,genIds);
+    public int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e) {
+        return novelMapper.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds, e);
     }
 
-    public int searchFTOC(String minChapter, String maxChapter, String interval, String search) {
-        return novelMapper.searchFTOC(minChapter,maxChapter,interval,search);
+    public int searchFDC(String minChapter, String maxChapter, String interval, String search,int e) {
+        return novelMapper.searchFDC(minChapter,maxChapter,interval,search, e);
     }
 
-    public int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        return novelMapper.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds);
+    public int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e) {
+        return novelMapper.CatesearchFDC(minChapter,maxChapter,interval,search,genIds, e);
     }
 
+    public int searchFTOC(String minChapter, String maxChapter, String interval, String search, int e) {
+        return novelMapper.searchFTOC(minChapter,maxChapter,interval,search, e);
+    }
 
-    public List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,String n) {
+    public int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e) {
+        return novelMapper.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds, e);
+    }
+
+    public List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,String n, int e) {
         log.info("서치필터"); //수정필요 갯수랑 결과 불일치
         int nInt = Integer.parseInt(n);
-        return novelMapper.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,userno,nInt);
+        return novelMapper.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,userno,nInt,e);
     }
 
-    public List<NovelVO> CatesearchTotalFilter(String minChapter, String maxChapter, String interval, String search, List<String> genIds, String orderby, int userno, String n) {
+    public List<NovelVO> CatesearchTotalFilter(String minChapter, String maxChapter, String interval, String search, List<String> genIds, String orderby, int userno, String n, int e) {
         int nInt = Integer.parseInt(n); // String을 int로 변환
 
-        List<NovelVO> novelList = novelMapper.getBasicNovelInfo(minChapter, maxChapter, interval, search, genIds,  userno, nInt);
+        List<NovelVO> novelList = novelMapper.getBasicNovelInfo(minChapter, maxChapter, interval, search, genIds,  userno, nInt,e);
         log.info("노블리스트 {}",novelList);
         if(!novelList.isEmpty()){
             return novelMapper.getNovelStatistics(novelList,orderby, userno);
@@ -907,4 +914,123 @@ public class NovelDAO {
         String sql = "SELECT min(ep_id) FROM episode WHERE nv_id = ?";
         return jdbcTemplate.queryForObject(sql,Integer.class,nvId);
     }
+
+    public List<NovelVO> searchFilterNoEndException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> keywords, List<String> exIds) {
+        List<Integer> nvList = novelMapper.searchFilterNoEndException(minChapter,maxChapter,interval,search,keywords,exIds);
+        log.info("엔브이{}",nvList);
+        if(!nvList.isEmpty()){
+            List<NovelVO> novelVOList = novelMapper.getNovelListBYNolistOrderBy(nvList,userno,orderby);
+            log.info("책{}",novelVOList);
+            return novelVOList;
+        }
+        return null;
+
+    }
+
+    public List<NovelVO> searchFilterCateNoEndException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds, List<String> keywords, List<String> exIds) {
+        List<Integer> nvList = novelMapper.searchFilterCateNoEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+        if(!nvList.isEmpty()){
+            List<NovelVO> novelVOList = novelMapper.getNovelListBYNolistOrderBy(nvList,userno,orderby);
+            log.info("책{}",novelVOList);
+            return novelVOList;
+        }
+        return null;
+    }
+
+    public List<NovelVO> searchFilterEndException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> keywords, List<String> exIds) {
+        List<Integer> nvList = novelMapper.searchFilterEndException(minChapter,maxChapter,interval,search,keywords,exIds);
+        if(!nvList.isEmpty()){
+            List<NovelVO> novelVOList = novelMapper.getNovelListBYNolistOrderBy(nvList,userno,orderby);
+            log.info("책{}",novelVOList);
+            return novelVOList;
+        }
+        return null;
+    }
+
+    public List<NovelVO> searchFilterCateEndException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds, List<String> keywords, List<String> exIds) {
+        List<Integer> nvList = novelMapper.searchFilterCateEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+        if(!nvList.isEmpty()){
+            List<NovelVO> novelVOList = novelMapper.getNovelListBYNolistOrderBy(nvList,userno,orderby);
+            log.info("책{}",novelVOList);
+            return novelVOList;
+        }
+        return null;
+
+    }
+
+    public List<NovelVO> searchFilterEnd(String minChapter, String maxChapter, String interval, String orderby, String search, int userno) {
+        return novelMapper.searchFilterEnd(minChapter,maxChapter,interval,orderby,search,userno);
+    }
+
+    public List<NovelVO> searchFilterCateEnd(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, List<String> genIds) {
+        return novelMapper.searchFilterCateEnd(minChapter,maxChapter,interval,orderby,search,userno,genIds);
+    }
+
+    public int searchFTCEnd(String minChapter, String maxChapter, String interval, String search) {
+        return novelMapper.searchFTCEnd(minChapter,maxChapter,interval,search);
+    }
+
+    public int CatesearchFTCEnd(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
+        return novelMapper.CatesearchFTCEnd(minChapter,maxChapter,interval,search,genIds);
+    }
+
+
+    public int searchFTCNoEndException(String minChapter, String maxChapter, String interval, String search, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFTCNoEndException(minChapter,maxChapter,interval,search,keywords,exIds);
+    }
+
+    public int CatesearchFTCNoEndException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFTCNoEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+    }
+
+    public int searchFTCEndException(String minChapter, String maxChapter, String interval, String search, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFTCEndException(minChapter,maxChapter,interval,search,keywords,exIds);
+    }
+
+    public int CatesearchFTCEndException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFTCEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+    }
+
+
+    public int searchFTAGCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFTAGCException(minChapter,maxChapter,interval,search,e,keywords,exIds);
+    }
+
+    public int CatesearchFTAGCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFTAGCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+    }
+
+    public int searchFDCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFDCException(minChapter,maxChapter,interval,search,e,keywords,exIds);
+    }
+
+    public int CatesearchFDCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFDCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+    }
+
+    public int searchFTOCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.searchFTOCException(minChapter,maxChapter,interval,search,e,keywords,exIds);
+    }
+
+    public int CatesearchFTOCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds) {
+        return novelMapper.CatesearchFTOCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+    }
+
+
+    public List<NovelVO> searchTotalFilterException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, String n, int e, List<String> keywords, List<String> exIds) {
+        int nInt = Integer.parseInt(n);
+        return novelMapper.searchTotalFilterException(minChapter,maxChapter,interval,orderby,search,userno,nInt,e,keywords,exIds);
+    }
+
+    public List<NovelVO> CatesearchTotalFilterException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, String orderby, int userno, String n, int e, List<String> keywords, List<String> exIds) {
+        int nInt = Integer.parseInt(n); // String을 int로 변환
+
+        List<NovelVO> novelList = novelMapper.CatesearchTotalFilterException(minChapter, maxChapter, interval, search, genIds,  userno, nInt,e,keywords,exIds);
+        log.info("노블리스트 {}",novelList);
+        if(!novelList.isEmpty()){
+            return novelMapper.getNovelStatistics(novelList,orderby, userno);
+        }
+        return null;
+    }
+
 }

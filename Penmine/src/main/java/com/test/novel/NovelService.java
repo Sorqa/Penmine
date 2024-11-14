@@ -760,67 +760,213 @@ public class NovelService {
         return novelDAO.getpoluskeyword();
     }
 
-
-    public List<NovelVO> searchFilter(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds) {
+    public List<NovelVO> searchFilter(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
         List<NovelVO> list;
         novelDAO.insertORupdateKeyword(search);
-        if (genIds.contains("0")){
-            return novelDAO.searchFilter(minChapter, maxChapter, interval, orderby, search, getUserno());
-        }else {
-           return novelDAO.searchFilterCate(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds);
+        if(end.containsValue(null)){
+            log.info("end는 널");
+            if(!keywords.isEmpty()){
+                if (genIds.contains("0")){
+                    //완결 x,키워드 0, 전체, 제목은 됨
+                    return novelDAO.searchFilterNoEndException(minChapter, maxChapter, interval, orderby, search, getUserno(),keywords,exIds);
+                }else {
+                    //완결 x,키워드 0, 장르, 제목은 됨
+                    return novelDAO.searchFilterCateNoEndException(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds,keywords,exIds);
+                }
+            }else{
+                log.info("제외 키워드 널");
+                if (genIds.contains("0")){
+                    // 확인함
+                    return novelDAO.searchFilter(minChapter, maxChapter, interval, orderby, search, getUserno());
+                }else {
+                    //확인 완결 선택 x,키워드 x 장르선택
+                    return novelDAO.searchFilterCate(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds);
+                }
+            }
+        }else{
+            log.info("end는 널 아님");
+            if(!keywords.isEmpty()){
+                if (genIds.contains("0")){
+                    //완결 0, 제외단어 0 전체 확인
+                    return novelDAO.searchFilterEndException(minChapter, maxChapter, interval, orderby, search, getUserno(),keywords,exIds);
+                }else {
+                    //완결 0, 제외단어 0 장르 확인
+                    return novelDAO.searchFilterCateEndException(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds,keywords,exIds);
+                }
+            }else{
+                log.info("제외 키워드 널");
+                if (genIds.contains("0")){
+                    //완결0,키워드 x,전체 확인
+                    return novelDAO.searchFilterEnd(minChapter, maxChapter, interval, orderby, search, getUserno());
+                }else {
+                    //완결 0, 키ㅝ드 x, 장르 확인
+                    return novelDAO.searchFilterCateEnd(minChapter,maxChapter,interval,orderby,search,getUserno(),genIds);
+                }
+            }
+        }
+
+    }
+
+    public int searchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        if(end.containsValue(null)){
+            log.info("완결 아님");
+            if(!keywords.isEmpty()){
+                if (genIds.contains("0")){
+                    int n = novelDAO.searchFTCNoEndException(minChapter, maxChapter, interval,search,keywords,exIds);
+                    log.info("에은{},",n);
+                    return n;
+                }else {
+                    return novelDAO.CatesearchFTCNoEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+                }
+            }else{
+                log.info("키워드 없음");
+                if (genIds.contains("0")){
+                    int n = novelDAO.searchFTC(minChapter, maxChapter, interval,search);
+                    log.info("에은{},",n);
+                    return n;
+                }else {
+                    return novelDAO.CatesearchFTC(minChapter,maxChapter,interval,search,genIds);
+                }
+            }
+        }else{
+            log.info("완결 ");
+            if(!keywords.isEmpty()){
+                if (genIds.contains("0")){
+                    int n = novelDAO.searchFTCEndException(minChapter, maxChapter, interval,search,keywords,exIds);
+                    log.info("에은{},",n);
+                    return n;
+                }else {
+                    return novelDAO.CatesearchFTCEndException(minChapter,maxChapter,interval,search,genIds,keywords,exIds);
+                }
+            }else{
+                log.info("키워드 없음");
+                if (genIds.contains("0")){
+                    int n = novelDAO.searchFTCEnd(minChapter, maxChapter, interval,search);
+                    log.info("에은{},",n);
+                    return n;
+                }else {
+                    return novelDAO.CatesearchFTCEnd(minChapter,maxChapter,interval,search,genIds);
+                }
+            }
         }
     }
 
-
-    public int searchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        if (genIds.contains("0")){
-            int n = novelDAO.searchFTC(minChapter, maxChapter, interval,search);
-            log.info("에은{},",n);
-            return n;
-        }else {
-            return novelDAO.CatesearchFTC(minChapter,maxChapter,interval,search,genIds);
+    public int searchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        int e =0;
+        if(end.containsValue(null)){
+            e = 1;
+        }else{
+            e = 0;
         }
+
+        if(!keywords.isEmpty()){
+            if (genIds.contains("0")){
+                return novelDAO.searchFNCException(minChapter, maxChapter, interval,search,e,keywords,exIds);
+            }else {
+                return novelDAO.CatesearchFNCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+            }
+        }else {
+            if (genIds.contains("0")){
+                return novelDAO.searchFNC(minChapter, maxChapter, interval,search,e);
+            }else {
+                return novelDAO.CatesearchFNC(minChapter,maxChapter,interval,search,genIds,e);
+            }
+        }
+
     }
 
-    public int searchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        if (genIds.contains("0")){
-            return novelDAO.searchFNC(minChapter, maxChapter, interval,search);
-        }else {
-            return novelDAO.CatesearchFNC(minChapter,maxChapter,interval,search,genIds);
+    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        int e =0;
+        if(end.containsValue(null)){
+            e = 1;
+        }else{
+            e = 0;
         }
+
+        if(!keywords.isEmpty()){
+            if (genIds.contains("0")){
+                return novelDAO.searchFTAGCException(minChapter, maxChapter, interval,search,e,keywords,exIds);
+            }else {
+                return novelDAO.CatesearchFTAGCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+            }
+        }else {
+            if (genIds.contains("0")){
+                return novelDAO.searchFTAGC(minChapter, maxChapter, interval,search,e);
+            }else {
+                return novelDAO.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds,e);
+            }
+        }
+
     }
 
-    public int searchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        if (genIds.contains("0")){
-            return novelDAO.searchFTAGC(minChapter, maxChapter, interval,search);
-        }else {
-            return novelDAO.CatesearchFTAGC(minChapter,maxChapter,interval,search,genIds);
+    public int searchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        int e =0;
+        if(end.containsValue(null)){
+            e = 1;
+        }else{
+            e = 0;
         }
+        if(!keywords.isEmpty()){
+            if (genIds.contains("0")){
+                return novelDAO.searchFDCException(minChapter, maxChapter, interval,search,e,keywords,exIds);
+            }else {
+                return novelDAO.CatesearchFDCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+            }
+        }else{
+            if (genIds.contains("0")){
+                return novelDAO.searchFDC(minChapter, maxChapter, interval,search,e);
+            }else {
+                return novelDAO.CatesearchFDC(minChapter,maxChapter,interval,search,genIds,e);
+            }
+        }
+
     }
 
-    public int searchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        if (genIds.contains("0")){
-            return novelDAO.searchFDC(minChapter, maxChapter, interval,search);
-        }else {
-            return novelDAO.CatesearchFDC(minChapter,maxChapter,interval,search,genIds);
+    public int searchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        int e =0;
+        if(end.containsValue(null)){
+            e = 1;
+        }else{
+            e = 0;
         }
+        if(!keywords.isEmpty()){
+            if (genIds.contains("0")){
+                return novelDAO.searchFTOCException(minChapter, maxChapter, interval,search,e,keywords,exIds);
+            }else {
+                return novelDAO.CatesearchFTOCException(minChapter,maxChapter,interval,search,genIds,e,keywords,exIds);
+            }
+        }else{
+            if (genIds.contains("0")){
+                return novelDAO.searchFTOC(minChapter, maxChapter, interval,search,e);
+            }else {
+                return novelDAO.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds,e);
+            }
+        }
+
     }
 
-    public int searchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds) {
-        if (genIds.contains("0")){
-            return novelDAO.searchFTOC(minChapter, maxChapter, interval,search);
-        }else {
-            return novelDAO.CatesearchFTOC(minChapter,maxChapter,interval,search,genIds);
+    public List<NovelVO> searchFilterY(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds, String n, List<String> keywords, Map<String, Object> end, List<String> exIds) {
+        int e =0;
+        if(end.containsValue(null)){
+            e = 1;
+        }else{
+            e = 0;
         }
-    }
-
-    public List<NovelVO> searchFilterY(String minChapter, String maxChapter, String interval, String orderby, String search, List<String> genIds, String n) {
         novelDAO.insertORupdateKeyword(search);
-       if(genIds.contains("0")){
-           return novelDAO.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,getUserno(),n);
-       }else {
-           return novelDAO.CatesearchTotalFilter(minChapter,maxChapter,interval,search,genIds,orderby,getUserno(),n);
-       }
+        if(!keywords.isEmpty()){
+            if(genIds.contains("0")){
+                return novelDAO.searchTotalFilterException(minChapter,maxChapter,interval,orderby,search,getUserno(),n,e,keywords,exIds);
+            }else {
+                return novelDAO.CatesearchTotalFilterException(minChapter,maxChapter,interval,search,genIds,orderby,getUserno(),n,e,keywords,exIds);
+            }
+        }else{
+            if(genIds.contains("0")){
+                return novelDAO.searchTotalFilter(minChapter,maxChapter,interval,orderby,search,getUserno(),n,e);
+            }else {
+                return novelDAO.CatesearchTotalFilter(minChapter,maxChapter,interval,search,genIds,orderby,getUserno(),n,e);
+            }
+        }
+
     }
 
     public List<NovelVO> anotherNovels(String nickname,int nvid) {
@@ -875,4 +1021,7 @@ public class NovelService {
     public int getMinEpid(int nvId) {
         return novelDAO.getMinEpid(nvId);
     }
+
+
+
 }

@@ -238,7 +238,7 @@
 </head>
 <body>
 <main th:object="${ev}">
-    <h3>Episode Detail</h3>
+    <h3 th:text="*{ep_title}">Episode Detail</h3>
     <input type="hidden" class="ev_id" id="ev_id" th:value="*{ep_id}">
     <input type="hidden" class="nv_id" id="nv_id" th:value="*{nv_id}">
     <div>

@@ -371,14 +371,19 @@ function back() {
 
     const subContainer = document.getElementById("sub-container");
     if (subContainer) subContainer.style.display = 'block';
-    console.log(subContainer.style.display);
+
 }
 
 function filtercheckEnter(event) {
     if (event.key === 'Enter') {
         g_search = document.getElementById("topSearch").value; // 입력된 검색어를 가져옵니다.
-        setAndStoreCookie(g_search); // 검색어를 쿠키에 저장
-        searchFileter(g_search); // 검색 실행
+        if(ExceptionFilter()){
+            setAndStoreCookie(g_search); // 검색어를 쿠키에 저장
+            searchFileter(g_search); // 검색 실행
+        }else{
+            alert('범위를 다시 지정해주세요');
+        }
+
     }
 }
 function pageCheck(minChapter,maxChapter){
@@ -408,19 +413,23 @@ function pageCheck(minChapter,maxChapter){
             return false;
     }
 }
-
+//keyword 있을 때 무조권 exIds 있게 확인 하는 function 필요
 function searchFileter(g_search){
     const minChapter = document.getElementById("min-chapter").value;
     const maxChapter = document.getElementById("max-chapter").value;
     const interval = document.getElementById("interval").value; //등록일
     const orderby = document.getElementById("orderby").value;   //정렬기준
-    const end = document.getElementById("end").value;
+    const selectedRadio = document.querySelector('input[type=checkbox][name=end]:checked');
+    const end = { checked: selectedRadio ? selectedRadio.value : null };
+    const exceptionInput = document.getElementById("exception");
+    const exception = exceptionInput && exceptionInput.value ? exceptionInput.value.split(',') : [];
 
     if (pageCheck(minChapter,maxChapter)) {
         const checkedBoxes = Array.from(document.querySelectorAll('input[name="favoriteGenre"]')).filter(checkbox => checkbox.checked);
         const genIds = checkedBoxes.map(checkbox => checkbox.getAttribute('data-genre'));
         //여기에  제외 검색어
-
+        const checkedBoxes2 = Array.from(document.querySelectorAll('input[name="ex"]')).filter(checkbox => checkbox.checked);
+        const exIds = checkedBoxes2.map(checkbox => checkbox.getAttribute('data-value'));
 
         var obj = {
             minChapter: minChapter,
@@ -428,8 +437,12 @@ function searchFileter(g_search){
             interval: interval,
             orderby: orderby,
             genIds: genIds,
-            g_search:g_search
+            g_search:g_search,
+            end : end,
+            exception : exception,
+            exIds : exIds
         };
+
 
         $.ajax({
             url: '/novel/searchFilter',
@@ -460,10 +473,18 @@ function searchFileterY(n){
     const maxChapter = document.getElementById("max-chapter").value;
     const interval = document.getElementById("interval").value; //등록일
     const orderby = document.getElementById("orderby").value;   //정렬기준
+    const selectedRadio = document.querySelector('input[type=checkbox][name=end]:checked');
+    const end = { checked: selectedRadio ? selectedRadio.value : null };
+    const exceptionInput = document.getElementById("exception");
+    const exception = exceptionInput && exceptionInput.value ? exceptionInput.value.split(',') : [];
 
     if (pageCheck(minChapter,maxChapter)) {
         const checkedBoxes = Array.from(document.querySelectorAll('input[name="favoriteGenre"]')).filter(checkbox => checkbox.checked);
         const genIds = checkedBoxes.map(checkbox => checkbox.getAttribute('data-genre'));
+        //여기에  제외 검색어
+        const checkedBoxes2 = Array.from(document.querySelectorAll('input[name="ex"]')).filter(checkbox => checkbox.checked);
+        const exIds = checkedBoxes2.map(checkbox => checkbox.getAttribute('data-value'));
+
         var obj = {
             minChapter: minChapter,
             maxChapter: maxChapter,
@@ -471,7 +492,10 @@ function searchFileterY(n){
             orderby: orderby,
             genIds: genIds,
             g_search:searchTerm,
-            n:n
+            n:n,
+            end : end,
+            exception : exception,
+            exIds : exIds
         };
 
         $.ajax({
@@ -498,10 +522,30 @@ function searchFileterY(n){
 
 function callFilterSearchFunction(functionType){
     const searchTerm = document.getElementById('topSearch').value;
-    if (functionType === 'search') {
-        searchFileter(searchTerm);
+    if(ExceptionFilter()){
+        if (functionType === 'search') {
+            searchFileter(searchTerm);
+        } else {
+            const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
+            searchFileterY(searchNum); // searchY 함수에 숫자 전달
+        }
     } else {
-        const searchNum = functionType.match(/\d+/)[0]; // 숫자만 추출 (1, 2, 3 등)
-        searchFileterY(searchNum); // searchY 함수에 숫자 전달
+        alert('제외할 목록을 설정해 주세요');
     }
 }
+
+
+function ExceptionFilter(){
+    const exceptionInput = document.getElementById("exception");
+    if(exceptionInput != null){
+        const checkedBoxes2 = Array.from(document.querySelectorAll('input[name="ex"]:checked'));  // checked된 체크박스만 필터링
+        console.log(checkedBoxes2); // 배열의 상태를 확인
+        if(checkedBoxes2.length > 0){  // 배열의 길이를 체크
+            return true;
+        } else {
+            return false;
+        }
+    }
+    return true;
+}
+

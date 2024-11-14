@@ -490,16 +490,32 @@ public class NovelController {
         String interval = (String) requestData.get("interval");
         String orderby = (String) requestData.get("orderby");
         String search = (String) requestData.get("g_search");
+        // exception을 리스트로 받아서 처리
+        List<String> keywords;
+        Object exceptionData = requestData.get("exception");
+        if (exceptionData instanceof List) {
+            keywords = (List<String>) exceptionData;
+        } else if (exceptionData instanceof String) {
+            // 예외적으로 String 타입으로 전달된 경우 ,로 분리하여 리스트로 변환
+            keywords = Arrays.asList(((String) exceptionData).split(","));
+        } else {
+            keywords = new ArrayList<>(); // null 또는 예외적인 경우 빈 리스트로 초기화
+        }
+
+        Map<String, Object> end = (Map<String, Object>) requestData.get("end");
+
         List<String> genIds  = (List<String>) requestData.get("genIds");
-        log.info("민{},맥스{},등록일{},정렬기준{},장르{}",minChapter,maxChapter,interval,orderby,genIds);
-        List<NovelVO> list = novelService.searchFilter(minChapter,maxChapter,interval,orderby,search,genIds);
+        List<String> exIds  = (List<String>) requestData.get("exIds");
+        log.info("키워드{},완결{},제외기준{}",keywords,end,exIds);
+        List<NovelVO> list = novelService.searchFilter(minChapter,maxChapter,interval,orderby,search,genIds,keywords,end,exIds);
+
         Map<String, Object> response = new HashMap<>();
 
-        int title = novelService.searchFTC(minChapter,maxChapter,interval,search,genIds);
-        int name = novelService.searchFNC(minChapter,maxChapter,interval,search,genIds);
-        int tag = novelService.searchFTAGC(minChapter,maxChapter,interval,search,genIds);
-        int desc = novelService.searchFDC(minChapter,maxChapter,interval,search,genIds);
-        int total = novelService.searchFTOC(minChapter,maxChapter,interval,search,genIds);
+        int title = novelService.searchFTC(minChapter,maxChapter,interval,search,genIds,keywords,end,exIds);
+        int name = novelService.searchFNC(minChapter,maxChapter,interval,search,genIds,keywords,end,exIds);
+        int tag = novelService.searchFTAGC(minChapter,maxChapter,interval,search,genIds,keywords,end,exIds);
+        int desc = novelService.searchFDC(minChapter,maxChapter,interval,search,genIds,keywords,end,exIds);
+        int total = novelService.searchFTOC(minChapter,maxChapter,interval,search,genIds,keywords,end,exIds);
         log.info("title {},name {},tag{},desc {},total{}",title,name,tag,desc,total);
         response.put("list", list);
         response.put("size", title);
@@ -519,9 +535,23 @@ public class NovelController {
         String interval = (String) requestData.get("interval");
         String orderby = (String) requestData.get("orderby");
         String search = (String) requestData.get("g_search");
+
+        List<String> keywords;
+        Object exceptionData = requestData.get("exception");
+        if (exceptionData instanceof List) {
+            keywords = (List<String>) exceptionData;
+        } else if (exceptionData instanceof String) {
+            // 예외적으로 String 타입으로 전달된 경우 ,로 분리하여 리스트로 변환
+            keywords = Arrays.asList(((String) exceptionData).split(","));
+        } else {
+            keywords = new ArrayList<>(); // null 또는 예외적인 경우 빈 리스트로 초기화
+        }
+
+        Map<String, Object> end = (Map<String, Object>) requestData.get("end");
         List<String> genIds  = (List<String>) requestData.get("genIds");
         String n = (String) requestData.get("n");
-        List<NovelVO> list = novelService.searchFilterY(minChapter,maxChapter,interval,orderby,search,genIds,n);
+        List<String> exIds  = (List<String>) requestData.get("exIds");
+        List<NovelVO> list = novelService.searchFilterY(minChapter,maxChapter,interval,orderby,search,genIds,n,keywords,end,exIds);
         Map<String, Object> response = new HashMap<>();
         response.put("list", list);
         return response;

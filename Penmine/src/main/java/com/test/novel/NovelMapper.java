@@ -153,26 +153,26 @@ public interface NovelMapper {
 
     int CatesearchFTC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
 
-    int searchFNC(String minChapter, String maxChapter, String interval, String search);
+    int searchFNC(String minChapter, String maxChapter, String interval, String search, int e);
 
-    int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+    int CatesearchFNC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e);
 
-    int searchFTAGC(String minChapter, String maxChapter, String interval, String search);
+    int searchFTAGC(String minChapter, String maxChapter, String interval, String search, int e);
 
-    int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+    int CatesearchFTAGC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e);
 
-    int searchFDC(String minChapter, String maxChapter, String interval, String search);
+    int searchFDC(String minChapter, String maxChapter, String interval, String search, int e);
 
-    int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+    int CatesearchFDC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e);
 
-    int searchFTOC(String minChapter, String maxChapter, String interval, String search);
+    int searchFTOC(String minChapter, String maxChapter, String interval, String search, int e);
 
-    int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+    int CatesearchFTOC(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e);
 
 
-    List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,Integer n);
+    List<NovelVO> searchTotalFilter(String minChapter, String maxChapter, String interval, String orderby, String search, int userno,Integer n, int e);
 
-    List<NovelVO> getBasicNovelInfo(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, Integer n);
+    List<NovelVO> getBasicNovelInfo(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, Integer n,int e);
 
     List<NovelVO> getNovelStatistics(List<NovelVO> novelList, String orderby, int userno);
 
@@ -188,4 +188,50 @@ public interface NovelMapper {
     int getMinEpid(int nvId);
 
     int getCountEpid(int b, int nvId);
+
+    List<Integer> searchFilterNoEndException(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter, @Param("interval")String interval,  @Param("search")String search, @Param("keywords")List<String> keywords, @Param("exIds")List<String> exIds);
+
+    List<NovelVO> getNovelListBYNolistOrderBy(List<Integer> nvList, int userno, String orderby);
+
+    List<Integer> searchFilterCateNoEndException(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter, @Param("interval")String interval, @Param("search")String search, @Param("genIds")List<String> genIds,  @Param("keywords")List<String> keywords,@Param("exIds")List<String> exIds);
+
+    List<Integer> searchFilterEndException(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter, @Param("interval")String interval, @Param("search")String search, @Param("keywords")List<String> keywords, @Param("exIds")List<String> exIds);
+
+    List<Integer> searchFilterCateEndException(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter, @Param("interval")String interval, @Param("search")String search, @Param("genIds")List<String> genIds, @Param("keywords")List<String> keywords, @Param("exIds")List<String> exIds);
+
+    List<NovelVO> searchFilterEnd(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter,  @Param("interval")String interval,  @Param("orderby")String orderby, @Param("search")String search, @Param("userno")int userno);
+
+    List<NovelVO> searchFilterCateEnd(@Param("minChapter")String minChapter, @Param("maxChapter")String maxChapter, @Param("interval")String interval, @Param("orderby")String orderby,  @Param("search")String search, @Param("userno")int userno, List<String> genIds);
+
+    int searchFTCEnd(String minChapter, String maxChapter, String interval, String search);
+
+    int CatesearchFTCEnd(String minChapter, String maxChapter, String interval, String search, List<String> genIds);
+
+    int searchFTCNoEndException(String minChapter, String maxChapter, String interval, String search, List<String> keywords, List<String> exIds);
+
+    int CatesearchFTCNoEndException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, List<String> exIds);
+
+    int searchFTCEndException(String minChapter, String maxChapter, String interval, String search, List<String> keywords, List<String> exIds);
+
+    int CatesearchFTCEndException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, List<String> keywords, List<String> exIds);
+
+    int searchFNCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds);
+
+    int CatesearchFNCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds,int e,List<String> keywords, List<String> exIds);
+
+    int searchFTAGCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds);
+
+    int CatesearchFTAGCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds);
+
+    int searchFDCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds);
+
+    int CatesearchFDCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds);
+
+    int searchFTOCException(String minChapter, String maxChapter, String interval, String search, int e, List<String> keywords, List<String> exIds);
+
+    int CatesearchFTOCException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int e, List<String> keywords, List<String> exIds);
+
+    List<NovelVO> searchTotalFilterException(String minChapter, String maxChapter, String interval, String orderby, String search, int userno, int nInt, int e, List<String> keywords, List<String> exIds);
+
+    List<NovelVO> CatesearchTotalFilterException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, int nInt, int e, List<String> keywords, List<String> exIds);
 }
