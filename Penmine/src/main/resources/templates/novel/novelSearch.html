@@ -22,7 +22,7 @@
                     <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onfocus="loadKeyword()" onkeypress="checkEnter(event)">
                 </div>
                 <div class="top-menu">
-                    <button class="search-btn" onclick="search()">
+                    <button class="search-btn" onclick="search()" id="searchButton">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                     <button class="sort-btn" onclick="sort()" id="sortButton">
@@ -158,17 +158,11 @@
                 </ul>
             </div>
         </div>
-        <div class="btn-zone">
-            <div class="btn-reset">
-                <a class="reset" href="/">
-                    <i class="fa-solid fa-arrow-rotate-right"></i>
-                    <span>초기화</span>
-                </a>
-
-            </div>
-            <div class="btn-apply">
-                <a href="/">검색</a>
-            </div>
+        <div class="btn-reset" id="btn-reset">
+            <button id="reset" onclick="reset()">
+                <i class="fa-solid fa-arrow-rotate-right"></i>
+                <span>초기화</span>
+            </button>
         </div>
     </div>
 </div>

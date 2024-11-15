@@ -61,7 +61,7 @@ public class JdbcSecurityConfig {
         log.info("접근제한 설정");
         http
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*", "/pp/*", "/adult/**","/css/*","/js/*").permitAll()  // 정적 리소스 접근 허용
+                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*", "/pp/*", "/adult/**","/css/*","/js/*","/font/*").permitAll()  // 정적 리소스 접근 허용
                         .requestMatchers("/", "/novel/list", "/novel/detail/*",
                                 "/novel/comments/*","/novel/reply/*", "/index", "/join", "/novel/display", "/index/denied", "/logout", "/ws/chat",  "/ws/in", "/board/display", "/board/deleteImg", "/board/freelist/page/*", "/board/detail/*", "/board/replylist/page/*", "/board/list/*", "/board/liked/*","/loginSession","/board/best/page/*","board/search/*", "board/list/*",
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
@@ -69,7 +69,7 @@ public class JdbcSecurityConfig {
                                 "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
                                 "/novel/category","novel/list/genre","/novel/order","/message/getNoReadMsg/*",
                                 "/novel/result","/novel/finishbook","/novel/bestbook","novel/search","novel/searchY","/novel/searchFilter","/novel/searchFilterY",
-                                "/adult/*","/novel/endlist","/novel/redatelist","/ws/chat", "/ws/**","/novel/keyword","/novel/keyword/**","/novel/poplus","/novel/saveOrGo/**","/novel/anotherNovels","index/viewtest/*").permitAll()
+                                "/adult/*","/novel/endlist","/novel/redatelist","/ws/chat", "/ws/**","/novel/keyword","/novel/keyword/**","/novel/poplus","/novel/saveOrGo/**","/novel/anotherNovels","index/viewtest/*","/taste/**").permitAll()
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",

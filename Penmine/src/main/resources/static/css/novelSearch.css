@@ -206,7 +206,7 @@ body {
     display: none;
 }
 
-.btn-zone{
+.btn-reset{
     display: none;
 }
 
@@ -307,13 +307,12 @@ select {
     display: flex;
     justify-content: space-between;
     margin-top: 20px;
-}
+}*/
 
-.btn-reset, .btn-apply {
-    display: flex;
+.btn-reset {
     align-items: center;
 }
-
+/*
 .btn-reset a, .btn-apply a {
     text-decoration: none;
     padding: 10px 15px;

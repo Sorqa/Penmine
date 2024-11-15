@@ -241,10 +241,7 @@
     <h3 th:text="*{ep_title}">Episode Detail</h3>
     <input type="hidden" class="ev_id" id="ev_id" th:value="*{ep_id}">
     <input type="hidden" class="nv_id" id="nv_id" th:value="*{nv_id}">
-    <div>
-        <label>소제목</label>
-        <span th:text="*{ep_title}"></span>
-    </div>
+
     <div>
         <button onclick="showOverlay()"><i class="fa-solid fa-gear"></i></button>
         <div id="overlay">

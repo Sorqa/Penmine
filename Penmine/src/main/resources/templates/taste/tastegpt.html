@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>Taste Novel</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"></script>
+  <script>
+    function summit(){
+      var ser = $('#recommend').serialize();
+      $.ajax({
+        url : '/taste/Recommend',
+        method : 'POST',
+        cache : false,
+        data : ser,
+        dataType : 'json',
+        success : function(res) {
+
+          alert('보내기 성공');
+
+        },
+        error : function(xhr, status, err) {
+          alert('uperr: ' + err);
+        }
+      })
+    }
+  </script>
+</head>
+<body>
+<h3>취향 조사</h3>
+<span>취향을 조사하여 당신에게 알맞는 소설을 추천해 드립니다.</span>
+
+<form id="recommend" > <!-- action=""-->
+  <br>
+  <div>
+    <span>어떤 장르의 소설을 가장 좋아하시나요?</span>
+    <div>
+      <label for="Romancefantasy">로맨스판타지</label>
+      <input type="radio" id="Romancefantasy" name="genre" value="로맨스판타지" checked>
+      <label for="Fantasy">판타지</label>
+      <input type="radio" id="Fantasy" name="genre" value="판타지">
+      <label for="Wuxia">무협</label>
+      <input type="radio" id="Wuxia" name="genre" value="무협" >
+      <label for="Mystery">추리</label>
+      <input type="radio" id="Mystery" name="genre" value="추리" >
+      <label for="Romance">로맨스</label>
+      <input type="radio" id="Romance" name="genre" value="로맨스" >
+      <label for="Modernfantasy">현대판타지</label>
+      <input type="radio" id="Modernfantasy" name="genre" value="현대판타지" >
+      <label for="Drama">드라마</label>
+      <input type="radio" id="Drama" name="genre" value="드라마" >
+    </div>
+  </div>
+  <br>
+  <div>
+    <span>소설을 읽을 때 가장 중요하게 생각하는 요소는 무엇인가요?</span>
+    <div>
+      <label for="Story">스토리</label>
+      <input type="radio" id="Story" name="element" value="스토리" checked>
+      <label for="Character">캐릭터</label>
+      <input type="radio" id="Character" name="element" value="캐릭터" >
+      <label for="WritingStyle">문체</label>
+      <input type="radio" id="WritingStyle" name="element" value="문체" >
+      <label for="Universe">세계관</label>
+      <input type="radio" id="Universe" name="element" value="세계관" >
+    </div>
+  </div>
+  <br>
+  <div>
+    <span>어떤 분위기의 소설을 좋아하시나요?</span>
+    <div>
+      <label for="Funny">재미있는</label>
+      <input type="radio" id="Funny" name="mood" value="재미있는" checked>
+      <label for="Bright">밝고 유쾌한</label>
+      <input type="radio" id="Bright" name="mood" value="밝고 유쾌한" >
+      <label for="Dark">어두운</label>
+      <input type="radio" id="Dark" name="mood" value="어두운" >
+      <label for="Calm">잔잔한</label>
+      <input type="radio" id="Calm" name="mood" value="잔잔한" >
+    </div>
+  </div>
+  <br>
+  <div>
+    <span>어떤 배경을 선호하시나요?</span>
+    <div>
+      <label for="Modern">현대</label>
+      <input type="radio" id="Modern" name="background" value="현대" checked>
+      <label for="Past">과거</label>
+      <input type="radio" id="Past" name="background" value="과거" >
+      <label for="FantasyWorld">판타지</label>
+      <input type="radio" id="FantasyWorld" name="background" value="판타지" >
+    </div>
+  </div>
+  <br>
+  <div>
+    <span>어떤 소재나 주제를 선호하시나요?</span>
+    <div>
+      <label for="Ghost">괴담</label>
+      <input type="radio" id="Ghost" name="subject" value="괴담" checked>
+      <label for="Apocalis">아포칼립스</label>
+      <input type="radio" id="Apocalis" name="subject" value="아포칼립스" >
+      <label for="Love">사랑</label>
+      <input type="radio" id="Love" name="subject" value="사랑" >
+      <label for="Game">게임</label>
+      <input type="radio" id="Game" name="subject" value="게임" >
+      <label for="Society">사회</label>
+      <input type="radio" id="Society" name="subject" value="사회" >
+    </div>
+  </div>
+
+</form>
+<button type="reset">reset</button>
+<button id="summit" onclick="summit();">제출</button>
+
+</body>
+</html>

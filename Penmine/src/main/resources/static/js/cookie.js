@@ -295,15 +295,23 @@ function popluskeyword() {
             console.error("Error loading data: ", error);
         }
     });
-
 }
+
 function sort() {
+    const reset = document.getElementById("btn-reset");
+    reset.style.display = 'block';
+
     const sortIcon = document.getElementById("sortIcon");
     sortIcon.className = "fa-solid fa-x";
 
     // onclick 속성 변경
     const sortButton = document.getElementById("sortButton");
     sortButton.setAttribute("onclick", "back()");
+
+    //
+    const searchButton = document.getElementById("searchButton");
+    searchButton.setAttribute("onclick","");
+
     // onclick 속성 변경
     const topSearch = document.getElementById("topSearch");
     topSearch.setAttribute("onkeypress", "filtercheckEnter(event)");
@@ -359,6 +367,10 @@ function back() {
     sortButton.setAttribute("onclick", "sort()");
     const topSearch = document.getElementById("topSearch");
     topSearch.setAttribute("onkeypress", "filtercheckEnter(event)");
+
+    const searchButton = document.getElementById("searchButton");
+    searchButton.setAttribute("onclick","search()");
+
     //checkEnter(event)
     // 필터 요소 숨기기
     const items = document.querySelectorAll(".item");
@@ -372,6 +384,9 @@ function back() {
     const subContainer = document.getElementById("sub-container");
     if (subContainer) subContainer.style.display = 'block';
 
+    const reset = document.getElementById("btn-reset");
+    reset.style.display = 'none';
+
 }
 
 function filtercheckEnter(event) {
@@ -381,7 +396,7 @@ function filtercheckEnter(event) {
             setAndStoreCookie(g_search); // 검색어를 쿠키에 저장
             searchFileter(g_search); // 검색 실행
         }else{
-            alert('범위를 다시 지정해주세요');
+            alert('제외할 범위를 다시 지정해주세요');
         }
 
     }
@@ -537,15 +552,18 @@ function callFilterSearchFunction(functionType){
 
 function ExceptionFilter(){
     const exceptionInput = document.getElementById("exception");
-    if(exceptionInput != null){
-        const checkedBoxes2 = Array.from(document.querySelectorAll('input[name="ex"]:checked'));  // checked된 체크박스만 필터링
-        console.log(checkedBoxes2); // 배열의 상태를 확인
-        if(checkedBoxes2.length > 0){  // 배열의 길이를 체크
-            return true;
-        } else {
-            return false;
-        }
+    if (exceptionInput && exceptionInput.value.trim() === "") {
+        return true; // 입력하지 않으면 true 반환
     }
-    return true;
+
+    // 입력이 있으면 체크박스 체크 상태를 확인
+    const checkedBoxes2 = Array.from(document.querySelectorAll('input[name="ex"]:checked'));  // checked된 체크박스만 필터링
+    console.log(checkedBoxes2); // 배열의 상태를 확인
+
+    // 체크된 체크박스가 있으면 true 반환, 없으면 false 반환
+    return checkedBoxes2.length > 0;
 }
 
+function reset(){
+
+}
