@@ -298,6 +298,7 @@ function popluskeyword() {
 }
 
 function sort() {
+    g_search = document.getElementById("topSearch").value; // 입력된 검색어를 가져옵니다.
     const reset = document.getElementById("btn-reset");
     reset.style.display = 'block';
 
@@ -308,9 +309,9 @@ function sort() {
     const sortButton = document.getElementById("sortButton");
     sortButton.setAttribute("onclick", "back()");
 
-    //
+    //돋보기 검색 속성 변경
     const searchButton = document.getElementById("searchButton");
-    searchButton.setAttribute("onclick","");
+    searchButton.setAttribute("onclick","searchFileter(g_search)");
 
     // onclick 속성 변경
     const topSearch = document.getElementById("topSearch");

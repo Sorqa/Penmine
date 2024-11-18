@@ -98,9 +98,9 @@ public class NovelController {
     public String detail(@PathVariable("nv_id") int nv_id, Model model){
         NovelVO nv = novelService.getNovel(nv_id);
         List<EpisodeVO> eplist = novelService.getEpList(nv_id);
-        log.info("eplist{}", eplist);
+
         int b = novelService.getViewEpid(nv_id);
-        log.info("b{}", b);
+
         int s = 1;
         if(b != 0){
             //s:화

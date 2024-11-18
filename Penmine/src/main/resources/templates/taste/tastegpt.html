@@ -10,16 +10,40 @@
           crossorigin="anonymous"></script>
   <script>
     function summit(){
-      var ser = $('#recommend').serialize();
+      const main = document.querySelector('input[name="main"]:checked').value;
+      const element = document.querySelector('input[name="element"]:checked').value;
+      const mood = document.querySelector('input[name="mood"]:checked').value;
+      const background = document.querySelector('input[name="background"]:checked').value;
+      const subject = document.querySelector('input[name="subject"]:checked').value;
+      console.log('선호 장르:', main);
+      console.log('중요한 요소:', element);
+      console.log('선호 분위기:', mood);
+      console.log('선호 배경:', background);
+      console.log('선호 소재:', subject);
+      const questionText = "주인공의 성격은 "+main+" 중요하게 생각하는 요소는 "+element+" 분위기는 "+mood+" 배경은 "+background+" 선호하는 소재나 주제는 "+subject +" 입니다.";
+      // JSON 형식의 데이터 생성
+      const data = JSON.stringify({
+        question:questionText
+      });
+
+
       $.ajax({
-        url : '/taste/Recommend',
+        url : '/taste/Answer',
         method : 'POST',
         cache : false,
-        data : ser,
-        dataType : 'json',
+        data: data, // JSON 데이터를 전달
+        contentType: 'application/json', // JSON 데이터임을 명시
+        dataType: 'json',
         success : function(res) {
-
+          console.log(res);
           alert('보내기 성공');
+          /*
+          const novelNumber = res.answer.match(/\d+/)[0]; // 정규식을 사용하여 숫자만 추출
+
+          alert('소설번호: ' + novelNumber);
+          console.log('추출된 소설번호:', novelNumber);
+          location.href = '/novel/detail/' + novelNumber;
+          */
 
         },
         error : function(xhr, status, err) {
@@ -36,22 +60,19 @@
 <form id="recommend" > <!-- action=""-->
   <br>
   <div>
-    <span>어떤 장르의 소설을 가장 좋아하시나요?</span>
+    <span>어떤 주인공을 좋아하시나요?</span>
     <div>
-      <label for="Romancefantasy">로맨스판타지</label>
-      <input type="radio" id="Romancefantasy" name="genre" value="로맨스판타지" checked>
-      <label for="Fantasy">판타지</label>
-      <input type="radio" id="Fantasy" name="genre" value="판타지">
-      <label for="Wuxia">무협</label>
-      <input type="radio" id="Wuxia" name="genre" value="무협" >
-      <label for="Mystery">추리</label>
-      <input type="radio" id="Mystery" name="genre" value="추리" >
-      <label for="Romance">로맨스</label>
-      <input type="radio" id="Romance" name="genre" value="로맨스" >
-      <label for="Modernfantasy">현대판타지</label>
-      <input type="radio" id="Modernfantasy" name="genre" value="현대판타지" >
-      <label for="Drama">드라마</label>
-      <input type="radio" id="Drama" name="genre" value="드라마" >
+      <label for="smart">똑똑한</label>
+      <input type="radio" id="smart" name="main" value="똑똑한" checked>
+      <label for="hot">열정있는</label>
+      <input type="radio" id="hot" name="main" value="열정있는">
+      <label for="scamp">개구쟁이</label>
+      <input type="radio" id="scamp" name="main" value="개구쟁이" >
+      <label for="loved">사랑스러운</label>
+      <input type="radio" id="loved" name="main" value="사랑스러운" >
+      <label for="jung">천하삼대검수</label>
+      <input type="radio" id="jung" name="main" value="천하삼대검수" >
+
     </div>
   </div>
   <br>
@@ -108,6 +129,17 @@
       <input type="radio" id="Game" name="subject" value="게임" >
       <label for="Society">사회</label>
       <input type="radio" id="Society" name="subject" value="사회" >
+      <label for="homesyster">육아</label>
+      <input type="radio" id="homesyster" name="subject" value="육아" >
+      <label for="again">회귀</label>
+      <input type="radio" id="again" name="subject" value="회귀" >
+      <label for="bing">빙의</label>
+      <input type="radio" id="bing" name="subject" value="빙의" >
+      <label for="reborn">환생</label>
+      <input type="radio" id="reborn" name="subject" value="환생" >
+      <label th:type="him">싸움</label>
+      <input type="radio" id="him" name="subject" value="싸움" >
+
     </div>
   </div>
 

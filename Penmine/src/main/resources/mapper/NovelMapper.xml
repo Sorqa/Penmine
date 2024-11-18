@@ -898,8 +898,8 @@
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
                  JOIN users u ON nv.userno = u.userno
-                 JOIN nvtag_list li ON nv.nv_id = li.nv_id
-                 JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+            LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+            LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         WHERE nv.is_secret = 0
           AND nv.is_adult = 0
           AND (nv.nv_desc LIKE '%' || #{search} || '%'
@@ -1010,8 +1010,8 @@
     <select id="CatesearchFTC">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
@@ -1056,8 +1056,8 @@
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND u.nickname LIKE '%' || #{search} || '%'
@@ -1150,8 +1150,8 @@
     <select id="CatesearchFDC">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_desc LIKE '%' || #{search} || '%'
@@ -1204,8 +1204,8 @@
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
@@ -1243,8 +1243,8 @@
         ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
         LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
@@ -1301,8 +1301,8 @@
         SELECT DISTINCT nv.nv_id
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
         <if test="e == 0">
@@ -1454,8 +1454,8 @@
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
 
         <if test="minChapter != 'total'">
@@ -1560,8 +1560,8 @@
         SELECT DISTINCT nv.nv_id
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0
@@ -1718,8 +1718,8 @@
         SELECT DISTINCT nv.nv_id
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
@@ -1895,8 +1895,8 @@
     <select id="CatesearchFTCEnd">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
@@ -1989,8 +1989,8 @@
     <select id="CatesearchFTCNoEndException">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
@@ -2135,8 +2135,8 @@
     <select id="CatesearchFTCEndException">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0 AND nv.nv_title LIKE '%' || #{search} || '%'
@@ -2285,8 +2285,8 @@
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND u.nickname LIKE '%' || #{search} || '%'
@@ -2587,8 +2587,8 @@
     <select id="CatesearchFDCException">
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.nv_desc LIKE '%' || #{search} || '%'
@@ -2745,8 +2745,8 @@
         SELECT COUNT(DISTINCT nv.nv_id)
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+        LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
@@ -2836,8 +2836,8 @@
         ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
         LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
         LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
@@ -2945,8 +2945,8 @@
         SELECT DISTINCT nv.nv_id
         FROM novels nv
         JOIN users u ON nv.userno = u.userno
-        JOIN nvtag_list li ON nv.nv_id = li.nv_id
-        JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
+        LEFT JOIN nvtag_list li ON nv.nv_id = li.nv_id
+       LEFT JOIN nvtag nt ON li.nvtag_id = nt.nvtag_id
         JOIN nvctg_list nl ON nv.nv_id = nl.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
         <if test="e == 0">

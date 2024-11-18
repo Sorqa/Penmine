@@ -8,11 +8,15 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 
+import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +28,7 @@ public class TasteService {
 
     @Autowired
     TasteDAO tasteDAO;
-    private String pdfPath = "C:\\Users\\sku202-04\\novels.pdf";
+    private String pdfPath = "C:\\test\\novels.pdf";
     private String fontPath = "static/font/나눔고딕.ttf";
 
     public void make_pdf(){
@@ -36,7 +40,7 @@ public class TasteService {
             String contents = noTag(taste.getEpContents());
             taste.setEpContents(contents);
         }
-        log.info("tastes{}",tastes);
+
 // PDF 파일 생성
         try {
             // PDF 파일의 경로와 파일명 지정
@@ -79,4 +83,11 @@ public class TasteService {
     }
 
 
+    public String readPdf() throws IOException {
+        PDDocument document = PDDocument.load(new File("C:/test/novels.pdf"));
+        PDFTextStripper pdfStripper = new PDFTextStripper();
+        String pdfContent = pdfStripper.getText(document);
+        document.close();
+       return pdfContent;
+    }
 }
