@@ -1,11 +1,14 @@
 package com.test.taste;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -63,8 +66,37 @@ public class TasteController {
     @PostMapping("/Answer")
     @ResponseBody
     public List<String> answer(@RequestBody Question question) {
+        log.info("요청 수신: {}", question);
+
+        // 요청에서 question 데이터 추출 및 파싱
+        String questionJson =  question.question();
+
+        // JSON 문자열을 Map으로 변환
+        ObjectMapper objectMapper = new ObjectMapper();
+        Map<String, String> questionCriteria;
+        try {
+            questionCriteria = objectMapper.readValue(questionJson, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            log.error("JSON 파싱 오류", e);
+            return List.of("Invalid question format");
+        }
+
+        // 추출한 기준값으로 검색 쿼리 생성
+        String genre = questionCriteria.getOrDefault("genre", "");
+        String characterTrait = questionCriteria.getOrDefault("character_trait", "");
+        String theme = questionCriteria.getOrDefault("theme", "");
+        String tone = questionCriteria.getOrDefault("tone", "");
+
+        // 검색 쿼리 구성
+        String searchQuery = String.format(
+                "genre: %s. tags, description, content: %s, %s, %s",
+                genre, characterTrait, theme, tone
+        );
+        log.info("생성된 검색 쿼리: {}", searchQuery);
+
+        // similaritySearch 실행
         List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(question.question()).withTopK(4));
+                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));
 
         List<String> contentList = similarDocuments.stream()
                 .map(Document::getContent)

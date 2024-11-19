@@ -19,7 +19,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import static org.unbescape.json.JsonEscape.escapeJson;
 
 
 @Slf4j
@@ -56,18 +58,35 @@ public class TasteService {
 
             // 각 Taste 항목 추가
             for (Taste taste : tastes) {
+                // 기본 태그 리스트를 확인 후 초기화
                 List<String> nvtagName = taste.getNvtagName() != null ? taste.getNvtagName() : new ArrayList<>();
                 taste.setNvtagName(nvtagName);
 
-                String text = String.format("소설 번호: %d\n소설 제목: %s\n소설 소개: %s\n소설 내용: %s\n장르: %s\n태그: %s\n",
-                        taste.getNvId(), taste.getNvTitle(), taste.getNvDesc(),
-                        taste.getEpContents(), taste.getNvCtgName(),
-                        String.join(", ", taste.getNvtagName()));
+                // JSON 형식의 문자열 생성
+                String json = String.format(
+                        "{\n" +
+                                "  \"id\": %d,\n" +
+                                "  \"title\": \"%s\",\n" +
+                                "  \"description\": \"%s\",\n" +
+                                "  \"content\": \"%s\",\n" +
+                                "  \"genre\": \"%s\",\n" +
+                                "  \"tags\": [%s]\n" +
+                                "}",
+                        taste.getNvId(),
+                        escapeJson(taste.getNvTitle()),       // JSON 문자열 이스케이프
+                        escapeJson(taste.getNvDesc()),
+                        escapeJson(taste.getEpContents()),
+                        escapeJson(taste.getNvCtgName()),
+                        nvtagName.stream()
+                                .map(tag -> "\"" + escapeJson(tag) + "\"") // 태그 배열 생성
+                                .collect(Collectors.joining(", "))
+                );
 
-                // Taste 항목을 문서에 추가
-                document.add(new Paragraph(text).setFont(font));
-                document.add(new Paragraph("\n")); // 각 Taste 항목 뒤에 한 줄 띄우기
+                // JSON 데이터를 문서에 추가
+                document.add(new Paragraph(json).setFont(font));
+                document.add(new Paragraph("\n")); // 각 JSON 항목 뒤에 한 줄 띄우기
             }
+
 
             document.close(); // PDF 닫기
             log.info("PDF 파일이 생성되었습니다: {}", pdfPath);
@@ -76,6 +95,14 @@ public class TasteService {
         }
 
     }
+
+    private static String escapeJson(String input) {
+        if (input == null) return "";
+        return input.replace("\"", "\\\"") // 큰따옴표 이스케이프
+                .replace("\n", "\\n") // 줄바꿈 이스케이프
+                .replace("\r", "\\r"); // 캐리지 리턴 이스케이프
+    }
+
 
     //html 태그 제거
     public String noTag(String str){
