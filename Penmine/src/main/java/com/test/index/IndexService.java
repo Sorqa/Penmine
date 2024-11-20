@@ -1,6 +1,7 @@
 package com.test.index;
 
 import com.test.message.MessageService;
+import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
 import com.test.users.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +11,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -21,8 +23,13 @@ public class IndexService {
     @Autowired
     IndexDAO indexDAO;
 
+    @Autowired
+    RecommendRepository recommendRepository;
+
     private final RestTemplate restTemplate;
     private final UserService userService;
+
+
 
     @Autowired
     @Lazy
@@ -60,6 +67,41 @@ public class IndexService {
         return indexDAO.subNovelEP(nlist);
     }
 
+    @Transactional
+    public List<NovelVO> getviewRecommend(int no) {
+        List<Integer> nvids = recommendRepository.findNvIdsByUserNo(no);
+        if (nvids == null || nvids.isEmpty()) {
+            List<Integer> list = sumviewRecommend(no);
+            nvids = list;
+        }
+        List<NovelVO> list = indexDAO.getNovelListByid(nvids,no);
+        return list;
+    }
+
+    private List<Integer> sumviewRecommend(int no) {
+        List<Integer> list1 = viewRecommend(no);
+        List<Integer> list2 = viewRecommend2(no);
+        list1.addAll(list2);
+        log.info(list1.toString());
+        List<Integer> viewnvid = indexDAO.getViewNvlistByno(no);
+        log.info(viewnvid.toString());
+        list1.retainAll(viewnvid);
+        // 리스트의 최대 크기를 20으로 제한
+        if (list1.size() > 20) {
+            list1 = list1.subList(0, 20); // 첫 20개만 유지
+        }
+
+        // Recommend 객체 저장
+        for (int nvid : list1) {
+            Recommend recommend = new Recommend(); // Recommend 객체 생성
+            recommend.setUserNo(no);
+            recommend.setNvId(nvid);
+            recommendRepository.save(recommend);          // 저장
+        }
+
+        return list1;
+    }
+
     public List<Integer> viewRecommend(int n) {
         String url = "http://220.67.113.231:8000/viewRecommend/" + n;
 
@@ -70,10 +112,29 @@ public class IndexService {
                 new ParameterizedTypeReference<Map<String, List<Integer>>>() {}
         );
 
-        List<Integer> recommendList = response.getBody().get("Recommend");
+        List<Integer> recommendList = response.getBody().get("top20");
         System.out.println("Status Code: " + response.getStatusCodeValue());
         System.out.println("Response Body: " + response.getBody()); //Response Body: {Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
         log.info("Response Body:{} ",recommendList); //Response Body:{Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
+
+        return recommendList;
+    }
+
+    public List<Integer> viewRecommend2(int n) {
+        String url = "http://220.67.113.231:8000/viewRecommend2/" + n;
+
+        ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<Map<String, List<Integer>>>() {}
+        );
+
+        List<Integer> recommendList = response.getBody().get("top20");
+        System.out.println("Status Code: " + response.getStatusCodeValue());
+        System.out.println("Response Body: " + response.getBody());
+        log.info("Response Body:{} ",recommendList);
+
         return recommendList;
     }
 
@@ -88,4 +149,6 @@ public class IndexService {
     public List<NovelVO> getNovelListByno(int no) {
         return indexDAO.getNovelListByno(no);
     }
+
+
 }

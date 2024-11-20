@@ -1026,11 +1026,12 @@ public class NovelDAO {
         int nInt = Integer.parseInt(n); // String을 int로 변환
 
         List<NovelVO> novelList = novelMapper.CatesearchTotalFilterException(minChapter, maxChapter, interval, search, genIds,  userno, nInt,e,keywords,exIds);
-        log.info("노블리스트 {}",novelList);
+
         if(!novelList.isEmpty()){
             return novelMapper.getNovelStatistics(novelList,orderby, userno);
         }
         return null;
     }
+
 
 }

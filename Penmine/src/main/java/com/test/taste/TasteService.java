@@ -6,7 +6,9 @@ import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.property.AreaBreakType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -19,7 +21,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
 
 import static org.unbescape.json.JsonEscape.escapeJson;
 
@@ -87,7 +92,6 @@ public class TasteService {
                 document.add(new Paragraph("\n")); // 각 JSON 항목 뒤에 한 줄 띄우기
             }
 
-
             document.close(); // PDF 닫기
             log.info("PDF 파일이 생성되었습니다: {}", pdfPath);
         } catch (Exception e) {
@@ -111,10 +115,23 @@ public class TasteService {
 
 
     public String readPdf() throws IOException {
-        PDDocument document = PDDocument.load(new File("C:/test/novels.pdf"));
+        PDDocument document = PDDocument.load(new File(pdfPath));
         PDFTextStripper pdfStripper = new PDFTextStripper();
         String pdfContent = pdfStripper.getText(document);
         document.close();
        return pdfContent;
+    }
+
+    public List<String> findId(String contents) {
+        List<String> idList = new ArrayList<>();
+        Pattern pattern = Pattern.compile("\"id\": (\\d+)");
+        Matcher matcher = pattern.matcher(contents);
+
+        while (matcher.find()) {
+            idList.add(matcher.group(1)); // 숫자를 리스트에 추가
+        }
+
+        return idList;
+
     }
 }

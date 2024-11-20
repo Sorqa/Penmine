@@ -3,6 +3,8 @@ package com.test.index;
 import com.test.novel.NovelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -15,6 +17,9 @@ import java.util.stream.Collectors;
 public class IndexDAO {
     @Autowired
     IndexMapper indexMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     public List<NovelVO> top5Views() {
         return indexMapper.top5Views();
@@ -60,5 +65,15 @@ public class IndexDAO {
 
     public List<NovelVO> getNovelListByno(int no) {
         return indexMapper.getNovelListByno(no);
+    }
+
+    public List<Integer> getViewNvlistByno(int no) {
+        String sql = "SELECT nv_id FROM view_history WHERE userno = ? ";
+
+        return jdbcTemplate.query(
+                sql,
+                new Object[]{no},
+                (rs, rowNum) -> rs.getInt("nv_id") // RowMapper 구현
+        );
     }
 }

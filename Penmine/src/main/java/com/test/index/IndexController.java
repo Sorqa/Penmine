@@ -132,10 +132,11 @@ public class IndexController {
                 model.addAttribute("novelWithEpList", novelWithEpList);
             }
 
-            //List<Integer> recommendlist = indexService.viewRecommend(no);
-            //List<NovelVO> novelRecommendlist = indexService.getNovelListByno(no);
-            //log.info("novelRecommendlist: {}", novelRecommendlist);
-            //model.addAttribute("novelRecommendlist", novelRecommendlist);
+
+            List<NovelVO> novelRecommendlist = indexService.getviewRecommend(no);
+
+            log.info("novelRecommendlist: {}", novelRecommendlist);
+            model.addAttribute("novelRecommendlist", novelRecommendlist);
 
         }
 
@@ -149,9 +150,6 @@ public class IndexController {
     public String denied(Model model) {
         return "index/denied";
     }
-
-
-
 
     @GetMapping("/bannerList")
     public String bannerList(Model model) {

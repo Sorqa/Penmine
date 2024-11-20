@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +67,6 @@ public class TasteController {
     @PostMapping("/Answer")
     @ResponseBody
     public List<String> answer(@RequestBody Question question) {
-        log.info("요청 수신: {}", question);
 
         // 요청에서 question 데이터 추출 및 파싱
         String questionJson =  question.question();
@@ -87,21 +87,62 @@ public class TasteController {
         String theme = questionCriteria.getOrDefault("theme", "");
         String tone = questionCriteria.getOrDefault("tone", "");
 
+
+
+        /*
         // 검색 쿼리 구성
         String searchQuery = String.format(
-                "genre: %s. tags, description, content: %s, %s, %s",
-                genre, characterTrait, theme, tone
+                "genre: %s^3 (tags: %s OR tags: %s OR tags: %s) \" +\n" +
+                        "                \"(description: %s OR description: %s OR description: %s) \" +\n" +
+                        "                \"(content: %s OR content: %s OR content: %s)",
+                genre, characterTrait, theme, tone, characterTrait, theme, tone, characterTrait, theme, tone
+        );-*/
+        String searchQuery = String.format(
+                "genre : %s",
+                genre
         );
-        log.info("생성된 검색 쿼리: {}", searchQuery);
 
-        // similaritySearch 실행
+// similaritySearch 실행
         List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));
-
-        List<String> contentList = similarDocuments.stream()
+                .similaritySearch(SearchRequest.query(searchQuery).withTopK(20));
+        System.out.println(similarDocuments);
+// 첫 번째 검색 결과의 ID를 추출
+        List<String> documentContents = similarDocuments.stream()
                 .map(Document::getContent)
                 .toList();
 
+        List<List<String>> ids =new ArrayList<>();
+        for (String contents : documentContents) {
+            List<String> idList = tasteService.findId(contents);
+            ids.add(idList);
+        }
+        List<String> flatIdList = new ArrayList<>();
+        for (List<String> idSubList : ids) {
+            flatIdList.addAll(idSubList);
+        }
+
+        String idQuery = flatIdList.isEmpty() ? "NO_ID" : String.join(" OR ", flatIdList);
+        System.out.println(idQuery);
+// ID를 기반으로 검색 범위 제한
+        String secondSearchQuery = String.format(
+                "id: (%s)^5 AND genre: %s^3 AND %s,%s,%s",
+                idQuery, genre, characterTrait, theme, tone
+
+        );
+
+// 두 번째 검색 실행
+        List<Document> secondSimilarDocuments = vectorStore
+                .similaritySearch(SearchRequest.query(secondSearchQuery).withTopK(6));
+
+
+        /*
+        // similaritySearch 실행
+        List<Document> similarDocuments = vectorStore
+                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));*/
+
+        List<String> contentList = secondSimilarDocuments.stream()
+                .map(Document::getContent)
+                .toList();
         return contentList;
     }
 

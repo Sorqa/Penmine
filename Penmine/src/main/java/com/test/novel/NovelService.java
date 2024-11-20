@@ -2,6 +2,7 @@ package com.test.novel;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.test.index.IndexService;
 import com.test.message.MessageService;
 import com.test.users.Savescript;
 import com.test.users.UserVO;
@@ -54,11 +55,13 @@ public class NovelService {
     private final MessageService messageService;
     private final RestTemplate restTemplate;
 
+
     @Autowired
     @Lazy  // 순환 의존성 해결
     public NovelService(MessageService messageService, RestTemplate restTemplate) {
         this.messageService = messageService;
         this.restTemplate = restTemplate;
+
     }
 
 
@@ -1021,7 +1024,6 @@ public class NovelService {
     public int getMinEpid(int nvId) {
         return novelDAO.getMinEpid(nvId);
     }
-
 
 
 }
