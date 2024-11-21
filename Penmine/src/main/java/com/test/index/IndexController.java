@@ -131,8 +131,6 @@ public class IndexController {
                 // model에 novelWithEpList 추가
                 model.addAttribute("novelWithEpList", novelWithEpList);
             }
-
-
             List<NovelVO> novelRecommendlist = indexService.getviewRecommend(no);
 
             log.info("novelRecommendlist: {}", novelRecommendlist);

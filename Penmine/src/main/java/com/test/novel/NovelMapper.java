@@ -236,4 +236,5 @@ public interface NovelMapper {
     List<NovelVO> CatesearchTotalFilterException(String minChapter, String maxChapter, String interval, String search, List<String> genIds, int userno, int nInt, int e, List<String> keywords, List<String> exIds);
 
 
+    List<NovelVO> getNovelsByids(List<Integer> novelNumbers);
 }

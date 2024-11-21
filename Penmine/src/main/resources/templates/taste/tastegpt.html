@@ -1,140 +1,110 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
-
-
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <title>Taste Novel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/index.css">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"
           integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
           crossorigin="anonymous"></script>
-  <script>
-    function summit(){
-      const main = document.querySelector('input[name="main"]:checked').value;
-      const element = document.querySelector('input[name="element"]:checked').value;
-      const mood = document.querySelector('input[name="mood"]:checked').value;
-      const background = document.querySelector('input[name="background"]:checked').value;
-      //const subject = document.querySelector('input[name="subject"]:checked').value;
-      console.log('선호 장르:', main);
-      console.log('중요한 요소:', element);
-      console.log('선호 분위기:', mood);
-      console.log('선호 배경:', background);
-     // console.log('선호 소재:', subject);
-     /* const questionText =
-              "선호하는 소설 배경은 '" + main + "'이며, '" + element + "' 이야기를 좋아합니다. " +
-              "이야기의 제목, 소개, 내용, 또는 태그에 '" + mood + "'이(가) 반영되었으면 합니다. " +
-              "소설의 장르, 소개, 내용, 또는 전반적인 분위기에는 '" + background + "'이(가) 어울리기를 바랍니다.";*/
-      const questionText = JSON.stringify({
-        genre: main, // 사용자가 선택한 장르
-        character_trait: element, // 주인공의 매력 포인트
-        theme: mood, // 이야기의 중요한 요소
-        tone: background // 선호하는 분위기나 서사 구조
-      });
-
-
-      // JSON 형식의 데이터 생성
-      const data = JSON.stringify({
-        question:questionText
-      });
-
-
-      $.ajax({
-        url : '/taste/Answer',
-        method : 'POST',
-        cache : false,
-        data: data, // JSON 데이터를 전달
-        contentType: 'application/json', // JSON 데이터임을 명시
-        dataType: 'json',
-        success : function(res) {
-          console.log(res);
-          alert('보내기 성공');
-          /*
-          const novelNumber = res.answer.match(/\d+/)[0]; // 정규식을 사용하여 숫자만 추출
-
-          alert('소설번호: ' + novelNumber);
-          console.log('추출된 소설번호:', novelNumber);
-          location.href = '/novel/detail/' + novelNumber;
-          */
-
-        },
-        error : function(xhr, status, err) {
-          alert('uperr: ' + err);
-        }
-      })
-    }
-  </script>
+  <script src="/js/tastegpt.js"></script>
 </head>
 <body>
-<h3>취향 조사</h3>
-<span>취향을 조사하여 당신에게 알맞는 소설을 추천해 드립니다.</span>
+<header class="main-header">
+  <div class="header">
+    <div class="genre-box">
+      <div class="logo-box">
+        <a href="/index"><button style="border: none; background-color: transparent;">
+          <img src="/img/logo/logo.png" alt="Logo">
+        </button></a>
 
-<form id="recommend" >
-  <br>
+      </div>
+      <div class="genre-menu">
+        <li><a href="/board/freelist/page/1">게시판</a></li>
+        <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
+          <li>관리자 기능</li>
+          <ul>
+            <li><a href="/usermanager">회원 관리</a></li>
+            <li><a href="/index/bannerList">배너 관리</a></li>
+          </ul>
+        </div>
+        <li><a href="/taste">맞춤추천</a></li>
+      </div>
+      <div class="top-util">
+        <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+      </div>
 
-  <div>
-    <span>선호하는 소설 배경은 다음 중 어떤 것인가요?</span>
-    <div>
-      <label for="smart">인외적 존재와 판타지</label> 판타지,로판,현판
-      <input type="radio" id="smart" name="main" value="인외적 존재와 판타지" checked>
-      <label for="hot">현대적 사건과 갈등</label> 현대판타지, 추리?
-      <input type="radio" id="hot" name="main" value="현대적 사건과 갈등">
-      <label for="scamp">역사적 배경의 중세</label> 무협,드라마,로판
-      <input type="radio" id="scamp" name="main" value="역사적 배경의 중세" >
-      <label for="loved">미스터리</label>
-      <input type="radio" id="loved" name="main" value="미스터리" >
     </div>
   </div>
+</header>
+<div class="taste" id="taste">
+  <h3>취향 조사</h3>
+  <span>취향을 조사하여 당신에게 알맞는 소설을 추천해 드립니다.</span>
 
-
-  <br>
-  <div>
-    <span>주인공의 매력 포인트는?</span>
+  <form id="recommend" >
+    <br>
     <div>
-      <label for="goalOrientedEffort">목표 지향적 노력</label>
-      <input type="radio" id="goalOrientedEffort" name="element" value="목표 지향적 노력" checked>
-      <label for="growth">역경 속에서의 성장</label>
-      <input type="radio" id="growth" name="element" value="역경 속에서의 성장">
-      <label for="specialAbility">특별한 능력을 지닌</label>
-      <input type="radio" id="specialAbility" name="element" value="특별한 능력을 지닌">
-      <label for="extraordinaryInOrdinary">일상 속 비범한 재능</label>
-      <input type="radio" id="extraordinaryInOrdinary" name="element" value="일상 속 비범한 재능">
+      <span>선호하는 소설 배경은 다음 중 어떤 것인가요?</span>
+      <div>
+        <label for="smart">인외적 존재와 판타지</label>
+        <input type="radio" id="smart" name="main" value="인외적 존재와 판타지" checked>
+        <label for="hot">현대적 사건과 갈등</label>
+        <input type="radio" id="hot" name="main" value="현대적 사건과 갈등">
+        <label for="scamp">역사적 배경의 중세</label>
+        <input type="radio" id="scamp" name="main" value="역사적 배경의 중세" >
+        <label for="loved">미스터리</label>
+        <input type="radio" id="loved" name="main" value="미스터리" >
+      </div>
     </div>
-  </div>
-  <br>
-  <div>
-    <span>어떤 이야기 요소가 가장 끌리나요?</span>
+    <br>
     <div>
-      <label for="newBeginnings">새로운 시작과 재도전</label>
-      <input type="radio" id="newBeginnings" name="mood" value="새로운 시작과 재도전" checked>
-      <label for="challengeAndAdventure">도전과 모험의 스토리</label>
-      <input type="radio" id="challengeAndAdventure" name="mood" value="도전과 모험의 스토리">
-      <label for="fateAndChoice">운명과 선택의 갈림길</label>
-      <input type="radio" id="fateAndChoice" name="mood" value="운명과 선택의 갈림길">
-      <label for="extraordinaryInDailyLife">일상 속의 비일상적 사건</label>
-      <input type="radio" id="extraordinaryInDailyLife" name="mood" value="일상 속의 비일상적 사건">
+      <span>주인공의 매력 포인트는?</span>
+      <div>
+        <label for="goalOrientedEffort">목표 지향적 노력</label>
+        <input type="radio" id="goalOrientedEffort" name="element" value="목표 지향적 노력" checked>
+        <label for="growth">역경 속에서의 성장</label>
+        <input type="radio" id="growth" name="element" value="역경 속에서의 성장">
+        <label for="specialAbility">특별한 능력을 지닌</label>
+        <input type="radio" id="specialAbility" name="element" value="특별한 능력을 지닌">
+        <label for="extraordinaryInOrdinary">일상 속 비범한 재능</label>
+        <input type="radio" id="extraordinaryInOrdinary" name="element" value="일상 속 비범한 재능">
+      </div>
     </div>
-  </div>
-  <br>
-  <div>
-    <span>선호하는 분위기나 서사 구조는?</span>
+    <br>
     <div>
-      <label for="lightRomance">가볍고 유쾌한 로맨스 코미디</label>
-      <input type="radio" id="lightRomance" name="background" value="가볍고 유쾌한 로맨스 코미디" checked>
-      <label for="epicSaga">진지하고 웅장한 서사시</label>
-      <input type="radio" id="epicSaga" name="background" value="진지하고 웅장한 서사시">
-      <label for="darkMystery">어두운 미스터리와 몰입감</label>
-      <input type="radio" id="darkMystery" name="background" value="어두운 미스터리와 몰입감">
-      <label for="hopefulGrowth">희망적이고 도전적인 성장 이야기</label>
-      <input type="radio" id="hopefulGrowth" name="background" value="희망적이고 도전적인 성장 이야기">
+      <span>어떤 이야기 요소가 가장 끌리나요?</span>
+      <div>
+        <label for="newBeginnings">새로운 시작과 재도전</label>
+        <input type="radio" id="newBeginnings" name="mood" value="새로운 시작과 재도전" checked>
+        <label for="challengeAndAdventure">도전과 모험의 스토리</label>
+        <input type="radio" id="challengeAndAdventure" name="mood" value="도전과 모험의 스토리">
+        <label for="fateAndChoice">운명과 선택의 갈림길</label>
+        <input type="radio" id="fateAndChoice" name="mood" value="운명과 선택의 갈림길">
+        <label for="extraordinaryInDailyLife">일상 속의 비일상적 사건</label>
+        <input type="radio" id="extraordinaryInDailyLife" name="mood" value="일상 속의 비일상적 사건">
+      </div>
     </div>
-  </div>
+    <br>
+    <div>
+      <span>선호하는 분위기나 서사 구조는?</span>
+      <div>
+        <label for="lightRomance">가볍고 유쾌한 로맨스 코미디</label>
+        <input type="radio" id="lightRomance" name="background" value="가볍고 유쾌한 로맨스 코미디" checked>
+        <label for="epicSaga">진지하고 웅장한 서사시</label>
+        <input type="radio" id="epicSaga" name="background" value="진지하고 웅장한 서사시">
+        <label for="darkMystery">어두운 미스터리와 몰입감</label>
+        <input type="radio" id="darkMystery" name="background" value="어두운 미스터리와 몰입감">
+        <label for="hopefulGrowth">희망적이고 도전적인 성장 이야기</label>
+        <input type="radio" id="hopefulGrowth" name="background" value="희망적이고 도전적인 성장 이야기">
+      </div>
+    </div>
 
+  </form>
+  <button type="reset">reset</button>
+  <button id="summit" onclick="summit()">제출</button>
+</div>
 
-
-
-</form>
-<button type="reset">reset</button>
-<button id="summit" onclick="summit()">제출</button>
 
 </body>
 </html>

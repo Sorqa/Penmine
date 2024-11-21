@@ -561,19 +561,25 @@ public class NovelController {
     @GetMapping("/saveOrGo/{ep_id}/{nv_id}")
     public String save(@PathVariable int ep_id, @PathVariable int nv_id) {
         int n = novelService.SaveAI(ep_id, nv_id);
-        log.info("결과: {}", n);
+
         return "redirect:/novel/episode/" + ep_id;  // 수정된 부분
     }
 
     @PostMapping("/anotherNovels")
     @ResponseBody
     public List<NovelVO> anotherNovels(@RequestParam String nickname, @RequestParam int nvid) {
-        log.info("nickname{}", nickname);
-        log.info("nvid{}",nvid);
+
         return novelService.anotherNovels(nickname,nvid);
     }
 
-
+    @PostMapping("/getNovels")
+    public String getNovels(@RequestBody Map<String, List<Integer>> request,Model model){
+        List<Integer> novelNumbers = request.get("novelIds");
+        System.out.println("받은 소설 번호: " + novelNumbers);
+        List<NovelVO> list = novelService.getNovels(novelNumbers);
+        model.addAttribute("list", list);
+        return "novel/novelContainer";
+    }
 
 
 }

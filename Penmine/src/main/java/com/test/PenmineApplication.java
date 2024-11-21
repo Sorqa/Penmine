@@ -45,8 +45,7 @@ public class PenmineApplication {
 
     @Bean
     SimpleVectorStore simpleVectorStore(EmbeddingModel embeddingModel) {  // EmbeddingModel:문서의 벡터화
-        SimpleVectorStore simpleVectorStore =new SimpleVectorStore(embeddingModel);
-
+        SimpleVectorStore simpleVectorStore = new SimpleVectorStore(embeddingModel);
         File vectorStoreFile = new File(vectorStorePath);
 
 

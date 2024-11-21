@@ -1034,4 +1034,11 @@ public class NovelDAO {
     }
 
 
+    public List<NovelVO> getNovels(List<Integer> novelNumbers) {
+        List<NovelVO> list = novelMapper.getNovelsByids(novelNumbers);
+        for(NovelVO novelVO : list){
+            novelVO.setIsSubscribed(0);
+        }
+        return list;
+    }
 }

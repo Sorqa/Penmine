@@ -64,6 +64,7 @@ public class TasteController {
                 .trim();
     }
 
+    /*
     @PostMapping("/Answer")
     @ResponseBody
     public List<String> answer(@RequestBody Question question) {
@@ -89,16 +90,16 @@ public class TasteController {
 
 
 
-        /*
+
         // 검색 쿼리 구성
         String searchQuery = String.format(
                 "genre: %s^3 (tags: %s OR tags: %s OR tags: %s) \" +\n" +
                         "                \"(description: %s OR description: %s OR description: %s) \" +\n" +
                         "                \"(content: %s OR content: %s OR content: %s)",
                 genre, characterTrait, theme, tone, characterTrait, theme, tone, characterTrait, theme, tone
-        );-*/
+        );
         String searchQuery = String.format(
-                "genre : %s",
+                "%s 인 장르",
                 genre
         );
 
@@ -125,50 +126,104 @@ public class TasteController {
         System.out.println(idQuery);
 // ID를 기반으로 검색 범위 제한
         String secondSearchQuery = String.format(
-                "id: (%s)^5 AND genre: %s^3 AND %s,%s,%s",
+                "id: (%s)^5 인것 중에서 genre: %s 그리고 %s,%s,%s 이 content,title,tags,description 에 포함된것",
                 idQuery, genre, characterTrait, theme, tone
-
         );
-
-// 두 번째 검색 실행
+//"id: (%s)^5 인것 중에서 %s 장르를 기반으로 하고, %s 주인공이 등장하며, %s 이야기가 중심입니다. 또한, 전체적인 분위기는 %s입니다.
+// id: (%s)^5 인것 중에서 genre: %s^3 AND %s,%s,%s
         List<Document> secondSimilarDocuments = vectorStore
                 .similaritySearch(SearchRequest.query(secondSearchQuery).withTopK(6));
 
 
-        /*
+
         // similaritySearch 실행
         List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));*/
+                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));
 
         List<String> contentList = secondSimilarDocuments.stream()
                 .map(Document::getContent)
                 .toList();
         return contentList;
     }
-
+*/
 
 
     @PostMapping("/Recommend")
     @ResponseBody
     public Answer recommend(@RequestBody Question question) {
-        //String processedQuestion = preprocessQuestion(question.question());
+        // 요청에서 question 데이터 추출 및 파싱
+        String questionJson =  question.question();
 
+        // JSON 문자열을 Map으로 변환
+        ObjectMapper objectMapper = new ObjectMapper();
+        Map<String, String> questionCriteria;
+        try {
+            questionCriteria = objectMapper.readValue(questionJson, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            log.error("JSON 파싱 오류", e);
+            return new Answer("JSON 파싱 오류"+e);
+        }
+
+        // 추출한 기준값으로 검색 쿼리 생성
+        String genre = questionCriteria.getOrDefault("genre", "");
+        String characterTrait = questionCriteria.getOrDefault("character_trait", "");
+        String theme = questionCriteria.getOrDefault("theme", "");
+        String tone = questionCriteria.getOrDefault("tone", "");
+
+        // 검색 쿼리 구성
+        String searchQuery = String.format(
+                "%s 인 장르",
+                genre
+        );
+
+// similaritySearch 실행
         List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(question.question()).withTopK(4));
-
-        List<String> contentList = similarDocuments.stream()
+                .similaritySearch(SearchRequest.query(searchQuery).withTopK(20));
+        System.out.println(similarDocuments);
+// 첫 번째 검색 결과의 ID를 추출
+        List<String> documentContents = similarDocuments.stream()
                 .map(Document::getContent)
                 .toList();
 
-        System.out.println("전송할 문서들: " + contentList);
+        List<List<String>> ids =new ArrayList<>();
+        for (String contents : documentContents) {
+            List<String> idList = tasteService.findId(contents);
+            ids.add(idList);
+        }
+        List<String> flatIdList = new ArrayList<>();
+        for (List<String> idSubList : ids) {
+            flatIdList.addAll(idSubList);
+        }
 
+        String idQuery = flatIdList.isEmpty() ? "NO_ID" : String.join(" OR ", flatIdList);
+        System.out.println(idQuery);
+// ID를 기반으로 검색 범위 제한
+        String secondSearchQuery = String.format(
+                "id: (%s)^5 인것 중에서 genre: %s 그리고 %s,%s,%s 이 content,title,tags,description 에 포함된것",
+                idQuery, genre, characterTrait, theme, tone
+        );
+//"id: (%s)^5 인것 중에서 %s 장르를 기반으로 하고, %s 주인공이 등장하며, %s 이야기가 중심입니다. 또한, 전체적인 분위기는 %s입니다.
+// id: (%s)^5 인것 중에서 genre: %s^3 AND %s,%s,%s
+        List<Document> secondSimilarDocuments = vectorStore
+                .similaritySearch(SearchRequest.query(secondSearchQuery).withTopK(6));
+
+        List<String> contentList = secondSimilarDocuments.stream()
+                .map(Document::getContent)
+                .toList();
+
+
+        String aiSearchQuery = String.format(
+                "%s 장르를 기반으로 하고, %s 주인공이 등장하며, %s 이야기가 중심입니다. 또한, 전체적인 분위기는 %s입니다.",
+                genre, characterTrait, theme, tone
+        );
+        Question question1 = new Question(aiSearchQuery);
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            String jsonPayload = objectMapper.writeValueAsString(
+            ObjectMapper objectMapper2 = new ObjectMapper();
+            String jsonPayload = objectMapper2.writeValueAsString(
                     aiClient.prompt()
                             .user(userSpec -> userSpec
                                     .text(ragPromptTemplate)
-                                    .param("input", question.question())
+                                    .param("input", question1)
                                     .param("documents", String.join("\n", contentList)))
             );
             System.out.println("JSON Payload: " + jsonPayload);
@@ -196,13 +251,13 @@ public class TasteController {
             e.printStackTrace();
         }*/
 		/*
-		JSON Payload: {"userText":"You are a librarian, recommending to users about novels included in the document set.\r\nUse the information in the Documents section to provide answers to 1 correct novel's number. If unsure or if there is an answer\r\nNot found in the Docs section, just state that you don't know the answer.\r\n\r\nQUESTION:\r\n{input}\r\n\r\nDOCUMENTS:\r\n{documents}","systemText":"","chatOptions":{"streamUsage":false,"model":"gpt-4o-mini","temperature":0.7},"media":[],"functionNames":[],"functionCallbacks":[],"messages":[],"userParams":{"input":"주인공의 성격은 사랑스러운 중요하게 생각하는 요소는 캐릭터 분위기는 밝고 유쾌한 배경은 판타지 선호하는 소재나 주제는 사랑 입니다.","documents":"비교해서 눈에 띄게 매력적인 한 남자의 옆모습이 보인다. \n\n장르: 드라마 \n\n태그: 추리물\n\n소설 번호: 105 \n\n소설 제목: 사내 복지는 악령 퇴치부터 시작합니다 \n\n소설 소개: 호랑이띠 신입 사원 X 토끼띠 도련님 과장귀신 때려잡는 통쾌한 오피스 액션 퇴마물!\"이상한 \n\n일을 겪고 있는 사원들을 찾아서최대한 해결해 주시면 좋겠습니다.\" \n\n소설 내용: 아무 문제 없이 평탄히 흐르던 고정석의 인생이 이상한 길로 흐르기 시작한 것은 퇴근길 차안\n\n에서였다. \n\n장르: 드라마 \n\n태그: 악령, 액션, 퇴마\n\n소설 번호: 106 \n\n소설 제목: 서비스 음료, 나왔습니다 \n\n소설 소개: 하루아침에 기자에서 백수가 된 우미에게, 삼촌은 짧은 메시지를 남기고 하와이로 떠나버렸다\n\n. 문제는, 형사였던 아버지를 닮아 뼛속까지 현장체질인 우미에게 카페생활은 몹시 지루하다는 것. \n\n소설 내용: 드르르륵.오전 9시.세계 각지의 아름다운 풍경 사진들이 곳곳에 걸려 있는 조용한 카페에 적\n\n막을 깨는 핸드폰 진동음이 울려 퍼졌다.원목 테이블 위에서 하염없이 떨고 있는 휴대폰의 주인은 이 카\n\n페의 만녀 알바생 '도우미'.그녀는 지금 테이블 바로 앞 2인용 소파 위에 몸을 구긴채 잠들어 있었다.웨이\n\n브 진 긴 머리를 하나로 질끈 올려 묶었던 머리는 어느 새 힘없이 축 늘어져 모로 누워있는 그녀의 뺨을 반\n\n쯤 뒤덮고 있었다.겨우 한 시간 반이었다.40시간을 넘게 마와리를 돌며, 기삿거리를 찾아 보고한 뒤 기절\n\n한듯 잠이 든 시각.\n소설 제목: 경영은 됐고 돈만 쓰고 싶습니다 \n\n소설 소개: 빛나는 재능을 지닌 작가.갑자기 닥친 병으로 죽게 되었는데.그에게 찾아온 기상천외한 기회\n\n.내가 재벌 3세로 다시 태어났다고?게다가 의무는 없고 권리만 있는 차남으로! \n\n소설 내용: 서른다섯.결코 어리지 않은 나이.친구들은 하나둘 자리를 잡아 가는 이때....젠장,나는 고등학\n\n교 급식실에서 알바를 하고 있다.\"허억.허어억.\"더워서 그런가.매일 오르는 언덕이 유난히 가파르게 느껴\n\n졌다. \n\n장르: 현대판타지 \n\n태그: 경영/기업, 환생, 재벌\n\n소설 번호: 44 \n\n소설 제목: 괴담에 떨어져도 출근을 해야 하는구나 \n\n소설 소개: 소중한 연차까지 내고 갈 정도로 좋아하던 '어떤 현대판타지' 팝업 이벤트.그리고 그날, 그 현\n\n판 속으로 빙의당했다.무려 유명 대기업에 막 취직한 신입사원으로!집에 보내주세요, 제발.※특이사항 : \n\n장르가 괴담임. \n\n소설 내용: 달칵,달칵.클릭이 끝났다.외계인 상점이 장바구니에 담은 품폭들을 일목요연하게 보여주었다\n\n.내가 구매할 건..그렇다 나는 효과 뻥튀기 물약과 할인 품목을 구매했다.이유는 간단했다.'나머지를 못 \n\n씁니다.....'흡혈 무기? 듣기야 멋있다. 하지만 전제가 있다.귀신에게 칼 들고 달려들어야 한단 거지...'쫄\n\n보가 그런 멍청한 짓 하면 죽어...' \n\n장르: 현대판타지 \n\n태그: 회사원, 고인물, 착각, 미스테리\n\n소설 번호: 45 \n\n소설 제목: 국정원 요원 천재배우로 환생 \n\n소설 소개: 배우를 꿈꾸던 국정원 요원.\n삼류 무공서 하나 사서 익힌 비루한 삶을 살았지만, 그래도 무공을 사랑했다. 당연히 누구보다 열심히 무\n\n공을 익혔다.주변에선 그깟 삼류 무공 익혀서 어디 쓸 것이냐며,포기하고 주제에 맞게 살라고 하였지만 \n\n조금도 신경쓰지 않았다.애초에 어디에 쓰기 위해서 익히는 게 아니었다.무강은 그저 기억도 흐릿한 어린 \n\n시절, 우연히 보았던 이름 모를 고수가 보여주었던 무공을 따라 하고 싶었다.그 아름다움을, 그 강렬한 무\n\n공의 전율을 자신의 손과 몸으로 직접 펼쳐 보이고 싶었다. \n\n장르: 무협 \n\n태그: 퓨전, 남궁, 명문세가\n\n소설 번호: 60 \n\n소설 제목: 남궁세가 천재 외손자 \n\n소설 소개: 멸문지화라는 재앙.그 재앙 앞에서 열 살 하현은 어머니의 유언에 따라 외가인 남궁세가로 도\n\n망친다.그리고 그곳에서 펼쳐지는 그의 천재적인 재능. \n\n소설 내용: 어두운 밤. 두 모자가 손을 잡고 숲길을 뛰어가고 있었다.누군가 그 모습을 본다면 야밤에 무\n\n슨 산책이냐고 할 수도 있겠지만, 그들의 급박한 표정을 보고, 몰아치는 숨소리를 듣는다면 그 누구라도 \n\n그런 태평한 상황이 아니라는 것을 알 수 있을 정도였다.\"하악-하악- 하현아.다리를 움직여라. 조금만 더 \n\n가면 된다!:\"네...!어머니!\"사실 말이 좋아 뛰어가는 것이지, 실상은 앞서 달리는 여인이 그녀의 아들을 \n\n거의 끌고 가는 것이나 다름없었다.그녀가 펼치는 신법으로 보아 나름대로 상승의 무공을 익힌 듯 보였지\n꽃처럼 화려하고 고운, 그야말로 공주님 같은 차림새로, '그 \n\n애'는 내 앞에 있다.나는 벌떡 몸을 일으켰다.\"뭐야?\"\"쟤 왜 저래?\"사방에 경악한 신음이 울린다.저 애와 \n\n지금 나는 그림으로 그린 것처럼 대조적이다. \n\n장르: 로맨스판타지 \n\n태그: 회귀물, 복수물, 운명\n\n소설 번호: 100 \n\n소설 제목: 만 년 만에 귀환한 플레이어 \n\n소설 소개: 어느 날, 갑작스럽게 지옥으로 떨어졌다.가진 것은살고 싶다는 갈망과 포식의 권능뿐.일천의 \n\n지옥부터 구천의 지옥까지.수만, 수십만의 악마를 잡아먹었고. \n\n소설 내용: 구천지옥. 가장 강력한 악마들만이 모여있다는 아홉번째 지옥.끊임없이 타오르는 불길, 뒤틀\n\n린 대지와 핏빛으로 물든 하늘. 그 속에서 구천지옥의 악마들은 영원히 이어지는 싸움을 반복하고 있었다\n\n. 누가 최강인지 가리는 싸움이 아니었다. 그것은 이미 지난 만년동안의 전투로 정해져 있었으니까. 구천\n\n지옥의 중심, 황량한 대지에 이질적인 성 하나가 오롯이 존재했다.모든 악마들의 정점. 7개의 세력으로 \n\n나눠졌던 지옥을 통일시킨 마왕이 머물고 있는 장소.거대한 왕좌 \n\n장르: 판타지 \n\n태그: 하렘, 귀환, 차원이동\n\n소설 번호: 101 \n\n소설 제목: 루시드 드림 \n\n소설 소개: “우리가 어른이 될 수 있을까?”어른들이 잠든 세계, 멈추어 버린 오늘모두가 두려웠지만 아무\n\n도 뒷걸음질 치지 않았다 \n\n소설 내용: 정말 미쳐 버릴 것 같아. 엄마는 대체 어디다 정신을 두고 사는 거야? 오늘은 가스레인지에 냄\n\n비를 올려놓고 잠든 거 있지?"},"systemParams":{},"advisors":[{"name":"CallAroundAdvisor","order":2147483647},{"name":"StreamAroundAdvisor","order":2147483647},{"name":"CallAroundAdvisor","order":2147483647},{"name":"StreamAroundAdvisor","order":2147483647}],"advisorParams":{},"toolContext":{}}
+		JSON Payload: {"userText":"You are a librarian, recommending to users about novels included in the document set.\r\nUse the information in the Documents section to provide answers to 3 correct novel's id. If unsure or if there is an answer\r\nNot found in the Docs section, just state that you don't know the answer.\r\n\r\nQUESTION:\r\n{input}\r\n\r\nDOCUMENTS:\r\n{documents}","systemText":"","chatOptions":{"streamUsage":false,"model":"gpt-4o-mini","temperature":0.7},"media":[],"functionNames":[],"functionCallbacks":[],"messages":[],"userParams":{"input":{"question":"역사적 배경의 중세 장르를 기반으로 하고, 목표 지향적 노력 주인공이 등장하며, 새로운 시작과 재도전 이야기가 중심입니다. 또한, 전체적인 분위기는 가볍고 유쾌한 로맨스 코미디입니다."},"documents":"각 소설은 소설 번호,소설 제목, 소설 소개, 소설 내용, 장르, 태그로 이루어져 있습니다.\n\n{ \n\n\"id\": 1, \n\n\"title\": \"전지적 독자 시점지적 독자 시점\", \n\n\"description\": \"[오직 나만이, 이 세계의 결말을 알고 있다.]무려 3149편에 달하는 장편 판타지 소설, \n\n'멸망한 세계에서 살아남는 세 가지 방법'이 현실이 되어버렸다.그리고 그 작품을 완독한 이는 단 한 명뿐\n\n이었다.\", \n\n\"content\": \"그러다가 스마트폰 속으로 들어가겠어요이현준은 자신의 귀를 의심하며 이어폰을 뺐다그의 \n\n이름은 비형유상아,김독자,그리고...\", \n\n\"genre\": \"현대판타지\", \n\n\"tags\": [\"회귀\", \"아포칼립스\", \"구원튀\"] \n\n}\n\n{ \n\n\"id\": 2, \n\n\"title\": \"악녀는 두 번 산다\", \n\n\"description\": \"이미 기울어진 세력 판도를 뒤집고 도탄에 빠진 제국을 구할 계책은 없다.그러나 방법은 \n\n있다.모든 것이 잘못되기 이전으로 시간을 돌리는 것.피의 눈물과 함께 그녀는 자신의 몸을 바쳐 고대마\n\n법으로 시간을 돌린다.이번에는, 실패하지 않으리라.\", \n\n\"content\": \"\\\"이 천하의 악독하고 잔인한 년!\\\"필리스 백작 부인이 고래고래 고함을 지르며 울부짖었\n\n다.로산 후작 아르티제아는 양팔이 잡힌 채 질질 끌려가면서 그 소리를 들었다.\", \n\n\"genre\": \"로맨스판타지\", \n\n\"tags\": [\"로맨스 판타지\", \"회귀\", \"정치\"] \n\n}\n\n{ \n\n\"id\": 3, \n\n\"title\": \"공포 게임 속 민폐캐가 살아남는 방법\", \n\n\"description\": \"하필이면 공포게임의 민폐캐로 환생했다.내 목표는 하나.폐호텔에 사는 악마들을 피해 \n\n탈출 게이트를 찾아야 하는데…….“누, 누나…… 괴물이 나타났대요.\n그리고 누가 범인인지 수수께끼가 깊어져만 가는 가운데, 응접실에 놓여 \n\n있던 열 개의 병정 인형이 사람들의 죽음에 맞춰 하나씩 사라지기 시작한다.\", \n\n\"genre\": \"추리\", \n\n\"tags\": [\"아무도\", \"무인도\"] \n\n}\n\n{ \n\n\"id\": 66, \n\n\"title\": \"기린의 날개\", \n\n\"description\": \"어느 늦가을 밤, 도쿄 한복판에 있는 니혼바시 다리에서 중년 남자가 가슴을 칼에 찔린 \n\n채 경찰에게 발견된다. 사건 현장은 다리에서 한 블록 떨어진 지하도.\", \n\n\"content\": \"그 남자가 나혼바시 파출소 앞을 지나간 시각은 밤 9시가 되어 갈 무렵이었다. 방금 파출소\n\n에서 나와 주위를 둘러보던 순경이 남자의 뒷모습을 목격했다.일찍도 취했네.순경은 그렇게 생각했다. 남\n\n자의 걸음걸이가 불안했던 탓이다. 뒷모습이라 나이를 가늠하기는 힘들었지만 헤어스타일등으로 보아 오\n\n십 대 초반쯤이겠다고 짐작했다. 중키에 살이 적당히 찐 남자는 그래도 차림새가 반듯했고. 짙은 양복이 \n\n고급스러워 보이기까지 했다. 굳이 불러 세워서 주위를 줄 필요까지는 없겠군.순경은 그렇게 판단했다.남\n\n자는 몸을 좌우로 흔들며 다리를 향해 나아갔다. 남자 앞에 놓인 다리는 메이지 44년. 그러니까 1911년\n\n에 세워진 국가 중요 문화재. 니혼바시 다리다.이윽고 남자는 다리를 건너기 시작했다. 미쓰코시 백화점 \n\n니혼바시점 쪽으로 가려는 것으로 보였다.\", \n\n\"genre\": \"추리\", \n\n\"tags\": [\"살인\"] \n\n}\n\n{ \n\n\"id\": 67, \n\n\"title\": \"눈에 갇힌 외딴 산장에서\", \n\n\"description\": \"이른 봄, 산중에 있는 펜션에 일곱 명의 남녀가 모인다. 이들은 극단 ‘수호’에서 새로 공연\n\"genre\": \"로맨스\", \n\n\"tags\": [\"현대로맨스\", \"학원물\", \"외국인남/혼혈\", \"라이벌/앙숙\"] \n\n}\n\n{ \n\n\"id\": 78, \n\n\"title\": \"막장 비서\", \n\n\"description\": \"반드시 해내야 할 겁니다. 제이미디어에 계속 남고 싶다면.”모시던 보스가 잘리고, 새로\n\n운 대표 놈이 나타났다.자신을 엿 먹이는데, 최선을 다하는 그를 보며 다연은 생각했다.더 악착 같이 살아 \n\n남아야겠다고.\", \n\n\"content\": \"“반드시 해내야 할 겁니다. 제이미디어에 계속 남고 싶다면.”모시던 보스가 잘리고, 새로운 \n\n대표 놈이 나타났다.자신을 엿 먹이는데, 최선을 다하는 그를 보며 다연은 생각했다.더 악착 같이 살아 남\n\n아야겠다고.그런데 이 남자, 진짜 미치기라도 한 걸까.그녀가 사는 집을 멋대로 사버리더니, 퇴근도 없는 \n\n동거 생활을 제안한다.“왜, 왜 이러세요. 대표님….”눈꺼풀을 지그시 내린 승조가 느릿한 손길로 그녀의 \n\n아랫 입술을 문질렀다.그의 손가락 끝에서 뭉개지는 입술 위로 야릇한 감각이 번져갔다.“그 때 말하지 않\n\n았나? 몇 배로 돌려받을 거라고.”느른하게 말을 뱉고는 고개를 내려 그녀의 입술을 베어 물었다.앙증맞은 \n\n입술이 단숨에 빨려 들어간다.다연을 쫓아내려고 혈안이던 승조는 이제 그녀를 갖고 싶어 안달이 났다.과\n\n연 그들의 만남은 악연일까, 인연일까.\", \n\n\"genre\": \"로맨스\", \n\n\"tags\": [\"현대로맨스\", \"사내연애\", \"오피스물\", \"트라우마\"] \n\n}\n\n{ \n\n\"id\": 79, \n\n\"title\": \"검신급 공무원의 회귀\", \n\n\"description\": \"검신(劍神) 안수호.인류 최고의 검사 플레이어는 놀랍게도 대한헌터협회 소속 공무원 헌\n그런데 죽은 줄 알았던 청명이 개\n\n방의 어린 거지로 다시 태어난다.\", \n\n\"genre\": \"무협\", \n\n\"tags\": [\"환생\", \"검존\", \"매화\", \"무협\", \"천마\"] \n\n}\n\n{ \n\n\"id\": 9, \n\n\"title\": \"인소의 법칙\", \n\n\"description\": \"인터넷 소설 읽기가 취미였던 평범한 학생 함단이.학교에는 그 이름도 무시무시한 사대\n\n천왕이 나타났다!하루아침에 소설처럼 뒤바뀐 세계,그리고 함단이의 역할은 다름 아닌 여주인공 소꿉친\n\n구 1.\\\"난 그냥 평범하게 살고 싶은데, 다들 나한테 왜 이러는 거야!\\\"강렬한 개성의 사대천왕과 여주\n\n인공으로 인해 갈수록 꼬여가는 그녀의 일상,과연 그 결말은?\", \n\n\"content\": \"조금 진부하겠지만 일단 자기소개로 시작해 보고자 한다. 내 이름은 함단이, 나이는 열일곱 \n\n살이고 이제 고등학교 입학을 불과 열흘 앞두고 있다\", \n\n\"genre\": \"로맨스판타지\", \n\n\"tags\": [\"학원\", \"책빙의\", \"성장\", \"로판\"] \n\n}\n\n{ \n\n\"id\": 10, \n\n\"title\": \"나 혼자만 레벨업\", \n\n\"description\": \"재능 없는 만년 E급 헌터, 성진우.기이한 던전에서 죽음을 목전에 두지만위기는 언제나 \n\n기회와 함께 찾아오는 법![플레이어가 되실 자격을 획득하셨습니다.]\\\"플레이어? 내가 레벨업을 할 수 \n\n있다고?\\\"전 세계 헌터 중 유일무이, 전무후무시스템과 레벨업 능력을 각성한 진우.세상을 향해 자유를 \n\n선포한다!\", \n\n\"content\": \"[일일 퀘스트가 도착하였습니다.]젊은 여성의 명료한 목소리.절대 게임을 하는 것이 아니다. \n\n물론 꿈을 꾸는 것도 아니다.목소리는 분명 머릿속에서 울려 퍼졌다.\", \n\n\"genre\": \"현대판타지\", \n\n\"tags\": [\"현대 판타지\", \"액션\", \"헌터\"] \n\n}\n\n{\n역사에 길이길이 남을 슈퍼스타가 되리라!\", \n\n\"content\": \"그는 이름도 없는 엑스트역을 전전하다 죽었다.사고였는지 자살이었는지는 모른다.그건 아\n\n주 오래된 기억이기 때문이다.\", \n\n\"genre\": \"현대판타지\", \n\n\"tags\": [\"현대 판타지\", \"환생\", \"연예계\", \"배우\"] \n\n}\n\n{ \n\n\"id\": 14, \n\n\"title\": \"의원, 다시 살다\", \n\n\"description\": \"고아였지만 지독한 노력 끝에 외과 의사가 된 진천희. 그런 그가 봉사활동을 하러 간 곳\n\n에서 내전으로 총을 맞고 일어나보니 자신이 읽던 소설,지존천마 속 무림 세계로 빙의 했다. 강호제일신\n\n의가 되는 그의 일대기\", \n\n\"content\": \"몸이 으스러질 것 같았다.목이 바싹 탔다.온몽은 두드려 맞은 것처럼 쑤시고 힘이 하나도 없\n\n었다.\", \n\n\"genre\": \"무협\", \n\n\"tags\": [] \n\n}\n\n{ \n\n\"id\": 15, \n\n\"title\": \"악인들의 대사형\", \n\n\"description\": \"무림제일고수, 무림절대악인, 무림제일공포 혈풍사자.어느 날 갑자기 그들에게 생긴 여\n\n덟 살 사형 검우빈.“사형, 저희가 사랑하는 거 아시죠?”다섯 사제가 펼치는 유쾌한 무림 이야기.\", \n\n\"content\": \"__단오절까지 검봉산 정상에 있는 향로에 불을 붙여라. 늦으면 안 된다. 절대!탁! 탁!부싯돌 \n\n카드손에서 흐른 피가 부싯돌을 적셔서 불꽃이 제대로 튀지 않아다.\", \n\n\"genre\": \"무협\", \n\n\"tags\": [] \n\n}\n\n{ \n\n\"id\": 16, \n\n\"title\": \"악역 소녀는 사랑받기가 부끄러워요\", \n\n\"description\": \"여중인공'로렛타'를 괴롭히고 철저히 단죄당하는 악랄한 노예상인의 딸.\\\"멜로디\\\"\", \n\n\"content\": \"왜\", \n\n\"genre\": \"로맨스판타지\", \n\n\"tags\": [] \n\n}\n\n{ \n\n\"id\": 17, \n\n\"title\": \"검술명가 막내아들\", \n\n\"description\": \"진 룬칸델.\n\"tags\": [\"게임\", \"복수\"] \n\n}\n\n{ \n\n\"id\": 86, \n\n\"title\": \"룬의 아이들\", \n\n\"description\": \"소년이여, 반드시 살아남아라!삼촌에게 가문이 멸망당한 후소년 보리스에게 남은 것은 \n\n가문의 검 “윈터러” 뿐이었다.하지만 그 보물이 또 다른 위기의 원인이 될 줄이야.\", \n\n\"content\": \"겨울을 지내는 새여.그것도 아주 길고 긴.끝나지 않는 겨울이지도 모른다.\", \n\n\"genre\": \"판타지\", \n\n\"tags\": [\"정통\"] \n\n}\n\n{ \n\n\"id\": 87, \n\n\"title\": \"동천 만물수리점\", \n\n\"description\": \"'동천 만물수리점' 10년 후자라지 않는 해명과 달리 소년에서 청년이 된 수호.'동천 만물\n\n수리점'에서 아르바이트 겸 일을 시작한 지 어언 2년.\", \n\n\"content\": \"눈을 떴을 때, 어쩐지 기분이 좋았다. 오랫동안 골치 아팠던 문제가 사라진 느낌이었다.몸도 \n\n마음도 홀가분했다.밤새 잘 잔 모양이었다.아니 주위가 꽤 환한 것이 너무 오래 잤나 싶기도 했다. 유리로 \n\n만든 뭑가가 깨지는ㄴ 그 시끄러운 소리만 아이넜으면 더 잘잤을지도 몰랐다. 그러고 보니 뭐가 깨진 걸\n\n까. 바로 옆이었던 것 같은데.확인 하려고 모응 일으켰지만 양손과 양발에서 저항이 느꼈졌다.\", \n\n\"genre\": \"드라마\", \n\n\"tags\": [\"만물수리점\"] \n\n}\n\n{ \n\n\"id\": 88, \n\n\"title\": \"능력 있는 한의사가 다 고침\", \n\n\"description\": \"한국 최고의 대학병원 인턴 한의사 선이준.아버지의 유품인 안경을 쓰고 난 후.'설마, 지\n\n금 미래의 차트 내용을 보고 있는 건가……?'어느 날부터 눈에 보일 리 없는 것들이 보이기 시작했다.\", \n\n\"content\": \"\\\"으으...뭐야...?\\\"밖에서 들리는 요란한 소리에 실눈을 떴다.방안은 칠흑 같은 어둠에 잠\n\n겨 있다.나는 졸린 눈을 비비며 상체를 일으켰다."},"systemParams":{},"advisors":[{"name":"CallAroundAdvisor","order":2147483647},{"name":"StreamAroundAdvisor","order":2147483647},{"name":"CallAroundAdvisor","order":2147483647},{"name":"StreamAroundAdvisor","order":2147483647}],"advisorParams":{},"toolContext":{}}
 		 */
 
         String answer = aiClient.prompt()
                 .user(userSpec -> userSpec
                         .text(ragPromptTemplate)
-                        .param("input", question.question())
+                        .param("input", question1)
                         .param("documents", String.join("\n", contentList)))
                 .call()
                 .content();

@@ -1026,4 +1026,7 @@ public class NovelService {
     }
 
 
+    public List<NovelVO> getNovels(List<Integer> novelNumbers) {
+        return novelDAO.getNovels(novelNumbers);
+    }
 }

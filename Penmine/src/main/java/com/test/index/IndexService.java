@@ -78,6 +78,7 @@ public class IndexService {
         return list;
     }
 
+    //나중에 확인할 것, 지우기도
     private List<Integer> sumviewRecommend(int no) {
         List<Integer> list1 = viewRecommend(no);
         List<Integer> list2 = viewRecommend2(no);
@@ -85,7 +86,8 @@ public class IndexService {
         log.info(list1.toString());
         List<Integer> viewnvid = indexDAO.getViewNvlistByno(no);
         log.info(viewnvid.toString());
-        list1.retainAll(viewnvid);
+        list1.retainAll(viewnvid); //제대로 안지움
+        log.info(list1.toString());
         // 리스트의 최대 크기를 20으로 제한
         if (list1.size() > 20) {
             list1 = list1.subList(0, 20); // 첫 20개만 유지
