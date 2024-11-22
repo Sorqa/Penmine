@@ -77,7 +77,12 @@
 </head>
 <body>
 <header class="sub-header" id="sub-header">
-
+    <a href="/index"><button style="border: none; background-color: transparent;">
+        <img src="/img/logo/logo.png" alt="Logo">
+    </button></a>
+    <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
+    <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
+    <a th:href="@{/novel/list}"><button>소설 목록</button></a>
 </header>
 <main th:object="${nv}">
 
@@ -176,12 +181,7 @@
         </table>
     </div>
 
-    <p>
-        <a href="/" th:href="@{/}"><button>홈페이지</button></a>
-        <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
-        <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
-        <a th:href="@{/novel/list}"><button>소설 목록</button></a>
-    </p>
+
 </main>
 <footer>
     <a th:href="|/novel/episode/${b}|">

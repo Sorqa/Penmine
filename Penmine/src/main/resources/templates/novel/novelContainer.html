@@ -5,42 +5,24 @@
     <meta charset="UTF-8">
     <title>컨테이너</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="/css/novelContainer.css">
+    <!--<link rel="stylesheet" href="/css/novelContainer.css">-->
+    <link rel="stylesheet" href="/css/novelList.css">
 </head>
 <body>
 <div th:fragment="novelContainer" class="novel-container"> <!-- novel-container 클래스 추가 -->
-    <div class="novel-card" th:each="nv:${list}">
-        <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
-        <div class="novel-title">
-            <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
-        </div>
-        <div class="novel-author">[[${nv.nickname}]]</div>
-        <div class="stats">
-            <div>
-                <button class="icon-button subscribe-btn"
-                        th:data-id="${nv.nv_id}"
-                        th:data-subscribed="${nv.isSubscribed}">
-                    <i th:classappend="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
-                </button>
-                <span class="count" th:text="${nv.subscribeCount}"></span>
+    <div class="novel-card" th:each="nv:${list}" >
+        <a href="#" th:onclick="loadSummary('[[${nv.nv_id}]]')">
+            <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+            <div class="novel-title">
+                [[${nv.nv_title}]]
             </div>
-            <div>
-                <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
-                <span class="count" th:text="${nv.totalViews}"></span>
+            <div class="stats">
+                <div>
+                    <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
+                    <span class="count" th:text="${nv.totalViews}"></span>
+                </div>
             </div>
-            <div>
-                <i class="far fa-heart icon-button"></i> <!-- 빈 하트 아이콘 -->
-                <span class="count" th:text="${nv.likeCount}"></span>
-            </div>
-            <div>
-                <i class="far fa-comment icon-button"></i> <!-- 빈 댓글 아이콘 -->
-                <span class="count" th:text="${nv.commentCount}"></span>
-            </div>
-            <div>
-                <i class="fa-regular fa-thumbs-up icon-button"></i> <!--빈 엄지첫 아이콘-->
-                <span class="count" th:text="${nv.totalRating}"></span>
-            </div>
-        </div>
+        </a>
     </div>
 </div>
 

@@ -1,0 +1,154 @@
+.novel {
+    position: relative;
+    width: 520px;
+    height: 451px;
+    background-color: #fafaf5;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 2px solid #e6e6e6;
+}
+
+.novel .text-wrapper {
+    width: 100%;
+    top: 52px;
+    left: 17px;
+    font-weight: 400;
+    color: #6d6d6d;
+    font-size: 16px;
+    line-height: 24px;
+    position: absolute;
+    white-space: nowrap;
+    display: flex;                /* flexbox 사용 */
+    flex-wrap: wrap;            /* 여러 줄로 자동 줄바꿈 */
+    gap: 10px;                  /* 태그 간의 간격 설정 */
+    z-index: 1;                 /* 다른 요소 위에 보이도록 설정 */
+    overflow: hidden;           /* 넘치는 내용 숨김 */
+    max-height: 48px;          /* 최대 높이를 설정하여 넘치는 부분 숨김 */
+}
+
+.novel .description {
+    width: 480px;
+    top: 111px;
+    left: 17px;
+    font-weight: 400;
+    color: #000000;
+    font-size: 16px;
+    line-height: 20.8px;
+    position: absolute;
+}
+
+.novel .star {
+    position: absolute;
+    top: 10px;
+    left: 17px;
+}
+
+.novel hr {
+    position: absolute;
+    top: 365px;  /* description 바로 아래로 위치 조정 */
+
+    width: 100%;  /* 너비 조정 */
+}
+
+
+.novel .cover {
+    position: absolute;
+    width: 65px;                 /* 원형 이미지에 맞게 크기 조정 */
+    height: 65px;                /* 원형 이미지에 맞게 크기 조정 */
+    top: 378px;
+    left: 20px;
+    border-radius: 50%;          /* 원형으로 만들기 */
+    overflow: hidden;            /* 자식 요소가 부모를 넘지 않도록 설정 */
+}
+
+.novel .cover img {
+    width: 100%;                 /* 이미지 너비를 부모에 맞춤 */
+    height: auto;                /* 비율 유지 */
+}
+
+.novel .details {
+    position: absolute;
+    top: 385px;
+    left: 100px;
+}
+
+.novel .title {
+    font-weight: 600;
+    color: #000000;
+    font-size: 20px;
+    line-height: 26.0px;
+}
+
+.novel .author {
+    font-weight: 400;
+    color: #333;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.stats2 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    margin-top: 5px;
+}
+
+.stats2 div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.stats2 i {
+    font-size: 20px;
+    cursor: default;
+    color: #BCC6D0;
+}
+
+.stats2 .non-clickable-icon:hover {
+    color: #BCC6D0;
+}
+
+.stats2 .count {
+    color: #333;
+    font-size: 14px;
+}
+
+.tag {
+    display: inline-block;
+    background-color: #e0c5a3;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 14px;
+    color: #333;
+}
+
+.novel .close {
+    position: absolute;
+    top: 400px; /* cover와 details 아래에 위치 조정 */
+    right: 20px; /* 오른쪽 정렬 */
+    z-index: 2;
+}
+
+.novel .close a {
+    text-decoration: none; /* 링크 기본 스타일 제거 */
+    color: #333; /* 색상 설정 */
+    pointer-events: auto;
+}
+
+.novel .novel-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* 다른 요소 위에 배치 */
+    text-decoration: none;
+    color: inherit;
+    display: block; /* 클릭 영역을 블록으로 확장 */
+}
+.novel .novel-link .close {
+    pointer-events: none; /* 링크 내부의 close는 클릭 이벤트 무시 */
+}

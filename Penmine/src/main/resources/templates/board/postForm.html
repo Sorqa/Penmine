@@ -230,7 +230,6 @@
     <h2 style="text-align: center;">게시글폼</h2>
     <form id="PostForm" enctype="multipart/form-data" th:object="${post}">
         <div><label for="title">제목 </label><input type="text" id="title" name="title" value="제목"></div><br>
-        <input type="hidden" name="userno" th:value="${user.userno}"><br>
         게시판 카테고리
         <select name="b_category_id" id="b_category_id">
             <option value="1">자유 게시판</option>

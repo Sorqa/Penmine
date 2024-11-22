@@ -2,6 +2,17 @@ body {
     font-family: Arial, sans-serif;
 }
 
+header {
+    padding: 10px 0;
+    text-align: center;
+}
+header img{
+    max-width: 150px;
+    height: auto;
+    display: block;
+    margin: 0;
+}
+
 .novel-container {
     display: flex;
     flex-wrap: wrap;
@@ -19,10 +30,16 @@ body {
     transition: transform 0.2s;
     text-align: center;
     padding: 15px;
+    position: relative;
 }
 
 .novel-card:hover {
     transform: scale(1.05);
+}
+
+.novel-card a {
+    text-decoration: none; /* 링크 밑줄 제거 */
+    color: inherit; /* 부모 요소의 색상 상속 */
 }
 
 /*
@@ -50,18 +67,22 @@ body {
 }
 
 .stats {
+    position: absolute; /* 절대 위치로 설정 */
+    bottom: 5px; /* 카드 하단에서의 위치 조정 */
+    left: 0; /* 왼쪽 정렬 */
+    right: 0; /* 오른쪽 정렬 */
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    align-items: center;
-    margin-top: 10px;
+    justify-content: center; /* 중앙 정렬 */
+    gap: 10px; /* 간격 유지 */
+
+
 }
 
 .stats div {
     display: flex;
     align-items: center;
     gap: 5px;
+    top:40px;
 }
 
 .icon-button {
@@ -103,4 +124,26 @@ header > ul > li a {
     transition: color 0.3s; /* 색상 전환 효과 */
 }
 
+.book-preview-content {
+    position: fixed; /* 고정 위치 설정 */
+    top: 50%; /* 세로 중앙 */
+    left: 50%; /* 가로 중앙 */
+    transform: translate(-50%, -50%); /* 중앙 정렬을 위한 변환 */
+    z-index: 1000; /* 다른 요소들 위에 표시 */
+    background-color: white; /* 배경색 설정 (원하는 색으로 변경 가능) */
+    /*padding: 20px;  내부 여백 설정 */
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5); /* 그림자 효과 */
+    display: none; /* 초기에는 숨김 */
+    border-radius: 24px;
+}
 
+.overlay {
+    position: fixed; /* 화면에 고정 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* 반투명 검정색 */
+    z-index: 900; /* book-preview-content보다 아래 */
+    display: none; /* 기본적으로 숨김 */
+}

@@ -70,4 +70,6 @@ public interface BoardMapper {
     List<Post> getBestByTitileANDCont(String keyword);
 
     List<Post> getBestByCont(String keyword);
+
+    int getUsernoByEmail(String email);
 }

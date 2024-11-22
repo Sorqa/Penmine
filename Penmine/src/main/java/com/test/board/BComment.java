@@ -19,4 +19,5 @@ public class BComment {
     private int orderno;
     private String nickname;
     private int totalchild;
+    private int enabled;
 }

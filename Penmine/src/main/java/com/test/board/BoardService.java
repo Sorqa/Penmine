@@ -1,8 +1,13 @@
 package com.test.board;
 
 
+import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -18,8 +23,57 @@ public class BoardService {
     @Autowired
     private BoardDAO bdao;
 
+    public int getUserno() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null) {
+            Object principal = authentication.getPrincipal();
+
+            if (principal instanceof UserDetails) {
+                UserDetails userDetails = (UserDetails) principal;
+                String username = userDetails.getUsername();
+
+                // Fetch userno from the database using username
+                return bdao.getUserno(username);
+            }else if (principal instanceof OAuth2User) {
+                OAuth2User oAuth2User = (OAuth2User) principal;
+
+                // Retrieve user attributes
+                Map<String, Object> attributes = oAuth2User.getAttributes();
+                String email = null;
+
+                // Kakao email extraction
+                if (attributes.containsKey("kakao_account")) {
+                    Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
+                    email = (String) kakaoAccount.get("email");
+
+                    // Naver email extraction
+                } else if (attributes.containsKey("response")) {
+                    Map<String, Object> naverResponse = (Map<String, Object>) attributes.get("response");
+                    email = (String) naverResponse.get("email");
+
+                    // Google email extraction
+                } else if (attributes.containsKey("email")) {
+                    email = (String) attributes.get("email");
+                }
+
+                // Log the extracted email
+                log.info("이메일: " + email);
+
+                // Return user number by email
+                if (email != null) {
+                    return bdao.getUsernoByEmail(email);
+                }
+            }
+
+        }
+        // No authenticated user or userno found
+        return -1;
+    }
+
     public int addPost(Post p) {
         System.out.println(p);
+        p.setUserno(getUserno());
         int key = bdao.addPost(p);
         return key;
     }
@@ -140,6 +194,11 @@ public class BoardService {
     }
 
 
-
-
+    public UserVO getUserByno() {
+        int no = getUserno();
+        if(no != -1){
+            return bdao.getUserByno(no);
+        }
+        return null;
+    }
 }

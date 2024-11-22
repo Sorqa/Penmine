@@ -133,14 +133,7 @@ public class BoardController {
     }
 
     @GetMapping("/postForm")
-    public String postForm(HttpSession session,Model model, Post post) {
-        UserVO sessionUser = (UserVO) session.getAttribute("user");
-        if (sessionUser == null) {
-            model.addAttribute("alertMessage", "로그인이 필요한 서비스입니다.");
-            return "board/alertAndLogin";
-        }
-        model.addAttribute("user", sessionUser);
-        log.info("세션 확인"+session.getAttribute("user"));
+    public String postForm(Model model, Post post) {
         model.addAttribute("post", post);
         return "board/postForm";
     }
@@ -149,7 +142,6 @@ public class BoardController {
     @ResponseBody
     @Transactional
     public Map<String, Object> uppost(@ModelAttribute("post") Post post,
-                                      @RequestParam("userno") int userno,
                                       @RequestParam("title") String title,
                                       @RequestParam("postContent") String postContent,
                                       @RequestParam("b_category_id") int b_category_id) {
@@ -165,7 +157,6 @@ public class BoardController {
         java.util.Date date = new java.util.Date();
         java.sql.Date sqlDate = new java.sql.Date(date.getTime());
         po.setDate(sqlDate);
-        po.setUserno(userno);
         po.setB_category_id(b_category_id);
 
         int key = boardService.addPost(po);
@@ -186,7 +177,7 @@ public class BoardController {
                 .anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_MASTER"));
         Post post = boardService.getPostById(post_id);
         model.addAttribute("post", post);
-        UserVO sessionUser = (UserVO) session.getAttribute("user");
+        UserVO sessionUser = boardService.getUserByno();
 
         String clientIp = request.getRemoteAddr();
 

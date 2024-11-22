@@ -25,7 +25,7 @@
     <select id="getList"  parameterType="com.test.board.Board" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike, COUNT(c.b_comment_id) AS tcoment, u.nickname
         FROM post p
-                 LEFT JOIN b_comment c ON p.post_id = c.post_id
+                 LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                  INNER JOIN users u ON u.userno = p.user_no
         WHERE p.b_category_id = #{b_categoryid}
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -62,14 +62,14 @@
 
     <select id="freelistByTitle" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike, COUNT(c.b_comment_id) AS tcoment, u.nickname
-        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id INNER JOIN users u ON u.userno = p.user_no
+        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1 INNER JOIN users u ON u.userno = p.user_no
         WHERE p.post_title LIKE #{keyword} AND p.b_category_id = 1
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname ORDER BY p.post_id DESC
     </select>
 
     <select id="freelistByTitleANDCont" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike, COUNT(c.b_comment_id) AS tcoment, u.nickname
-        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id
+        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                     INNER JOIN users u ON u.userno = p.user_no
         WHERE (p.post_title LIKE #{keyword} OR p.post_cont LIKE #{keyword})
           AND p.b_category_id = 1
@@ -78,14 +78,14 @@
 
     <select id="freelistByCont" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,  COUNT(c.b_comment_id) AS tcoment,u.nickname
-        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id
+        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                     INNER JOIN users u ON u.userno = p.user_no WHERE p.post_cont LIKE#{keyword} AND p.b_category_id = 1
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname ORDER BY p.post_id DESC
     </select>
 
     <select id="replylistByTitle" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike, COUNT(c.b_comment_id) AS tcoment, u.nickname
-        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id
+        FROM post p LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                     INNER JOIN users u ON u.userno = p.user_no
         WHERE p.post_title LIKE #{keyword} AND p.b_category_id = 2
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname  ORDER BY p.post_id DESC
@@ -94,7 +94,7 @@
     <select id="replylistByTitleANDCont" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                COUNT(c.b_comment_id) AS tcoment, u.nickname FROM post p
-                                                                     LEFT JOIN b_comment c ON p.post_id = c.post_id
+                                                                     LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                                                                      INNER JOIN users u ON u.userno = p.user_no
         WHERE (p.post_title LIKE #{keyword} OR p.post_cont LIKE #{keyword})AND p.b_category_id = 2
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -104,7 +104,7 @@
     <select id="replylistByCont" parameterType="String" resultType="com.test.board.Post">
         SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                COUNT(c.b_comment_id) AS tcoment, u.nickname FROM post p
-                                                                     LEFT JOIN b_comment c ON p.post_id = c.post_id
+                                                                     LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                                                                      INNER JOIN users u ON u.userno = p.user_no
         WHERE p.post_cont LIKE #{keyword} AND p.b_category_id = 2
         GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -147,7 +147,7 @@
     </select>
 
     <delete id="deleteCommentByCid">
-        DELETE FROM b_comment WHERE b_comment_id = #{commentId}
+        UPDATE b_comment SET enabled = 0 WHERE b_comment_id = #{commentId}
     </delete>
 
     <select id="getBestList" resultType="com.test.board.Post">
@@ -157,7 +157,7 @@
                  SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                         COUNT(c.b_comment_id) AS tcoment, u.nickname
                  FROM post p
-                          LEFT JOIN b_comment c ON p.post_id = c.post_id
+                          LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                           INNER JOIN users u ON u.userno = p.user_no
                  GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
                  ORDER BY p.views DESC
@@ -174,7 +174,7 @@
                  SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                         COUNT(c.b_comment_id) AS tcoment, u.nickname
                  FROM post p
-                          LEFT JOIN b_comment c ON p.post_id = c.post_id
+                          LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                           INNER JOIN users u ON u.userno = p.user_no
                  WHERE p.post_title LIKE #{keyword}
                  GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -191,7 +191,7 @@
                  SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                         COUNT(c.b_comment_id) AS tcoment, u.nickname
                  FROM post p
-                          LEFT JOIN b_comment c ON p.post_id = c.post_id
+                          LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                           INNER JOIN users u ON u.userno = p.user_no
                  WHERE p.post_title LIKE #{keyword} OR p.post_cont LIKE #{keyword}
                  GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -208,7 +208,7 @@
                  SELECT p.post_id AS postid, p.post_title AS title, p.post_date AS "date", p.views, p.plike,
                         COUNT(c.b_comment_id) AS tcoment, u.nickname
                  FROM post p
-                          LEFT JOIN b_comment c ON p.post_id = c.post_id
+                          LEFT JOIN b_comment c ON p.post_id = c.post_id AND c.enabled = 1
                           INNER JOIN users u ON u.userno = p.user_no
                  WHERE p.post_cont LIKE #{keyword}
                  GROUP BY p.post_id, p.post_title, p.post_date, p.views, p.plike, u.nickname
@@ -217,5 +217,10 @@
         WHERE ROWNUM <= 10
         ORDER BY "date" DESC
         ]]>
+    </select>
+
+    <!--ouath2인증 이메일로 유저번호-->
+    <select id="getUsernoByEmail" parameterType="String" >
+        SELECT userno FROM users WHERE email = #{email}
     </select>
 </mapper>

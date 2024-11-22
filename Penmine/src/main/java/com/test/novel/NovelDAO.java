@@ -173,7 +173,7 @@ public class NovelDAO {
                 "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
                 "FROM episode ev " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
-                "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments WHERE enabled = 1 GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
                 "WHERE ev.nv_id = ? " +
                 "GROUP BY ev.nv_id";
 
@@ -233,7 +233,7 @@ public class NovelDAO {
                 "FROM episode ev " +
                 "LEFT JOIN comments co ON ev.ep_id = co.ep_id " +
                 "JOIN Novels nv ON ev.nv_id = nv.nv_id " +
-                "WHERE nv.nv_id = ? " +
+                "WHERE nv.nv_id = ? AND co.enabled = 1 " +
                 "GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views " +
                 "ORDER BY ev.ep_id DESC";
 
@@ -459,7 +459,7 @@ public class NovelDAO {
                 "LEFT JOIN users u ON c.userno = u.userno\n" +
                 "LEFT JOIN (SELECT comment_id, 1 AS is_liked FROM comment_likes WHERE userno = ?) l\n" +
                 "ON c.comment_id = l.comment_id\n" +
-                "WHERE c.ep_id = ? AND c.parent_comment_id = 0" +
+                "WHERE c.ep_id = ? AND c.parent_comment_id = 0 AND c.enabled = 1 "+
                 "ORDER BY c.comment_id DESC";
         return jdbcTemplate.query(sql, new Object[]{userno, epId}, (rs, rowNum) -> {
             CommentDTO commentDTO = new CommentDTO();
@@ -512,12 +512,12 @@ public class NovelDAO {
     }
 
     public int delComment(int commentId) {
-        String sql = "DELETE FROM comments WHERE comment_id = ?";
+        String sql = "UPDATE comments SET enabled = 0  WHERE comment_id = ?";
         return jdbcTemplate.update(sql, commentId);
     }
 
     public int delReplies(int commentId) {
-        String sql = "DELETE FROM comments WHERE parent_comment_id = ?";
+        String sql = "UPDATE comments SET enabled = 0 WHERE parent_comment_id = ?";
         return jdbcTemplate.update(sql, commentId);
     }
 

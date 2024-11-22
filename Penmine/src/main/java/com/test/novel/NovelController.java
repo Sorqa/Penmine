@@ -106,18 +106,7 @@ public class NovelController {
             //s:화
             s = novelService.getCountEpid(b,nv_id);
             log.info("s{}", s);
-            /* -> episode에서 사용하자 <hearder,footer에 넣어서
-            if(s != 1){
-                int a = novelService.getBeforeEpid(b,nv_id);
-                log.info("a{}", a);
-                model.addAttribute("a", a);
-            }
-            //epid가 최대인가 확인
-            int m = novelService.getMaxEpid(nv_id);
-            if(m != b){
-              int c = novelService.getNextEpid(b,nv_id);
-              model.addAttribute("c", c);
-            }*/
+
         }else{
             b = novelService.getMinEpid(nv_id);
         }
@@ -579,6 +568,14 @@ public class NovelController {
         List<NovelVO> list = novelService.getNovels(novelNumbers);
         model.addAttribute("list", list);
         return "novel/novelContainer";
+    }
+
+    @GetMapping("/getNovelPreview")
+    public String getNovelDetail(@RequestParam int nvId, Model model) {
+        log.info("프리뷰 옴");
+        NovelVO nv = novelService.getNovel(nvId);
+        model.addAttribute("nv", nv);
+        return "novel/novelSummary";
     }
 
 

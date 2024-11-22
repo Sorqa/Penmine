@@ -1,8 +1,10 @@
 package com.test.board;
 
+import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -189,7 +191,14 @@ public class BoardDAO {
     }
 
     public List<BComment> getCommentList(int postId) {
-        return boardMapper.getCommentList(postId);
+        List<BComment> list = boardMapper.getCommentList(postId);
+        for(BComment comment : list) {
+            if(comment.getEnabled() == 0){
+                String content = "삭제된 댓글입니다.";
+                comment.setB_comment(content);
+            }
+        }
+        return list;
     }
 
     public int deletecomment(int commentId) {
@@ -215,4 +224,32 @@ public class BoardDAO {
     public List<Post> BestByCont(String keyword) {
         return boardMapper.getBestByCont(keyword);
     }
+
+    public int getUserno(String userid) {
+        String sql = "SELECT userno FROM users WHERE userid = ?";
+        try {
+            return jdbcTemplate.queryForObject(sql, Integer.class, userid);
+        } catch (EmptyResultDataAccessException e) {
+            // 사용자 없는 경우 처리
+            throw new RuntimeException("사용자를 찾을 수 없습니다.", e);
+        }
+    }
+
+    public int getUsernoByEmail(String email) {
+        return boardMapper.getUsernoByEmail(email);
+    }
+
+    public UserVO getUserByno(int no) {
+        String sql = "SELECT userno,userid,nickname,email,enabled FROM users WHERE userno = ?";
+        return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
+            UserVO user = new UserVO();
+            user.setUserno(rs.getInt("userno"));
+            user.setUserid(rs.getString("userid"));
+            user.setNickname(rs.getString("nickname"));
+            user.setEmail(rs.getString("email"));
+            user.setEnabled(rs.getInt("enabled"));
+            return user;
+        }, no);
+    }
+
 }

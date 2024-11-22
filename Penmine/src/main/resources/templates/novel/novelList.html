@@ -8,6 +8,7 @@
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
     <link rel="stylesheet" href="/css/novelList.css">
+    <script src="/js/novelList.js"></script>
     <style>
         /**정렬을 위한걸로 수정이 필요함*/
         #genresorting {
@@ -30,9 +31,46 @@
             border: 1px solid #ccc;
         }
     </style>
+    <script>
+        $(document).ready(function() {
+            $(document).on('click', '.subscribe-btn', function () {
+                const nv_id = parseInt($(this).data('id'), 10); // 문자열을 정수로 변환
+                const subscribed = parseInt($(this).data('subscribed'), 10); // 문자열을 정수로 변환
+                $.ajax({
+                    url: '/novel/subscribeNovel',
+                    method: 'POST',
+                    data: {
+                        nv_id: nv_id,
+                        subscribed: subscribed
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            const button = $(`button[data-id="${nv_id}"]`);
+                            button.data('subscribed', response.subscribed);
+                            button.find('i').toggleClass('fas fa-star far fa-star', response.subscribed);
+                            location.reload(); // 페이지 새로고침으로 상태 갱신
+                        } else {
+                            alert('구독 처리에 실패했습니다.');
+                        }
+                    },
+                    error: function (xhr, status, err) {
+                        alert('구독 처리에 실패했습니다.');
+                    }
+                });
+            });
+        });
+    </script>
 </head>
 <body>
 <header>
+    <div class="sub-header">
+        <a href="/index"><button style="border: none; background-color: transparent;">
+            <img src="/img/logo/logo.png" alt="Logo">
+        </button></a>
+        <li><a th:href="@{/novel/nvup}">소설 업로드</a></li>
+        <li><a th:href="@{/novel/list}">소설 목록</a></li>
+        <li><a th:href="@{/novel/myNovelList}">작품 관리</a></li>
+    </div>
     <ul>
         <li><a href="/novel/list" th:href="@{/novel/list}">전체</a></li>
         <li><a href="#" onclick="changeCategory('2')">판타지</a></li>
@@ -45,7 +83,7 @@
     </ul>
 </header>
 
-<button onclick="showOverlay()"><i class="fa-light fa-arrows-up-down"></i>정렬</button>
+<button onclick="showOverlay()">정렬</button>
 <div class="genresorting" id="genresorting">
     <div id="sort">
         <button onclick="hideOverlay()"><i class="fa-solid fa-gear"></i></button>
@@ -53,111 +91,26 @@
 </div>
 
 <div class="novel-container" id="novel-container">
-    <div class="novel-card" th:each="nv:${list}">
-        <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
-        <div class="novel-title">
-            <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
-        </div>
-        <div class="novel-author">[[${nv.nickname}]]</div>
-        <div class="stats">
-            <div>
-                <button class="icon-button subscribe-btn"
-                        th:data-id="${nv.nv_id}"
-                        th:data-subscribed="${nv.isSubscribed}">
-                    <i th:classappend="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
-                </button>
-                <span class="count" th:text="${nv.subscribeCount}"></span>
+    <div class="novel-card" th:each="nv:${list}" >
+        <a href="#" th:onclick="loadSummary('[[${nv.nv_id}]]')">
+            <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+            <div class="novel-title">
+                [[${nv.nv_title}]]
             </div>
-            <div>
-                <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
-                <span class="count" th:text="${nv.totalViews}"></span>
+            <div class="stats">
+                <div>
+                    <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
+                    <span class="count" th:text="${nv.totalViews}"></span>
+                </div>
             </div>
-            <div>
-                <i class="far fa-heart icon-button"></i> <!-- 빈 하트 아이콘 -->
-                <span class="count" th:text="${nv.likeCount}"></span>
-            </div>
-            <div>
-                <i class="far fa-comment icon-button"></i> <!-- 빈 댓글 아이콘 -->
-                <span class="count" th:text="${nv.commentCount}"></span>
-            </div>
-            <div>
-                <i class="fa-regular fa-thumbs-up icon-button"></i> <!--빈 엄지첫 아이콘-->
-                <span class="count" th:text="${nv.totalRating}"></span>
-            </div>
-        </div>
+        </a>
     </div>
 </div>
 
-<p>
-    <a href="/" th:href="@{/}"><button>홈페이지</button></a>
-    <a th:href="@{/novel/nvup}"><button>소설 업로드</button></a>
-    <a th:href="@{/novel/list}"><button>소설 목록</button></a>
-    <a th:href="@{/novel/myNovelList}"><button>작품 관리</button></a>
-</p>
 
-<script>
-    let currentSubCategoryUID = ''; // 전역 변수로 현재 선택된 카테고리를 저장
-    $(document).ready(function() {
-        $(document).on('click', '.subscribe-btn', function () {
-            const nv_id = parseInt($(this).data('id'), 10); // 문자열을 정수로 변환
-            const subscribed = parseInt($(this).data('subscribed'), 10); // 문자열을 정수로 변환
-            $.ajax({
-                url: '/novel/subscribeNovel',
-                method: 'POST',
-                data: {
-                    nv_id: nv_id,
-                    subscribed: subscribed
-                },
-                success: function (response) {
-                    if (response.success) {
-                        const button = $(`button[data-id="${nv_id}"]`);
-                        button.data('subscribed', response.subscribed);
-                        button.find('i').toggleClass('fas fa-star far fa-star', response.subscribed);
-                        location.reload(); // 페이지 새로고침으로 상태 갱신
-                    } else {
-                        alert('구독 처리에 실패했습니다.');
-                    }
-                },
-                error: function (xhr, status, err) {
-                    alert('구독 처리에 실패했습니다.');
-                }
-            });
-        });
-    });
+<div class="overlay" style="display: none;"></div>
+<div class="book-preview-content" id="book-preview-content">
 
-    function changeCategory(subCategoryUID) {
-        currentSubCategoryUID = subCategoryUID; // 카테고리 변경 시 값을 저장
-        $.ajax({
-            url: '/novel/list/genre',
-            type: 'GET',
-            data: { sub_category_uid: subCategoryUID },
-            success: function(response) {
-                $('#novel-container').html(response);
-            },
-            error: function(xhr, status, error) {
-                console.error('Error loading novels:', error);
-            }
-        });
-    }
-
-    function showOverlay() {
-        document.getElementById('genresorting').style.display = 'block';
-        loadSettingHTML();
-    }
-
-    function hideOverlay() {
-        document.getElementById('genresorting').style.display = 'none';
-    }
-
-    function loadSettingHTML() {
-        $.get("/novel/order", { sub_category_uid: currentSubCategoryUID }, function(response) { // 정렬을 위한 요청에 카테고리 값을 추가
-            $("#sort").html(response);
-        }).fail(function(xhr) {
-            console.error("Error loading sort.html: " + xhr.status);
-        });
-    }
-</script>
-
-
+</div>
 </body>
 </html>
