@@ -565,6 +565,33 @@ function ExceptionFilter(){
     return checkedBoxes2.length > 0;
 }
 
-function reset(){
+function reset() {
+    // 편수 선택 초기화
+    document.getElementById("min-chapter").value = "total";
+    document.getElementById("max-chapter").value = "total";
 
+    // 등록일 선택 초기화
+    document.getElementById("interval").value = "total";
+
+    // 정렬기준 선택 초기화
+    document.getElementById("orderby").value = "redate";
+
+    // 장르 체크박스 초기화
+    const genreCheckboxes = document.querySelectorAll('input[name="favoriteGenre"]');
+    genreCheckboxes.forEach(checkbox => {
+        checkbox.checked = (checkbox.id === "favoriteGenre0"); // 전체작품만 체크
+    });
+
+    // 완결 체크박스 초기화
+    document.getElementById("end").checked = false;
+
+    // 검색 제외 텍스트 초기화
+    document.getElementById("exception").value = "";
+
+    // 검색 제외 체크박스 초기화
+    const exCheckboxes = document.querySelectorAll('input[name="ex"]');
+    exCheckboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
 }
+

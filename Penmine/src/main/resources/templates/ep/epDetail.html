@@ -334,11 +334,13 @@
 
     </div>
 
-    <p>
+    <div class="etc">
         <a th:href="@{|/novel/comments/*{ep_id}|}"><button>댓글</button></a>
-        <a th:href="|/novel/epedit/*{ep_id}|"><button>에피소드 수정</button></a>
+        <div th:if="${isOwner}">
+            <a th:href="|/novel/epedit/*{ep_id}|"><button>에피소드 수정</button></a>
+        </div>
         <a th:href="|/novel/detail/*{nv_id}|"><button>회차목록</button></a>
-    </p>
+    </div>
 </main>
 
 

@@ -82,6 +82,7 @@ public class IndexController {
             }
             log.info("no{}",no); //로그인 안해도 0
             model.addAttribute("no", no);
+            //구독한 소설
             List<NovelVO> nlist = indexService.subNovel(no);
             List<Map<Integer, Integer>> eplist = indexService.subNovelEP(nlist);
             log.info("eplist 내용: {}", eplist);
@@ -112,7 +113,7 @@ public class IndexController {
                         ));
 
 
-// `nlist`와 `ep_id` 값을 함께 저장하는 리스트 생성
+                // `nlist`와 `ep_id` 값을 함께 저장하는 리스트 생성
                 List<Map<String, Object>> novelWithEpList = new ArrayList<>();
 
                 for (NovelVO novel : nlist) {
@@ -131,8 +132,8 @@ public class IndexController {
                 // model에 novelWithEpList 추가
                 model.addAttribute("novelWithEpList", novelWithEpList);
             }
+            //추천소설
             List<NovelVO> novelRecommendlist = indexService.getviewRecommend(no);
-
             log.info("novelRecommendlist: {}", novelRecommendlist);
             model.addAttribute("novelRecommendlist", novelRecommendlist);
 

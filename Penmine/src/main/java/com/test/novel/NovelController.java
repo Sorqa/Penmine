@@ -97,8 +97,10 @@ public class NovelController {
     @GetMapping("detail/{nv_id}")
     public String detail(@PathVariable("nv_id") int nv_id, Model model){
         NovelVO nv = novelService.getNovel(nv_id);
+        log.info("nv_id: {}",nv_id);
         List<EpisodeVO> eplist = novelService.getEpList(nv_id);
 
+        //어디까지 읽었는지 epid
         int b = novelService.getViewEpid(nv_id);
 
         int s = 1;
@@ -113,7 +115,13 @@ public class NovelController {
         model.addAttribute("s",s);
         model.addAttribute("b", b);
         model.addAttribute("nv", nv);
+
+        log.info("eplist:{}",eplist);
         model.addAttribute("eplist", eplist);
+
+        boolean isOwner = novelService.IsAuthor(nv_id);
+        model.addAttribute("isOwner", isOwner);
+
         return "novel/novelDetail";
     }
 
@@ -173,6 +181,8 @@ public class NovelController {
             ev.setRating(0);
         }
         model.addAttribute("ev", ev);
+        boolean isOwner = novelService.IsAuthor(ev.getNv_id());
+        model.addAttribute("isOwner", isOwner);
         return "ep/epDetail";
     }
 
@@ -495,7 +505,7 @@ public class NovelController {
 
         List<String> genIds  = (List<String>) requestData.get("genIds");
         List<String> exIds  = (List<String>) requestData.get("exIds");
-        log.info("키워드{},완결{},제외기준{}",keywords,end,exIds);
+
         List<NovelVO> list = novelService.searchFilter(minChapter,maxChapter,interval,orderby,search,genIds,keywords,end,exIds);
 
         Map<String, Object> response = new HashMap<>();
@@ -564,15 +574,13 @@ public class NovelController {
     @PostMapping("/getNovels")
     public String getNovels(@RequestBody Map<String, List<Integer>> request,Model model){
         List<Integer> novelNumbers = request.get("novelIds");
-        System.out.println("받은 소설 번호: " + novelNumbers);
         List<NovelVO> list = novelService.getNovels(novelNumbers);
         model.addAttribute("list", list);
         return "novel/novelContainer";
     }
 
     @GetMapping("/getNovelPreview")
-    public String getNovelDetail(@RequestParam int nvId, Model model) {
-        log.info("프리뷰 옴");
+    public String getNovelPreview(@RequestParam int nvId, Model model) {
         NovelVO nv = novelService.getNovel(nvId);
         model.addAttribute("nv", nv);
         return "novel/novelSummary";

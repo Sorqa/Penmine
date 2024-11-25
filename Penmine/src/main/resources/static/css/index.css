@@ -63,8 +63,8 @@ footer p {
     overflow: hidden;
     margin: 0 auto;
 }
-.slick-prev,
-.slick-next {
+.slides .slick-prev,
+.slides  .slick-next {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -87,13 +87,13 @@ footer p {
 .slidewrap:hover .slick-next {
     opacity: 1; /* 마우스를 올리면 보이도록 설정 */
 }
-.slick-prev {
+.slides .slick-prev {
     right:auto;
     left: 24px; /* 왼쪽 위치 */
 
 }
 
-.slick-next {
+.slides .slick-next {
     left:auto;
     right:24px;
 
@@ -112,6 +112,36 @@ footer p {
     transition: transform 0.5s ease;
     margin: 0 5px; /*슬라이드 간격!!!*/
 
+}
+
+#recommend-novels-content .slick-prev,
+#recommend-novels-content .slick-next {
+    font-size: 36px;
+    width: 50px; /* 버튼 크기 */
+    height: 50px; /* 버튼 크기 */
+    color: #333; /* 화살표 색상 */
+    position: absolute; /* 절대 위치 지정 */
+    top: 50%; /* 수직 중앙 정렬 */
+    transform: translateY(-50%); /* 중앙 정렬을 위해 변환 */
+    z-index: 10; /* 내용 위에 표시되도록 z-index 설정 */
+}
+
+#recommend-novels-content .slick-prev:before,
+#recommend-novels-content .slick-next:before {
+    color: #333; /* 화살표 아이콘 색상 */
+    font-size: 36px; /* 아이콘 크기 조정 */
+
+}
+#recommend-novels-content .slick-prev {
+    left: 10px; /* 왼쪽 위치 */
+}
+
+#recommend-novels-content .slick-next {
+    right: 10px; /* 오른쪽 위치 */
+}
+
+#recommend-novels-content {
+    position: relative; /* 자식 요소의 절대 위치를 기준으로 설정 */
 }
 
 
@@ -370,17 +400,18 @@ fieldset {
     flex-wrap: nowrap;          /* Prevent wrapping of items */
     overflow-x: auto;           /* Enable horizontal scrolling */
     padding-left: 5px;          /* Add padding to keep items from touching the left edge */
+
 }
 
 .novel-item {
     display: flex;              /* Flexbox for novel item */
     flex-direction: column;     /* Stack image and text vertically */
     align-items: center;        /* Center items */
-    margin: 0 10px;            /* Margin between items */
+    margin: 0 5px;            /* Margin between items */
 }
 
 .novel-item img {
-    width: 150px;               /* Fixed width for images */
+    width: 140px;               /* Fixed width for images */
     height: 200px;               /* Maintain aspect ratio */
     border-radius: 8px;
 }

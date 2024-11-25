@@ -1029,4 +1029,11 @@ public class NovelService {
     public List<NovelVO> getNovels(List<Integer> novelNumbers) {
         return novelDAO.getNovels(novelNumbers);
     }
+
+    //작가본인지 확인
+    public boolean IsAuthor(int nvId) {
+        int authhor = novelDAO.getIsAuthor(nvId);
+        int no = getUserno();
+        return authhor == no;
+    }
 }

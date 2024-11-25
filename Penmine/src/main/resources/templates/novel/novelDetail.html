@@ -5,6 +5,7 @@
     <title>소설 상세보기</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="/css/novelDetail.css">
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
@@ -72,6 +73,25 @@
                     }
                 });
             });
+
+
+        // 스크롤 이벤트 처리
+        let lastScrollTop = 0; // 마지막 스크롤 위치
+        const footer = $('#footer'); // jQuery로 footer 요소 선택
+
+        $(window).on('scroll', function() {
+            const scrollTop = $(this).scrollTop(); // 현재 스크롤 위치
+
+            if (scrollTop > lastScrollTop) {
+                // 스크롤을 내릴 때
+                footer.css('transform', 'translateY(100%)'); // footer 숨기기
+            } else {
+                // 스크롤을 올릴 때
+                footer.css('transform', 'translateY(0)'); // footer 보이기
+            }
+            lastScrollTop = scrollTop; // 마지막 스크롤 위치 업데이트
+
+        });
         });
     </script>
 </head>
@@ -80,8 +100,11 @@
     <a href="/index"><button style="border: none; background-color: transparent;">
         <img src="/img/logo/logo.png" alt="Logo">
     </button></a>
-    <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
-    <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
+    <div th:if="${isOwner}">
+        <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
+        <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
+    </div>
+
     <a th:href="@{/novel/list}"><button>소설 목록</button></a>
 </header>
 <main th:object="${nv}">
@@ -146,7 +169,6 @@
         <li onclick="novelList()">연재목록</li>
         <li onclick="anotherNovel()">작가의 다른작품</li>
         <div sec:authorize="isAuthenticated()">
-            <li onclick="recommend()">맞춤추천</li>
             <li onclick="bookmark()">책갈피</li>
         </div>
     </div>
@@ -181,9 +203,8 @@
         </table>
     </div>
 
-
 </main>
-<footer>
+<footer id="footer">
     <a th:href="|/novel/episode/${b}|">
         <span th:text="${s}"></span>
         <span th:text="${s == 1} ? '화 보기' : '화 이어보기' " style="margin-left: 8px;"></span>

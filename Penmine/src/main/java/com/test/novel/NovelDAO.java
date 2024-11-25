@@ -231,9 +231,9 @@ public class NovelDAO {
         String sql = "SELECT ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views, " +
                 "COUNT(co.ep_id) AS commentCount " +
                 "FROM episode ev " +
-                "LEFT JOIN comments co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN comments co ON ev.ep_id = co.ep_id AND co.enabled = 1 " +
                 "JOIN Novels nv ON ev.nv_id = nv.nv_id " +
-                "WHERE nv.nv_id = ? AND co.enabled = 1 " +
+                "WHERE nv.nv_id = ?  " +
                 "GROUP BY ev.ep_id, ev.ep_title, ev.ep_contents, ev.ep_date, ev.ep_views " +
                 "ORDER BY ev.ep_id DESC";
 
@@ -887,7 +887,7 @@ public class NovelDAO {
             return jdbcTemplate.queryForObject(sql, Integer.class, nvId, userno);
         } catch (EmptyResultDataAccessException e) {
             // 결과가 없을 때의 처리
-            return 0; // 또는 적절한 기본값
+            return 0;
         }
 
     }
@@ -1040,5 +1040,10 @@ public class NovelDAO {
             novelVO.setIsSubscribed(0);
         }
         return list;
+    }
+
+    public int getIsAuthor(int nvId) {
+        String sql = "SELECT userno FROM novels WHERE nv_id = ?";
+        return jdbcTemplate.queryForObject(sql,Integer.class,nvId);
     }
 }

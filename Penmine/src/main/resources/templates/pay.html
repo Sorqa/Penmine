@@ -7,8 +7,8 @@
     <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- iamport.payment.js -->
     <script type="text/javascript" src="https://cdn.iamport.kr/js/iamport.payment-1.1.5.js"></script>
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
     <style>
-
 
         .point-box {
             display: flex;
@@ -68,8 +68,9 @@
             IMP.init("imp44676038");
             IMP.request_pay(
                 {
-                    pg: 'html5_inicis', // 결제 대행사
+                    pg: 'kakaopay', // 결제 대행사
                     pay_method: 'card', // 결제 방법 (카드 결제)
+                    merchant_uid: `payment-${crypto.randomUUID()}`, // 주문 고유 번호
                     name: 'PENMINE POINT', // 결제 상품명
                     amount: amount, // 결제 금액
                     buyer_email: 'gildong@gmail.com', // 구매자 이메일
@@ -106,7 +107,7 @@
                 type: "POST",
                 contentType: "application/json",
                 data: JSON.stringify({
-                    merchant_uid: "TC0ONETIME_12345", // 실제 가맹점 주문 고유 ID로 변경
+                    merchant_uid: "TC0ONETIME", // 실제 가맹점 주문 고유 ID로 변경
                     cancel_request_amount: 0, // 환불 금액
                     reason: "테스트 결제 환불" // 환불 사유
                 }),

@@ -319,17 +319,20 @@ header img{
 }
 
 /*<footer> */
-footer {
-    background-color: #f4f4f4;
+#footer {
+    background-color: rgba(0, 0, 0, 0.7); /* 검은색 반투명 */
     text-align: center;
     padding: 5px 0;
     position: fixed;
     bottom: 0;
     width: 100%;
-    font-size: 0.9em;
+    font-size: 1.2em;
+    transition: transform 0.3s ease; /* 부드러운 전환 효과 */
 }
 
 footer a span {
     display: inline-block;
+    color: white; /* 글자색을 흰색으로 설정 */
 }
+
 
