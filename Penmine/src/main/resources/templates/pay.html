@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <title>Sample Payment</title>
@@ -63,14 +63,23 @@
         }
     </style>
     <script>
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                const r = (Math.random() * 16) | 0; // 0~15 랜덤 숫자
+                const v = c === 'x' ? r : (r & 0x3) | 0x8; // 규격에 맞는 값 계산
+                return v.toString(16); // 16진수로 변환
+            });
+        }
+
 
         function requestPay(amount) {
+            alert("실행은 됨");
             IMP.init("imp44676038");
             IMP.request_pay(
                 {
                     pg: 'kakaopay', // 결제 대행사
                     pay_method: 'card', // 결제 방법 (카드 결제)
-                    merchant_uid: `payment-${crypto.randomUUID()}`, // 주문 고유 번호
+                    merchant_uid: `payment-${generateUUID()}`, // 주문 고유 번호
                     name: 'PENMINE POINT', // 결제 상품명
                     amount: amount, // 결제 금액
                     buyer_email: 'gildong@gmail.com', // 구매자 이메일
@@ -84,12 +93,28 @@
                     if (rsp.success) {
                         $.ajax({
                             type: 'POST',
-                            url: '/verify/' + rsp.imp_uid // 결제 검증을 위한 서버 요청
+                            url: '/pp/verify/' + rsp.imp_uid // 결제 검증을 위한 서버 요청
                         }).done(function(data) {
                             console.log(data);
                             if (rsp.paid_amount === data.response.amount) {
-                                alert("imp_uid: " + data.imp_uid + " merchant_uid(orderKey) :" + data.merchant_uid);
+                                alert("imp_uid: " + data.response.impUid + " merchant_uid(orderKey) :" + data.response.merchantUid);
                                 alert("결제 및 결제검증완료");
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '/pp/insertPay',
+                                    data: {
+                                        imp_uid : data.response.impUid,
+                                        merchant_uid : data.response.merchantUid,
+                                        amount : data.response.amount
+                                    },
+                                    success: function (response) {
+                                        location.href = '/index';
+                                    },
+                                    error(err){
+                                        alert("실패했습니다");
+                                        console.log(err);
+                                    }
+                                })
                             } else {
                                 alert("결제 실패");
                             }
@@ -103,17 +128,42 @@
 
         function cancelPay() {
             jQuery.ajax({
-                url: "/cancel",
+                url: "/pp/cancel",
                 type: "POST",
                 contentType: "application/json",
                 data: JSON.stringify({
-                    merchant_uid: "TC0ONETIME", // 실제 가맹점 주문 고유 ID로 변경
-                    cancel_request_amount: 0, // 환불 금액
+                    merchant_uid: "payment-adfc5709-b1ee-4cf4-9d29-66f01ef9", // 실제 가맹점 주문 고유 ID로 변경
+                    cancel_request_amount: 100, // 환불 금액
                     reason: "테스트 결제 환불" // 환불 사유
                 }),
                 dataType: "json",
                 success: function(response) {
-                    console.log("환불 성공", response);
+                    if(response.error === "이미 전액환불된 주문입니다." || response.message === "이미 전액취소된 주문입니다."){
+                        alert('이미 전액환불된 주문입니다.');
+                    }else{
+                        $.ajax({
+                            type: 'POST',
+                            url: '/pp/refundPay',
+                            data: {
+                                imp_uid : response.response.imp_uid,
+                                amount : response.response.amount
+                            },
+                            success: function (response) {
+                                if (response){
+                                    alert('환불 되었습니다.');
+                                    location.href = '/index';
+                                }else{
+                                    alert('환불 실패되었습니다. 다시 시도해주세요.');
+                                }
+
+                            },
+                            error(err){
+                                alert("실패했습니다");
+                                console.log(err);
+                            }
+                        })
+                    }
+                    console.log("response : {}",response);
                 },
                 error: function(xhr, status, error) {
                     console.error("환불 실패", error);

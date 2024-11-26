@@ -179,4 +179,9 @@ public class UserService {
     public List<Map<Integer, Integer>> getSubNovelsList(List<NovelVO> subNovels) {
         return indexService.subNovelEP(subNovels);
     }
+
+    public void updateAdult() {
+        int no = novelService.getUserno();
+        userDAO.updateAdult(no);
+    }
 }

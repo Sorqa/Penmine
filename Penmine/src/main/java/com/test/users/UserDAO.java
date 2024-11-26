@@ -205,4 +205,8 @@ public class UserDAO {
     }
 
 
+    public void updateAdult(int no) {
+        String sql = "UPDATE users SET is_adult = 1 WHERE userno = ?";
+        jdbcTemplate.update(sql,no);
+    }
 }

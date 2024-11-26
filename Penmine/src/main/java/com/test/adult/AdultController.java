@@ -1,7 +1,9 @@
 package com.test.adult;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,49 +51,84 @@ public class AdultController {
         try {
             // 인증 토큰 요청
             String tokenUrl = "https://api.iamport.kr/users/getToken";
-            Map<String, String> tokenRequest = new HashMap<>();
-            tokenRequest.put("imp_key", apiKey);
-            tokenRequest.put("imp_secret", apiSecret);
-
             // 요청 본문을 HttpEntity로 감싸기
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON); // JSON 형식으로 설정
+
+
+            Map<String, String> tokenRequest = new HashMap<>();
+            tokenRequest.put("imp_key", apiKey);
+            tokenRequest.put("imp_secret", apiSecret);
             log.info("토큰 요청 본문: {}", tokenRequest);
 
-            HttpEntity<Map<String, String>> requestEntity = new HttpEntity<>(tokenRequest, headers);
+            ObjectMapper objectMapper = new ObjectMapper();
+            String jsonBody = objectMapper.writeValueAsString(tokenRequest);
 
-            ResponseEntity<Map> tokenResponse = restTemplate.postForEntity(tokenUrl, requestEntity, Map.class);
-            log.info("tokenResponse: {}", tokenResponse);
-            if (tokenResponse.getStatusCode().is2xxSuccessful() && tokenResponse.getBody() != null) {
-                String accessToken = (String) tokenResponse.getBody().get("access_token");
+
+            HttpEntity<String> tokenEntity = new HttpEntity<>(jsonBody, headers);
+            log.info("Token Entity: {}", tokenEntity);
+
+            ResponseEntity<Map<String, Object>> tokenResponse = restTemplate.exchange(
+                    tokenUrl,
+            HttpMethod.POST,
+                    tokenEntity,
+                    new ParameterizedTypeReference<Map<String, Object>>() {}
+            );
+
+            log.info("IAMPORT 서버 응답: {}", tokenResponse);
+
+            Map<String, Object> body = tokenResponse.getBody();
+            String accessToken = null;
+
+
+            if (body != null && body.get("response") != null) {
+                Map<String, Object> response = (Map<String, Object>) body.get("response");
+                accessToken = (String) response.get("access_token");
+                log.info("Access Token: {}", accessToken);
+            }
+
+
+            if (accessToken != null) {
 
                 // imp_uid로 인증 정보 조회
-                HttpHeaders certHeaders = new HttpHeaders();
-                certHeaders.setBearerAuth(accessToken);
+                HttpHeaders apiHeaders = new HttpHeaders();
+                apiHeaders.set("Authorization", accessToken);
+
+                HttpEntity<?> apiEntity = new HttpEntity<>(apiHeaders);
 
                 String certificationUrl = "https://api.iamport.kr/certifications/" + impUid; // 실제 URL로 수정 필요
-                ResponseEntity<Map> certificationResponse = restTemplate.exchange(certificationUrl, HttpMethod.GET, new HttpEntity<>(certHeaders), Map.class);
-                Map<String, Object> certificationsInfo = certificationResponse.getBody();
+                ResponseEntity<String> certificationResponse = restTemplate.exchange(certificationUrl, HttpMethod.GET, apiEntity, String.class);
+
+                String certificationsInfo = certificationResponse.getBody();
                 log.info(certificationsInfo.toString());
+
                 // 인증 정보 처리
-                String name = (String) certificationsInfo.get("name");
-                String birth = (String) certificationsInfo.get("birth");
+                ObjectMapper objectMapper2 = new ObjectMapper();
+                Map<String, Object> responseMap = objectMapper2.readValue(certificationsInfo, Map.class);
+
+                // "response" 객체 추출
+                Map<String, Object> response = (Map<String, Object>) responseMap.get("response");
+
+                // "birthday" 값 추출
+                String birthday = (String) response.get("birthday");
+                log.info("Extracted Birthday: {}", birthday);
 
                 // 연령 제한 로직
-                if (new SimpleDateFormat("yyyy").format(new SimpleDateFormat("yyyyMMdd").parse(birth)).compareTo("2005") <= 0) {
+                if (new SimpleDateFormat("yyyy").format(new SimpleDateFormat("yyyyMMdd").parse(birthday)).compareTo("2005") <= 0) {
                     // 연령 만족
+
                     return ResponseEntity.ok("인증 성공");
                 } else {
                     // 연령 미달
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).body("연령 미달");
                 }
             } else {
-            log.error("인증 토큰 요청 실패: {}", tokenResponse.getBody());
-            return ResponseEntity.status(400).body("인증 토큰 요청 실패");
-        }
+                log.error("인증 토큰 요청 실패: {}", tokenResponse.getBody());
+                return ResponseEntity.status(400).body("인증 토큰 요청 실패");
+            }
 
         } catch (Exception e) {
-            log.error("인증 오류 발생: {}", e.getMessage());
+            log.error("예외 발생: {}", e.getMessage());
             return ResponseEntity.status(500).body("인증 오류 발생"); // 에러 응답
         }
 

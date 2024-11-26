@@ -1,10 +1,12 @@
 package com.test.payment;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.siot.IamportRestClient.IamportClient;
 import com.siot.IamportRestClient.exception.IamportResponseException;
 import com.siot.IamportRestClient.response.IamportResponse;
 import com.siot.IamportRestClient.response.Payment;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +16,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Controller
 @RequestMapping("/pp")
 public class PaymentController {
@@ -35,6 +39,7 @@ public class PaymentController {
     @RequestMapping("/verify/{imp_uid}")
     public IamportResponse<Payment> paymentByImpUid(@PathVariable("imp_uid") String imp_uid)
             throws IamportResponseException, IOException {
+        log.info("콘듵로러");
         // 결제 검증
         return iamportClient.paymentByImpUid(imp_uid);
 
@@ -45,9 +50,22 @@ public class PaymentController {
         */
     }
 
+    @PostMapping("/insertPay")
+    @ResponseBody
+    public Map<String, Object> insertPay(@RequestParam String imp_uid, @RequestParam String merchant_uid, @RequestParam Integer amount) {
+        Map<String, Object> result = new HashMap<>();
+        int p = portOneService.insertPay(imp_uid,merchant_uid,amount);
+        if(p > 0) {
+            result.put("success", true);
+        }else{
+            result.put("success", false);
+        }
+        return result;
+    }
+
 
     @PostMapping("/cancel")
-    public ResponseEntity<Map<String, Object>> cancelPayment(@RequestBody Map<String, Object> cancelRequest) {
+    public ResponseEntity<Map<String, Object>> cancelPayment(@RequestBody Map<String, Object> cancelRequest) throws JsonProcessingException {
         // 클라이언트에서 넘어온 데이터
         String merchantUid = (String) cancelRequest.get("merchant_uid");
         int cancelAmount = (int) cancelRequest.get("cancel_request_amount");
@@ -57,11 +75,28 @@ public class PaymentController {
         String token = portOneService.getPortOneToken();
 
         // 결제 취소 요청
-        Map<String, Object> cancelResponse = portOneService.cancelPayment(token, merchantUid, cancelAmount, reason);
+        ResponseEntity<Map> responseEntity = portOneService.cancelPayment(token, merchantUid, cancelAmount, reason);
+        Map<String, Object> cancelResponse = responseEntity.getBody();
 
+        log.info("취소요청 응답 {}", cancelResponse);
         // 응답 결과 반환
         return ResponseEntity.ok(cancelResponse);
 
+    }
+
+    @PostMapping("/refundPay")
+    @ResponseBody
+    public Map<String, Object> refundPayment(@RequestParam("imp_uid") String impuid,
+                                             @RequestParam("amount") int amount)  {
+
+        Map<String, Object> result = new HashMap<>();
+        int re = portOneService.updateRefund(impuid,amount);
+        if(re > 0) {
+            result.put("success", true);
+        }else{
+           result.put("success", false);
+        }
+        return result;
     }
 
     @GetMapping("/payment")

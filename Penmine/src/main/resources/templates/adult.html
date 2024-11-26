@@ -21,7 +21,6 @@
                     //channel_key: "channel-key-946f3f3b-ef3c-4ae8-aef1-900be0c83747", // 채널 키 추가
                     popup: true, // 팝업으로 인증 창 열기
                 }, function (response) { // callback
-                    alert('응답');
                     console.log(response);
                     if (response.success) { // 인증 성공 시
                         // jQuery로 HTTP 요청
@@ -31,7 +30,12 @@
                             headers: { "Content-Type": "application/json" },
                             data: JSON.stringify({ imp_uid: response.imp_uid }), // imp_uid를 JSON 문자열로 변환하여 전송
                             success: function(res) {
-                                console.log(res);
+                                alert(res);
+                                if(res === "인증 성공"){
+                                    alert('성인 업데이트');
+                                    location.href = '/updateAdult';
+                                }
+
                             },
                             error: function(err) {
                                 alert('err: ' + err);

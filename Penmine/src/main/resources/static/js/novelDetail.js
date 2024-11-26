@@ -100,10 +100,7 @@ function anotherNovel() {
 
 }
 
-function recommend() {
-    console.log("맞춤 추천이 선택되었습니다.");
-    // 여기에 맞춤 추천 로직을 추가하세요.
-}
+
 
 function bookmark() {
     const button = document.querySelector('.subscribe-btn'); // 버튼 선택

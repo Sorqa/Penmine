@@ -312,4 +312,10 @@ public class UserController {
         response.put("success", 1);
         return response;
     }
+
+    @GetMapping("/updateAdult")
+    public String updateAdult(){
+        userService.updateAdult();
+        return "redirect:index";
+    }
 }

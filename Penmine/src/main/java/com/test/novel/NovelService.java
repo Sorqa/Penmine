@@ -4,7 +4,9 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.test.index.IndexService;
 import com.test.message.MessageService;
+import com.test.payment.PortOneService;
 import com.test.users.Savescript;
+import com.test.users.UserService;
 import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
@@ -54,14 +56,17 @@ public class NovelService {
 
     private final MessageService messageService;
     private final RestTemplate restTemplate;
+    private final UserService userService;
+    private final PortOneService portOneService;
 
 
     @Autowired
     @Lazy  // 순환 의존성 해결
-    public NovelService(MessageService messageService, RestTemplate restTemplate) {
+    public NovelService(MessageService messageService, RestTemplate restTemplate, UserService userService,PortOneService portOneService) {
         this.messageService = messageService;
         this.restTemplate = restTemplate;
-
+        this.userService = userService;
+        this.portOneService = portOneService;
     }
 
 
