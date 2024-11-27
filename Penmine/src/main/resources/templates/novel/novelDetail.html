@@ -194,7 +194,26 @@
             <tbody>
             <tr th:each="ep, iterStat:${eplist}">
                 <td th:text="${eplist.size() - iterStat.index}+'화'"></td>
-                <td><a th:href="|/novel/episode/${ep.ep_id}|">[[${ep.ep_title}]]</a></td>
+                <td>
+                    <!-- 10개 이하 에피소드는 항상 무료 -->
+                    <a th:if="${eplist.size() - iterStat.index < 11}"
+                       th:href="|/novel/episode/${ep.ep_id}|">
+                        [[${ep.ep_title}]]
+                    </a>
+
+                    <!-- 10개 초과 & 구매하지 않은 에피소드 -->
+                    <a th:if="${eplist.size() - iterStat.index >= 11 and not #lists.contains(purchasedEpisodes, ep.ep_id) and not isOwner}"
+                       href="javascript:void(0);"
+                       th:onclick="puchased('[[${ep.ep_id}]]')">
+                        [[${ep.ep_title}]]              1 코인
+                    </a>
+
+                    <!-- 10개 초과 & 구매한 에피소드 (또는 소유자일 경우) -->
+                    <a th:if="${eplist.size() - iterStat.index >= 11 and (#lists.contains(purchasedEpisodes, ep.ep_id) or isOwner)}"
+                       th:href="|/novel/episode/${ep.ep_id}|">
+                        [[${ep.ep_title}]]
+                    </a>
+                </td>
                 <td>[[${ep.ep_date}]]</td>
                 <td>[[${ep.ep_views}]]</td>
                 <td>[[${ep.commentCount}]]</td>

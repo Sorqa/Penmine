@@ -80,7 +80,7 @@
                     pg: 'kakaopay', // 결제 대행사
                     pay_method: 'card', // 결제 방법 (카드 결제)
                     merchant_uid: `payment-${generateUUID()}`, // 주문 고유 번호
-                    name: 'PENMINE POINT', // 결제 상품명
+                    name: 'COIN', // 결제 상품명
                     amount: amount, // 결제 금액
                     buyer_email: 'gildong@gmail.com', // 구매자 이메일
                     buyer_name: '홍길동', // 구매자 이름
@@ -178,10 +178,10 @@
     <h2>포인트 충전</h2>
 
     <div class="button-container">
-        <button class="point-button" onclick="requestPay(100)">1000 포인트</button>
-        <button class="point-button" onclick="requestPay(3000)">3000 포인트</button>
-        <button class="point-button" onclick="requestPay(5000)">5000 포인트</button>
-        <button class="point-button" onclick="requestPay(10000)">10000 포인트</button>
+        <span>1 COIN <button class="point-button" onclick="requestPay(120)">120원</button></span>
+        <span>10 COIN <button class="point-button" onclick="requestPay(1200)">1200원</button></span>
+        <span>20 COIN <button class="point-button" onclick="requestPay(2400)">2400원</button></span>
+        <span>30 COIN <button class="point-button" onclick="requestPay(3600)">3600원</button></span>
     </div>
 
     <div class="button-container">

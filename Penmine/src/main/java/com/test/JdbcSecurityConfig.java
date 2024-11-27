@@ -44,7 +44,7 @@ public class JdbcSecurityConfig {
         log.info("데이터소스 설정");
         auth.jdbcAuthentication().dataSource(dataSource)
                 .usersByUsernameQuery(
-                        "SELECT userid, password, enabled FROM users WHERE userid=?")
+                        "SELECT userid, password, enabled, nickname FROM users WHERE userid=?")
                 .authoritiesByUsernameQuery(
                         "SELECT u.userid, a.authority FROM authorities a " +
                                 "JOIN users u ON a.userno = u.userno WHERE u.userid=?");
@@ -73,7 +73,7 @@ public class JdbcSecurityConfig {
                         .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
                                 "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
-                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*","/message/files/download/**","/message/read/*","/message/readAll","/bookmark","/getBookMark","/deleteBookMark", "/pp/**", "/adult/**","/updateAdult"
+                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*","/message/files/download/**","/message/read/*","/message/readAll","/bookmark","/getBookMark","/deleteBookMark", "/pp/**", "/adult/**","/updateAdult","/novel/insertPuchases"
 
                                ).hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다

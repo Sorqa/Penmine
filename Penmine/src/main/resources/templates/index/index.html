@@ -330,6 +330,7 @@
         </div>
         <div id="novel-section">
             <div id="sub-novels" class="novel-list" sec:authorize="isAuthenticated()">
+
                 <h3>구독한 소설</h3>
                 <div class="novel-items-container" id="sub-novels-content" >
                     <div class="novel-item" th:each="nvMap : ${novelWithEpList}" >

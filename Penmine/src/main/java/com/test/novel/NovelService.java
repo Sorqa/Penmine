@@ -47,6 +47,9 @@ public class NovelService {
     private NovelMapper novelMapper;
 
     @Autowired
+    private PuchasedRepository puchasedRepository;
+
+    @Autowired
     private CacheManager cacheManager;
     private static final String NOVEL_CACHE_NAME = "novelCache";
 
@@ -1040,5 +1043,18 @@ public class NovelService {
         int authhor = novelDAO.getIsAuthor(nvId);
         int no = getUserno();
         return authhor == no;
+    }
+
+    public List<Integer> getPuchases() {
+        List<Integer> puchases = puchasedRepository.findEpIdByUserNo(getUserno());
+        return (puchases != null && !puchases.isEmpty()) ? puchases : Collections.emptyList();
+    }
+
+    public void insertPuchases(int epid) {
+        Puchased puchased = new Puchased();
+        puchased.setEpId(epid);
+        puchased.setUserNo(getUserno());
+
+        puchasedRepository.save(puchased);
     }
 }

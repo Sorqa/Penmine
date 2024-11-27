@@ -104,6 +104,15 @@ public class PaymentController {
         return "/pay";
     }
 
+    @GetMapping("/OkCoin")
+    @ResponseBody
+    public Map<String, Object> OkCoin()  {
+        Map<String, Object> result = new HashMap<>();
+        boolean coin = portOneService.OkCoin();
+        result.put("success", coin);
+        return result;
+    }
+
 
 
 }

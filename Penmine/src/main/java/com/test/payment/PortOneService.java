@@ -108,4 +108,14 @@ public class PortOneService {
     public int updateRefund(String impuid, int amount) {
         return portDAO.updateRefund(impuid,amount);
     }
+
+    public Boolean OkCoin() {
+        int coin = portDAO.OkCoin(novelService.getUserno());
+        if(coin >= 120) {
+            portDAO.updateCancel(novelService.getUserno());
+            return true;
+        }else{
+            return false;
+        }
+    }
 }

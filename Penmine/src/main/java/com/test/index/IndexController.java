@@ -37,6 +37,7 @@ public class IndexController {
     @GetMapping("")
     public String home(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        log.info("Authentication: {}", authentication);
         boolean isAnonymous = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch(role -> role.equals("ROLE_ANONYMOUS"));

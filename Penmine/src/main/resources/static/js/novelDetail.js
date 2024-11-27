@@ -149,7 +149,7 @@ function deleteBookmark(element) {
     // data-scid 속성에서 scid 값을 가져옵니다.
     const scid = element.getAttribute('data-scid');
     // scid 값을 사용하여 삭제 로직을 구현합니다.
-    console.log("삭제할 scid:", scid);
+
     $.ajax({
         url: '/deleteBookMark',
         method: 'POST',
@@ -169,5 +169,38 @@ function deleteBookmark(element) {
         }
     });
 
-    // 여기에 AJAX 요청을 추가하거나 원하는 삭제 로직을 구현하세요.
+}
+
+function puchased(ep_id){
+    if (confirm("이 에피소드를 구매하시겠습니까? 100 코인이 차감됩니다.")) {
+        $.ajax({
+            url: '/pp/OkCoin',
+            method: 'GET',
+            success: function (response) {
+                if(response.success){
+                    $.ajax({
+                        url: '/novel/insertPuchases',
+                        method: 'POST',
+                        data: {
+                            epid: ep_id,
+                        },
+                        success: function (response) {
+                            alert('성공');
+                            location.href = '/novel/episode/'+ep_id;
+                        },
+                        error(err){
+                            console.log(err);
+                        }
+                    });
+                }else{
+                    alert('코인이 부족합니다. 충전해 주세요');
+                    location.href = '/pp/payment';
+                }
+            },
+            error(err){
+                console.log(err);
+            }
+        });
+    }
+
 }

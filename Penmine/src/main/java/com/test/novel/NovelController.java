@@ -119,6 +119,9 @@ public class NovelController {
         log.info("eplist:{}",eplist);
         model.addAttribute("eplist", eplist);
 
+        List<Integer> purchasedEpisodes = novelService.getPuchases();
+        model.addAttribute("purchasedEpisodes", purchasedEpisodes);
+
         boolean isOwner = novelService.IsAuthor(nv_id);
         model.addAttribute("isOwner", isOwner);
 
@@ -584,6 +587,15 @@ public class NovelController {
         NovelVO nv = novelService.getNovel(nvId);
         model.addAttribute("nv", nv);
         return "novel/novelSummary";
+    }
+
+    @PostMapping("/insertPuchases")
+    @ResponseBody
+    public Map<String, Object> insertPuchases(@RequestParam int epid) {
+        Map<String, Object> response = new HashMap<>();
+        novelService.insertPuchases(epid);
+        response.put("e", true);
+        return response;
     }
 
 

@@ -37,4 +37,54 @@ public class PortDAO {
         String sql = "UPDATE payments SET cancelamount=?  WHERE impuid=?";
         return jdbcTemplate.update(sql, amount, impuid);
     }
+
+    public int OkCoin(int userno) {
+        int coin = 0;
+        String sql = "SELECT COUNT(impuid) FROM payments WHERE userno=?";
+        int a = jdbcTemplate.queryForObject(sql,Integer.class,userno);
+
+        if(a>0){
+            String sql2 = "SELECT SUM(amount)-SUM(cancelamount) AS coin FROM payments WHERE userno=?";
+            return jdbcTemplate.queryForObject(sql2,Integer.class,userno);
+        }else{
+            return coin;
+        }
+    }
+
+    public void updateCancel(int userno) {
+        String selectSql = "SELECT impuid, cancelamount " +
+                "FROM payments " +
+                "WHERE userno = ? AND (amount - cancelamount) >= 120 " +
+                "ORDER BY lastdate ASC " +
+                "FETCH FIRST 1 ROWS ONLY";
+
+        String updateSql = "UPDATE payments SET cancelamount = ? WHERE impuid = ?";
+
+        // 1. 조건에 맞는 레코드 조회
+        RowMapper<PaymentVO> rowMapper = (rs, rowNum) -> {
+            PaymentVO payment = new PaymentVO();
+            payment.setImpuid(rs.getString("impuid"));
+            payment.setCancelamount(rs.getInt("cancelamount"));
+            return payment;
+        };
+
+        PaymentVO payment = jdbcTemplate.query(selectSql, rowMapper, userno)
+                .stream()
+                .findFirst()
+                .orElse(null);
+
+        // 2. cancelamount 업데이트
+        if (payment != null) {
+            int newCancelAmount = payment.getCancelamount() + 120;
+            int rowsUpdated = jdbcTemplate.update(updateSql, newCancelAmount, payment.getImpuid());
+
+            if (rowsUpdated > 0) {
+                System.out.println("Successfully updated cancelamount for impuid: " + payment.getImpuid());
+            } else {
+                System.out.println("Failed to update cancelamount.");
+            }
+        } else {
+            System.out.println("No record found matching the criteria.");
+        }
+    }
 }
