@@ -1,5 +1,6 @@
 package com.test.users;
 
+import com.test.message.MessageDto;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelVO;
@@ -318,4 +319,6 @@ public class UserController {
         userService.updateAdult();
         return "redirect:index";
     }
+
+
 }

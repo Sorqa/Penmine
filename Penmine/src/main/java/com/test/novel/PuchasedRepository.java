@@ -12,4 +12,6 @@ import java.util.List;
 public interface PuchasedRepository extends JpaRepository<Puchased, Long> {
     @Query("SELECT p.epId FROM Puchased p WHERE p.userNo = :userNo")
     List<Integer> findEpIdByUserNo(@Param("userNo") int userNo);
+
+    List<Puchased> findAllByUserNo(@Param("userNo") int userNo);
 }

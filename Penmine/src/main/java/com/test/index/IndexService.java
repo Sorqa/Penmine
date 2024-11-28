@@ -4,6 +4,7 @@ import com.test.message.MessageService;
 import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
 import com.test.users.UserService;
+import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -152,5 +153,11 @@ public class IndexService {
         return indexDAO.getNovelListByno(no);
     }
 
+    public String getNicknameByno(int no) {
+        return indexDAO.getUserByno(no);
+    }
 
+    public int getnoBynick(String nickname) {
+        return indexDAO.getnoBynick(nickname);
+    }
 }

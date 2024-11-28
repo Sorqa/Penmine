@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -111,6 +112,19 @@ public class PaymentController {
         boolean coin = portOneService.OkCoin();
         result.put("success", coin);
         return result;
+    }
+
+    @GetMapping("/getCoin")
+    @ResponseBody
+    public int getCoin() {
+        return portOneService.getCoin();
+    }
+
+    //내역 확인
+    @GetMapping("/coinList")
+    @ResponseBody
+    public List<PaymentVO> getCoinList() {
+        return portOneService.getcoinList();
     }
 
 

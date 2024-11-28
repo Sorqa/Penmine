@@ -10,8 +10,9 @@
     <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css"/>
     <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css"/>
    <link rel="stylesheet" href="/css/index.css">
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <script src="/js/index.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
@@ -199,38 +200,7 @@
                 });
         }
     </script>
-    <script>
-        // 페이지 로드 후 채팅 데이터를 서버에서 가져오는 요청을 보냅니다.
-        function chatStart() {
-            $.ajax({
-                url: "/ws/in",
-                type: "GET",
-                success: function(data) {
-                    // Hide the entire chat-icons container and show chat content
-                    $("#chat-icons").hide(); // Hide the chat-icons container
-                    $("#chat-content").html(`
-                <div id="chat-header">
-                    <span id="chat-message">홈페이지 이용에 궁금한 점을 물어보세요</span>
-                    <img src="/img/etc/x.png" alt="close" id="chat-close-icon" onclick="closeChat()">
-                </div>
-                <div id="chat-body">${data}</div>
-            `).css("display", "block");
-                },
-                error: function() {
-                    alert("채팅 정보를 가져오는 데 실패했습니다.");
-                }
-            });
-        }
 
-        function closeChat(){
-            $("#chat-content").hide();
-            $("#chat-icons").css("display","block");
-        }
-
-        function chatClose(){
-            $("#chat-icons").hide();
-        }
-    </script>
 </head>
 <body>
 <div class="main-content-wrap">
@@ -244,10 +214,11 @@
                 </p>
             </div>
             <div sec:authorize="isAuthenticated()">
-                <a th:href="@{|/pp/payment|}">포인트 충전</a>
-                <a href="/logout">
-                    <button type="button">로그아웃</button>
-                </a>
+                <span class="nickname" id="nickname" th:text="${nickname}" onclick="functions()"></span>
+                <div class="functions" id="functions"></div>
+                <div class="custom-functions-style">
+                    <!-- 서버에서 반환되는 내용 -->
+                </div>
 
             </div>
         </div>
@@ -257,8 +228,6 @@
                 <li><a href="#" onclick="result(2);">최신작품</a></li>
                 <li><a href="#" onclick="result(3);">베스트</a></li>
                 <div sec:authorize="isAuthenticated()">
-                    <li><a th:href="@{|/profile/${no}|}">마이페이지</a></li>
-
                     <span id="messageCount" class="message-icon"></span>
                 </div>
                 <li><a href="#" th:onclick="'storage(' + ${no} + ');'">쪽지</a></li>
@@ -314,7 +283,6 @@
     <!-- Main Section -->
     <main>
         <div class="slidewrap">
-
             <div class="slides">
                 <div th:each="novel : ${list}"  class="section1 slide" >
                     <div class="slide-con">
@@ -330,7 +298,6 @@
         </div>
         <div id="novel-section">
             <div id="sub-novels" class="novel-list" sec:authorize="isAuthenticated()">
-
                 <h3>구독한 소설</h3>
                 <div class="novel-items-container" id="sub-novels-content" >
                     <div class="novel-item" th:each="nvMap : ${novelWithEpList}" >

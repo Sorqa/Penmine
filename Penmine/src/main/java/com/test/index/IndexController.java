@@ -1,10 +1,18 @@
 package com.test.index;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.test.novel.CommentDTO;
 import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
+import com.test.novel.Puchased;
+import com.test.payment.PaymentVO;
 import com.test.users.UserDAO;
+import com.test.users.UserVO;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -122,8 +130,6 @@ public class IndexController {
                     novelMap.put("nv_id", novel.getNv_id());
                     novelMap.put("nv_title", novel.getNv_title());
                     novelMap.put("cover_path", novel.getCover_path());
-
-
                     Integer epId = epMap.get(novel.getNv_id());
                     novelMap.put("ep_id", epId); // ep_id는 null일 수 있음
 
@@ -137,6 +143,9 @@ public class IndexController {
             List<NovelVO> novelRecommendlist = indexService.getviewRecommend(no);
             log.info("novelRecommendlist: {}", novelRecommendlist);
             model.addAttribute("novelRecommendlist", novelRecommendlist);
+            String nickname = indexService.getNicknameByno(no);
+            model.addAttribute("nickname", nickname);
+
 
         }
 
@@ -170,6 +179,49 @@ public class IndexController {
         List<Integer> recommendlist = indexService.viewRecommend(n);
         indexService.insert(n,recommendlist);
     }
+
+    @GetMapping("/getfunctions")
+    public String getfunctions(@RequestParam String nickname, @RequestParam int coin, Model model) {
+        model.addAttribute("nickname", nickname);
+        model.addAttribute("coin", coin);
+        int no = indexService.getnoBynick(nickname);
+        model.addAttribute("no", no);
+        return "index/functions";
+    }
+
+    @PostMapping("/functionDetails")
+    public Map<String,Object> gotoFunctionDetails(@RequestBody Map<String, Object> payload, Model model, HttpSession session) {
+        // Access the 'data' key sent in the JSON body
+        List<?> dataList = (List<?>) payload.get("data");
+        String type = (String) payload.get("type");
+
+        // Store data in the session
+        session.setAttribute("dataList", dataList);
+        session.setAttribute("type", type);
+        log.info("sesstion: {}", session);
+        // Redirect to the details page
+
+        Map<String,Object> map = new HashMap<>();
+        map.put("ok", true);
+        return map;
+    }
+
+
+    @GetMapping("/functionDetailsPage")
+    public String functionDetailsPage(Model model, HttpSession session) {
+
+        // Retrieve data from the session
+        List<?> dataList = (List<?>) session.getAttribute("dataList");
+        String type = (String) session.getAttribute("type");
+        log.info("type: {}", type);
+        log.info("dataList: {}", dataList);
+        // Add data to the model so it can be accessed in the view
+        model.addAttribute("dataList", dataList);
+        model.addAttribute("type", type);
+
+        return "index/functionDetails"; // Render the page
+    }
+
 
 
 

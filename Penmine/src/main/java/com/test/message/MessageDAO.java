@@ -81,4 +81,6 @@ public class MessageDAO {
     public int readedMsg(Integer msId, int no) {
         return updateRead(msId,no);
     }
+
+
 }

@@ -13,7 +13,7 @@ public class PaymentVO {
     private int amount;
     private int cancelamount;
     private int userno;
-    private Date date;
+    private Date lastdate;
 
     public PaymentVO(String impuid, String merchantuid, int amount, int cancelamount, int userno, Date lastdate) {
         this.impuid = impuid;
@@ -21,6 +21,6 @@ public class PaymentVO {
         this.amount = amount;
         this.cancelamount = cancelamount;
         this.userno = userno;
-        this.date = lastdate;
+        this.lastdate = lastdate;
     }
 }

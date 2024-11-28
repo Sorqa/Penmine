@@ -1046,4 +1046,21 @@ public class NovelDAO {
         String sql = "SELECT userno FROM novels WHERE nv_id = ?";
         return jdbcTemplate.queryForObject(sql,Integer.class,nvId);
     }
+
+    public List<CommentDTO> getmyCommentList(int userno) {
+        String sql = "SELECT c.comment_id, c.ep_id, c.comment_contents, c.created_at \n" +
+                "FROM comments c \n" +
+                "LEFT JOIN users u ON c.userno = u.userno\n" +
+                "WHERE c.userno = ? "+  // 대댓글을 가져오기 위해 parent_comment_id로 필터링
+                "ORDER BY c.created_at DESC";
+
+        return jdbcTemplate.query(sql, new Object[]{userno}, (rs, rowNum) -> {
+            CommentDTO commentDTO = new CommentDTO();
+            commentDTO.setCommentId(rs.getInt("comment_id"));
+            commentDTO.setEpId(rs.getInt("ep_id"));  // 대댓글이 속한 댓글의 ep_id도 설정
+            commentDTO.setCommentContents(rs.getString("comment_contents"));
+            commentDTO.setCreatedAt(rs.getDate("created_at"));
+            return commentDTO;
+        });
+    }
 }

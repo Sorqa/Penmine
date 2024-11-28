@@ -2,11 +2,13 @@ package com.test.payment;
 
 import com.test.novel.NovelVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.sql.SQLException;
+import java.util.List;
 
 @Repository
 public class PortDAO {
@@ -86,5 +88,28 @@ public class PortDAO {
         } else {
             System.out.println("No record found matching the criteria.");
         }
+    }
+
+    public int getCoin(int userno) {
+        String sql = "SELECT SUM(amount)-SUM(cancelamount) FROM payments WHERE userno = ?";
+        Integer result = jdbcTemplate.queryForObject(sql, Integer.class, userno);
+        int a = (result != null) ? result : 0;
+        if(a==0){
+            return 0;
+        }else if(a>0){
+            return a/120;
+        }else{
+            return 0;
+        }
+
+    }
+
+    public List<PaymentVO> getcoinList(int userno) {
+        String sql = "SELECT merchantuid,amount,cancelamount,lastdate FROM payments WHERE userno = ?";
+        return jdbcTemplate.query(
+                sql,
+                new Object[]{userno},
+                new BeanPropertyRowMapper<>(PaymentVO.class)
+        );
     }
 }

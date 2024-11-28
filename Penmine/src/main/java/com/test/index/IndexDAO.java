@@ -1,6 +1,7 @@
 package com.test.index;
 
 import com.test.novel.NovelVO;
+import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -75,5 +76,15 @@ public class IndexDAO {
                 new Object[]{no},
                 (rs, rowNum) -> rs.getInt("nv_id") // RowMapper 구현
         );
+    }
+
+    public String getUserByno(int no) {
+        String sql = "SELECT nickname FROM users WHERE userno = ? ";
+        return jdbcTemplate.queryForObject(sql,String.class,no);
+    }
+
+    public int getnoBynick(String nickname) {
+        String sql = "SELECT userno FROM users WHERE nickname = ? ";
+        return jdbcTemplate.queryForObject(sql,Integer.class,nickname);
     }
 }

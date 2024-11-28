@@ -1,0 +1,65 @@
+
+.container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 300px;
+}
+
+.header {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.balance {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    background: #f0f0f0;
+    border-radius: 5px;
+    height: 50px;
+}
+
+.balance span {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.balance button{
+    background: #e0c5a3;
+    border-radius: 5px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.menu-item {
+    background: #f0f0f0;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.menu-item i {
+    font-size: 14px; /* 아이콘 크기 조정 */
+}
+
+.dark-mode {
+    margin-bottom: 20px;
+}
+
+.logout {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}

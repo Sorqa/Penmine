@@ -2,6 +2,7 @@ package com.test.users;
 
 import com.test.chat.ChatRoomRepository;
 import com.test.index.IndexService;
+import com.test.message.MessageDto;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelService;
@@ -184,4 +185,6 @@ public class UserService {
         int no = novelService.getUserno();
         userDAO.updateAdult(no);
     }
+
+
 }

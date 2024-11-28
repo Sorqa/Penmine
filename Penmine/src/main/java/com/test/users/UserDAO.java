@@ -114,7 +114,7 @@ public class UserDAO {
                 "LEFT JOIN users u ON c.userno = u.userno " +
                 "LEFT JOIN (SELECT comment_id, 1 AS is_liked FROM comment_likes WHERE userno = ?) l " +
                 "ON c.comment_id = l.comment_id " +
-                "WHERE c.userno = ?";
+                "WHERE c.userno = ? ORDER BY c.created_at DESC ";
 
         List<CommentDTO> comments = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, rowNum) -> {
             CommentDTO comment = new CommentDTO();

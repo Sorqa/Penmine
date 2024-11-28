@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -117,5 +118,14 @@ public class PortOneService {
         }else{
             return false;
         }
+    }
+
+    public int getCoin() {
+        int coin = portDAO.getCoin(novelService.getUserno());
+        return coin;
+    }
+
+    public List<PaymentVO> getcoinList() {
+        return portDAO.getcoinList(novelService.getUserno());
     }
 }

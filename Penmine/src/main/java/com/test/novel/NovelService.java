@@ -1057,4 +1057,12 @@ public class NovelService {
 
         puchasedRepository.save(puchased);
     }
+
+    public List<Puchased> getpuchasedList() {
+        return puchasedRepository.findAllByUserNo(getUserno());
+    }
+
+    public List<CommentDTO> getmyCommentList() {
+        return novelDAO.getmyCommentList(getUserno());
+    }
 }

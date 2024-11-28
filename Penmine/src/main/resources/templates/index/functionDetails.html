@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Function Details</title>
+</head>
+<body>
+<h1>Function Details</h1>
+<h2 th:text="'Type: ' + ${type}"></h2>
+
+<!-- Render the list -->
+<ul id="data-list">
+    <li th:each="item : ${dataList}">
+        <span th:if="${type == 'coin'}">
+            Merchant UID: <span th:text="${item.merchantuid}"></span>,
+            Amount: <span th:text="${item.amount}"></span>,
+            Cancel Amount: <span th:text="${item.cancelamount}"></span>,
+            Date: <span th:text="${item.lastdate}"></span>
+            <div th:if="${item.amount - item.cancelamount} > 0" th:text="'환불'"></div>
+
+        </span>
+        <span th:if="${type == 'puchae'}">
+            PUID: <span th:text="${item.puid}"></span>,
+            EP ID: <span th:text="${item.epId}"></span>,
+            User No: <span th:text="${item.userNo}"></span>,
+            Purchases: <span th:text="${item.puchases}"></span>
+        </span>
+        <span th:if="${type == 'comment'}">
+            commentId: <span th:text="${item.commentId}"></span>,
+            EP ID: <span th:text="${item.epId}"></span>,
+            commentContents: <span th:text="${item.commentContents}"></span>,
+            createdAt: <span th:text="${item.createdAt}"></span>
+        </span>
+    </li>
+</ul>
+
+
+</body>
+</html>
