@@ -1,0 +1,176 @@
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+main {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h3 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.viewer-container {
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.viewer-container #quillViewer {
+    padding: 20px;
+}
+
+.like-btn {
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.like-btn:hover {
+    color: white;
+}
+/*
+        button {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background-color: #ffffff;
+        }
+*/
+.info-section {
+    margin-bottom: 20px;
+}
+
+.info-section label {
+    font-weight: bold;
+}
+
+.info-section span {
+    margin-left: 10px;
+}
+
+.info-section .tags {
+    margin-top: 10px;
+}
+
+.info-section .tags .tag {
+    display: inline-block;
+    background: #e9ecef;
+    border-radius: 5px;
+    padding: 5px 10px;
+    margin: 5px;
+}
+
+p {
+    margin: 10px 0;
+}
+
+a {
+    text-decoration: none;
+}
+
+a button {
+    background-color: #007bff;
+    color: #fff;
+}
+
+a button:hover {
+    background-color: #0056b3;
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #000001; /* 기본 아이콘 색상 */
+}
+
+.icon-button .fas.fa-heart { /* 채워진 하트일 경우 */
+    color: red; /* 하트 내부 색상 */
+}
+
+.icon-button .far.fa-heart { /* 빈 하트일 경우 */
+    color: black; /*기본 빈 하트 색상 */
+}
+
+.icon-button:hover .fas.fa-heart { /* 채워진 하트 hover 시 */
+    color: #ff4d4d; /* 더 밝은 빨간색 */
+}
+
+.icon-button:hover .far.fa-heart { /* 빈 하트 hover 시 */
+    color: black; /* 호버 시 빈 하트 색상 변경 */
+    font-size: 25px;
+}
+
+
+ #overlay {
+     display: none;
+     position: fixed;
+     top: 0;
+     left: 0;
+     width: 100%;
+     height: 100%;
+     background-color: rgba(0, 0, 0, 0.5);
+     z-index: 1000;
+ }
+#setting {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+
+
+
+.rating__input {
+    display: none; /* 라디오버튼 hide */
+
+}
+.rating {
+    display: flex; /* 가로로 정렬 */
+    justify-content: flex-start; /* 왼쪽 정렬 */
+    align-items: center; /* 세로 정렬 */
+}
+
+
+.rating__label {
+    width: 12px; /* 원본 사이즈/2 */
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.rating__label--full .star-icon {
+    background-position: right;
+
+}
+.rating__label--half .star-icon {
+    background-position: left;
+}
+

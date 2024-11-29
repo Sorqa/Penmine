@@ -570,10 +570,6 @@ a {
     border-radius: 10px;
 }
 
-
-
-
-
 /* 닉네임 클릭 시 .functions를 보이게 하는 JavaScript */
 .nickname {
     cursor: pointer; /* 커서를 포인터로 변경 */

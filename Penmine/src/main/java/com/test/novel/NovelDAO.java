@@ -1048,7 +1048,7 @@ public class NovelDAO {
     }
 
     public List<CommentDTO> getmyCommentList(int userno) {
-        String sql = "SELECT c.comment_id, c.ep_id, c.comment_contents, c.created_at \n" +
+        String sql = "SELECT c.comment_id, c.ep_id, c.comment_contents, c.created_at, c.parent_comment_id \n" +
                 "FROM comments c \n" +
                 "LEFT JOIN users u ON c.userno = u.userno\n" +
                 "WHERE c.userno = ? "+  // 대댓글을 가져오기 위해 parent_comment_id로 필터링
@@ -1060,6 +1060,7 @@ public class NovelDAO {
             commentDTO.setEpId(rs.getInt("ep_id"));  // 대댓글이 속한 댓글의 ep_id도 설정
             commentDTO.setCommentContents(rs.getString("comment_contents"));
             commentDTO.setCreatedAt(rs.getDate("created_at"));
+            commentDTO.setParentCommentId(rs.getInt("parent_comment_id"));
             return commentDTO;
         });
     }

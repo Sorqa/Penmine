@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -87,4 +88,37 @@ public class IndexDAO {
         String sql = "SELECT userno FROM users WHERE nickname = ? ";
         return jdbcTemplate.queryForObject(sql,Integer.class,nickname);
     }
+
+
+    public Map<String, Integer> machingtitleEpid(Integer epId) {
+        // SQL 쿼리 작성
+        String sql = "WITH ranked_episodes AS (\n" +
+                "    SELECT ep.nv_id,\n" +
+                "           ep.ep_id,\n" +
+                "           nv.nv_title,\n" +
+                "           ROW_NUMBER() OVER (PARTITION BY ep.nv_id ORDER BY ep.ep_id ASC) AS row_num\n" +
+                "    FROM episode ep\n" +
+                "    JOIN novels nv ON ep.nv_id = nv.nv_id\n" +
+                "    WHERE ep.ep_id <= ?\n" +
+                ")\n" +
+                "SELECT nv.nv_title, \n" +
+                "       re.row_num\n" +
+                "FROM ranked_episodes re\n" +
+                "JOIN novels nv ON re.nv_id = nv.nv_id\n" +
+                "WHERE re.ep_id = ?";
+
+        // 결과를 담을 Map 객체 생성
+        // 결과를 담을 Map 객체 생성
+        Map<String, Integer> resultMap = jdbcTemplate.query(sql, new Object[]{epId, epId}, rs -> {
+            Map<String, Integer> map = new HashMap<>();
+            while (rs.next()) {
+                map.put(rs.getString("nv_title"), rs.getInt("row_num")); // row_num을 가져와서 map에 저장
+            }
+            return map;
+        });
+
+        return resultMap; // 반환값 설정
+    }
+
+
 }

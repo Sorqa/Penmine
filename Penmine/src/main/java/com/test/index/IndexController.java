@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -210,18 +212,53 @@ public class IndexController {
     @GetMapping("/functionDetailsPage")
     public String functionDetailsPage(Model model, HttpSession session) {
 
-        // Retrieve data from the session
         List<?> dataList = (List<?>) session.getAttribute("dataList");
         String type = (String) session.getAttribute("type");
         log.info("type: {}", type);
         log.info("dataList: {}", dataList);
-        // Add data to the model so it can be accessed in the view
+
         model.addAttribute("dataList", dataList);
         model.addAttribute("type", type);
 
-        return "index/functionDetails"; // Render the page
-    }
+        if ("puchae".equals(type) || "comment".equals(type)) {
+            List<Map<String, Integer>> maplist = indexService.machingtitleEpid(dataList);
 
+            List<Map<String, Object>> combinedList = new ArrayList<>();
+
+            for (int i = 0; i < dataList.size(); i++) {
+                Object item = dataList.get(i);
+                Map<String, Object> map = (Map<String, Object>) item;
+                Map<String, Object> combinedMap = new HashMap<>(map);  // 원본 맵 복사
+
+                if ("puchae".equals(type)) {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                    // formattedPuchases 추가
+                    String puchases = (String) map.get("puchases");
+                    String formattedDate = "N/A";
+                    if (puchases != null) {
+                        try {
+                            LocalDateTime parsedDate = LocalDateTime.parse(puchases, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+                            formattedDate = parsedDate.format(formatter);
+                        } catch (Exception e) {
+                            formattedDate = "Invalid Date Format";
+                        }
+                    }
+                    combinedMap.put("formattedPuchases", formattedDate);
+                }
+
+                // maplist의 해당 항목을 추가
+                if (i < maplist.size()) {
+                    combinedMap.put("map", maplist.get(i));  // 각 항목에 maplist의 값을 추가
+                }
+                combinedList.add(combinedMap);  // 결합된 맵을 리스트에 추가
+            }
+
+           model.addAttribute("combinedList", combinedList);  // 결합된 리스트를 모델에 추가
+        }
+        log.info("dataList: {}", dataList);
+
+        return "index/functionDetails";
+    }
 
 
 

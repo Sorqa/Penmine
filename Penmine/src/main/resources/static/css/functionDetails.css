@@ -1,0 +1,140 @@
+/* 기본 스타일 */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+
+}
+
+/* 헤더 */
+.header {
+    display: flex; /* Flexbox로 레이아웃 설정 */
+    justify-content: space-between; /* 좌우 끝에 요소 배치 */
+    align-items: center; /* 세로 중앙 정렬 */
+    padding: 10px 20px;
+    position: fixed;
+    top: 0;
+    left: 250px; /* 사이드바 공간 확보 */
+    right: 250px;
+    width: calc(100% - 250px); /* 전체 너비에서 사이드바 제외 */
+    z-index: 1000;
+}
+
+
+/* 헤더 로고 */
+header img {
+    max-width: 150px;
+    height: auto;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.genre-menu {
+    list-style: none; /* 기본 리스트 스타일 제거 */
+    padding: 0; /* 패딩 제거 */
+    margin: 0; /* 마진 제거 */
+    display: flex; /* Flexbox 사용하여 가로 정렬 */
+}
+
+.genre-menu li {
+    margin: 0 15px; /* li 간의 간격 조정 */
+}
+
+
+
+.top-util {
+    display: flex; /* 내부 콘텐츠를 가로로 정렬 */
+    align-items: center; /* 세로 중앙 정렬 */
+    position: absolute; /* header를 기준으로 위치 설정 */
+    top: 10px; /* 위쪽 여백 */
+    right: 20px; /* 오른쪽 여백 */
+    z-index: 1100; /* 다른 요소 위에 표시 */
+    visibility: visible; /* 보이지 않는 경우 강제 설정 */
+}
+
+.genre-box {
+    display: flex; /* 자식 요소를 가로로 정렬 */
+    justify-content: space-between; /* 양 끝에 배치 */
+    align-items: center; /* 세로 중앙 정렬 */
+    width: 100%; /* 부모 요소의 전체 너비 사용 */
+    position: relative; /* top-util의 position: absolute가 정상 동작 */
+}
+
+
+
+/* 사이드바 */
+.sidebar {
+    width: 250px;
+
+    position: fixed;
+    height: 100%;
+    top: 0;
+    left: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* 본문 콘텐츠 */
+.content {
+    margin: 80px 20px 20px 270px; /* 헤더와 사이드바 공간 확보 */
+    padding: 20px;
+    text-decoration: none;
+    border-radius: 8px;
+
+    box-sizing: border-box;
+}
+
+.content a {
+    text-decoration: none; /* 링크 밑줄 제거 */
+    color: inherit; /* 링크 색상 상속 */
+}
+
+/* 데이터 목록 */
+ul#data-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    margin-bottom: 20px;
+}
+
+/* 날짜 스타일 */
+.days {
+    font-size: 14px;
+    color: gray;
+    margin-bottom: 10px;
+}
+
+/* 금액 스타일 */
+.amount {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+/* 제목 스타일 */
+.title {
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+/* 작은 텍스트 스타일 */
+.small {
+    font-size: 12px;
+    color: gray;
+    margin-bottom: 5px;
+}
+
+/* 버튼 스타일 */
+button {
+    background-color: #e0c5a3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+

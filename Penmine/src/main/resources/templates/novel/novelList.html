@@ -63,17 +63,23 @@
 </head>
 <body>
 <header>
+
     <div class="sub-header">
         <a href="/index"><button style="border: none; background-color: transparent;">
             <img src="/img/logo/logo.png" alt="Logo">
         </button></a>
-        <div sec:authorize="isAuthenticated()">
-            <li><a th:href="@{/novel/nvup}">소설 업로드</a></li>
-            <li><a th:href="@{/novel/myNovelList}">작품 관리</a></li>
+        <div class="manager">
+            <ul>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/novel/nvup}">소설 업로드</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/novel/myNovelList}">작품 관리</a></li>
+                <li><a th:href="@{/novel/list}">소설 목록</a></li>
+            </ul>
         </div>
-        <li><a th:href="@{/novel/list}">소설 목록</a></li>
-
     </div>
+
+
+
+
     <ul>
         <li><a href="/novel/list" th:href="@{/novel/list}">전체</a></li>
         <li><a href="#" onclick="changeCategory('2')">판타지</a></li>

@@ -1,39 +1,132 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml" lang="ko">
 <head>
     <meta charset="UTF-8">
     <title>Function Details</title>
+    <script src="/js/cancelPay.js"></script>
+    <link rel="stylesheet" href="/css/functionDetails.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
-<h1>Function Details</h1>
-<h2 th:text="'Type: ' + ${type}"></h2>
+    <div class="sidebar">
 
-<!-- Render the list -->
-<ul id="data-list">
-    <li th:each="item : ${dataList}">
-        <span th:if="${type == 'coin'}">
-            Merchant UID: <span th:text="${item.merchantuid}"></span>,
-            Amount: <span th:text="${item.amount}"></span>,
-            Cancel Amount: <span th:text="${item.cancelamount}"></span>,
-            Date: <span th:text="${item.lastdate}"></span>
-            <div th:if="${item.amount - item.cancelamount} > 0" th:text="'환불'"></div>
+    </div>
+    <header class="main-header">
+        <div class="header">
+            <div class="genre-box">
+                <div class="logo-box">
+                    <a href="/index"><button style="border: none; background-color: transparent;">
+                        <img src="/img/logo/logo.png" alt="Logo">
+                    </button></a>
 
-        </span>
-        <span th:if="${type == 'puchae'}">
-            PUID: <span th:text="${item.puid}"></span>,
-            EP ID: <span th:text="${item.epId}"></span>,
-            User No: <span th:text="${item.userNo}"></span>,
-            Purchases: <span th:text="${item.puchases}"></span>
-        </span>
-        <span th:if="${type == 'comment'}">
-            commentId: <span th:text="${item.commentId}"></span>,
-            EP ID: <span th:text="${item.epId}"></span>,
-            commentContents: <span th:text="${item.commentContents}"></span>,
-            createdAt: <span th:text="${item.createdAt}"></span>
-        </span>
-    </li>
-</ul>
+                </div>
+                <div class="genre-menu">
+                    <li><a href="/board/freelist/page/1">게시판</a></li>
+                    <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
+                        <li>관리자 기능</li>
+                        <ul>
+                            <li><a href="/usermanager">회원 관리</a></li>
+                            <li><a href="/index/bannerList">배너 관리</a></li>
+                        </ul>
+                    </div>
+                    <li><a href="/taste">맞춤추천</a></li>
+                </div>
+                <div class="top-util">
+                    <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                </div>
 
+            </div>
+        </div>
+    </header>
+<div class="content">
+    <div th:if="${type == 'coin'}">
+        <h2>코인 내역</h2>
+    </div>
+    <div th:if="${type == 'puchae'}">
+        <h2>이용 내역</h2>
+    </div>
+    <div th:if="${type == 'comment'}">
+        <h2>댓글 내역</h2>
+    </div>
+    <!-- Render the list -->
+    <ul id="data-list">
+        <!-- coin 타입에 대한 처리 -->
+        <div th:if="${type == 'coin'}">
+            <li th:each="item : ${dataList}">
+                <hr>
+                <div class="days">
+                    <span th:text="${item.lastdate}"></span>
+                </div>
+                <div class="amount">금액: <span th:text="${item.amount} + '원'"></span></div>
+                <div class="amount">구매: <span th:text="${item.amount} / 120 + '개'"></span></div>
+                <div class="amount">잔여: <span th:text="${((item.amount ?: 0) - (item.cancelamount ?: 0)) > 0 ? ((item.amount ?: 0) - (item.cancelamount ?: 0)) + ' / 120 개' : '없음'}"></span></div>
 
+                <div th:if="${(item.amount ?: 0) - (item.cancelamount ?: 0) > 0}">
+                    <!-- 버튼을 클릭할 때 cancelPay 함수를 호출 -->
+                    <button type="button"
+                            th:onclick="|cancelPay(this)|"
+                            th:text="${((item.amount ?: 0) - (item.cancelamount ?: 0)) + '원 환불가능'}"
+                            th:data-amount="${item.amount ?: 0}"
+                            th:data-cancelamount="${item.cancelamount ?: 0}"
+                            th:data-merchantuid="${item.merchantuid}">
+                    </button>
+                </div>
+            </li>
+        </div>
+
+        <!-- puchae 타입에 대한 처리 -->
+        <div th:if="${type == 'puchae'}">
+            <li th:each="item : ${combinedList}">
+                <hr>
+                <a th:href="|/novel/episode/${item.epId}|">
+                    <div class="days">
+                        <span th:text="${item.formattedPuchases}"></span>
+                    </div>
+                    <div class="title" th:each="entry : ${item.map}">
+                        <span th:text="${entry.key}"></span>
+                        <span th:text="${entry.value}+'화'"></span>
+                    </div>
+
+                </a>
+            </li>
+        </div>
+
+        <!-- comment 타입에 대한 처리 -->
+        <div th:if="${type == 'comment'}">
+            <li th:each="item : ${combinedList}">
+                <div>
+                    <hr>
+                    <a th:if="${item.parentCommentId > 0}"
+                       th:href="@{'/novel/reply/' + ${item.commentId}}">
+                        <div class="days">
+                            <span th:text="${item.createdAt}"></span>
+                        </div>
+                        <div class="title"><span th:text="${item.commentContents}"></span></div>
+
+                        <div class="small" th:each="entry : ${item.map}">
+                            <span th:text="${entry.key}"></span>
+                            <span th:text="${entry.value}+'화'"></span>
+                        </div>
+                    </a>
+                    <a th:if="${item.parentCommentId == 0}"
+                       th:href="@{'/novel/comments/' + ${item.epId}}">
+                        <div class="days">
+                            <span th:text="${item.createdAt}"></span>
+                        </div>
+                        <div class="title"><span th:text="${item.commentContents}"></span></div>
+                        <div class="small" th:each="entry : ${item.map}">
+                            <span th:text="${entry.key}"></span>
+                            <span th:text="${entry.value}+'화'"></span>
+                        </div>
+                    </a>
+                </div>
+            </li>
+        </div>
+    </ul>
+</div>
+<div id="right-content">
+</div>
 </body>
 </html>

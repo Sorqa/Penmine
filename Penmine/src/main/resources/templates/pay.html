@@ -126,50 +126,7 @@
             );
         }
 
-        function cancelPay() {
-            jQuery.ajax({
-                url: "/pp/cancel",
-                type: "POST",
-                contentType: "application/json",
-                data: JSON.stringify({
-                    merchant_uid: "payment-adfc5709-b1ee-4cf4-9d29-66f01ef9", // 실제 가맹점 주문 고유 ID로 변경
-                    cancel_request_amount: 100, // 환불 금액
-                    reason: "테스트 결제 환불" // 환불 사유
-                }),
-                dataType: "json",
-                success: function(response) {
-                    if(response.error === "이미 전액환불된 주문입니다." || response.message === "이미 전액취소된 주문입니다."){
-                        alert('이미 전액환불된 주문입니다.');
-                    }else{
-                        $.ajax({
-                            type: 'POST',
-                            url: '/pp/refundPay',
-                            data: {
-                                imp_uid : response.response.imp_uid,
-                                amount : response.response.amount
-                            },
-                            success: function (response) {
-                                if (response){
-                                    alert('환불 되었습니다.');
-                                    location.href = '/index';
-                                }else{
-                                    alert('환불 실패되었습니다. 다시 시도해주세요.');
-                                }
 
-                            },
-                            error(err){
-                                alert("실패했습니다");
-                                console.log(err);
-                            }
-                        })
-                    }
-                    console.log("response : {}",response);
-                },
-                error: function(xhr, status, error) {
-                    console.error("환불 실패", error);
-                }
-            });
-        }
 
     </script>
 </head>
@@ -184,10 +141,6 @@
         <span>30 COIN <button class="point-button" onclick="requestPay(3600)">3600원</button></span>
     </div>
 
-    <div class="button-container">
-        <button class="point-button cancel-btn" onclick="cancelPay()">결제 취소</button>
-    </div>
-    테스트 결제이며 자동 환불 됩니다.
 </div>
 </body>
 </html>

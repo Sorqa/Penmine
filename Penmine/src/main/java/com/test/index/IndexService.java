@@ -1,11 +1,14 @@
 package com.test.index;
 
 import com.test.message.MessageService;
+import com.test.novel.CommentDTO;
 import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
+import com.test.novel.Puchased;
 import com.test.users.UserService;
 import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.angus.mail.imap.protocol.Item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
@@ -15,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -160,4 +164,45 @@ public class IndexService {
     public int getnoBynick(String nickname) {
         return indexDAO.getnoBynick(nickname);
     }
+
+
+    public List<Map<String, Integer>> machingtitleEpid(List<?> dataList) {
+        List<Map<String, Integer>> mapList = new ArrayList<>();
+
+        // dataList에서 각 항목을 반복하면서
+        for (int i = 0; i < dataList.size(); i++) {
+            log.info("반복들어가나?");
+            // dataList 항목을 CommentDTO나 Puchased 타입으로 캐스팅
+            Object item = dataList.get(i);
+            log.info("아이템은 뭘가 {}",item.toString());
+            Integer epId = null;
+
+            // item이 CommentDTO일 경우
+            if (item instanceof Map) {
+                // item이 Map 타입인 경우
+                Map<String, Object> map = (Map<String, Object>) item;
+                epId = (Integer) map.get("epId");
+            } else if (item instanceof CommentDTO) {
+                // item이 CommentDTO 타입인 경우
+                epId = ((CommentDTO) item).getEpId();
+            } else if (item instanceof Puchased) {
+                // item이 Puchased 타입인 경우
+                epId = ((Puchased) item).getEpId();
+            }
+
+            // epId가 null이 아니라면, indexDAO를 호출
+            if (epId != null) {
+                log.info("epid {}", epId);
+                // epId를 매개변수로 전달하여 매칭
+                Map<String, Integer> map = indexDAO.machingtitleEpid(epId);
+                mapList.add(map);
+            }
+            log.info("maplist: {}",mapList);
+        }
+
+        return mapList;
+    }
+
+
+
 }
