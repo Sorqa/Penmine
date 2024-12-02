@@ -7,16 +7,16 @@ body {
 }
 
 /* 헤더 */
+/* 헤더 */
 .header {
-    display: flex; /* Flexbox로 레이아웃 설정 */
-    justify-content: space-between; /* 좌우 끝에 요소 배치 */
-    align-items: center; /* 세로 중앙 정렬 */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 10px 20px;
-    position: fixed;
-    top: 0;
+    position: relative; /* 고정 위치 해제 */
     left: 250px; /* 사이드바 공간 확보 */
-    right: 250px;
-    width: calc(100% - 250px); /* 전체 너비에서 사이드바 제외 */
+    right: 250px; /* 오른쪽 여백 공간 확보 */
+    width: calc(100% - 500px); /* 양쪽 여백 제외 */
     z-index: 1000;
 }
 
@@ -29,16 +29,47 @@ header img {
     vertical-align: middle;
 }
 
+header a {
+    text-decoration: none;
+    color: inherit; /* 상속받은 색상 사용 */
+}
+
+
+/* 장르 메뉴 */
+.genre-menu-wrapper {
+    display: flex;
+    flex-grow: 1;
+    justify-content: center; /* 메뉴를 로고 오른쪽으로 배치 */
+}
+.genre-box {
+    display: flex;
+    align-items: center; /* 로고와 메뉴를 수직 중앙 정렬 */
+}
+
 .genre-menu {
-    list-style: none; /* 기본 리스트 스타일 제거 */
-    padding: 0; /* 패딩 제거 */
-    margin: 0; /* 마진 제거 */
-    display: flex; /* Flexbox 사용하여 가로 정렬 */
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    margin-left: 10px; /* 로고와 메뉴 사이의 간격 최소화 */
 }
 
 .genre-menu li {
-    margin: 0 15px; /* li 간의 간격 조정 */
+    margin: 0 15px; /* 각 메뉴 항목 간의 간격 */
 }
+
+
+
+.content {
+    margin: 10px 20px 20px 270px; /* 상단 여백을 40px로 줄여서 헤더와 간격을 좁힘 */
+    padding: 20px;
+    text-decoration: none;
+    border-radius: 8px;
+    box-sizing: border-box;
+    max-width: calc(100% - 500px); /* 양쪽 여백 제외 */
+}
+
+
 
 
 
@@ -46,19 +77,12 @@ header img {
     display: flex; /* 내부 콘텐츠를 가로로 정렬 */
     align-items: center; /* 세로 중앙 정렬 */
     position: absolute; /* header를 기준으로 위치 설정 */
-    top: 10px; /* 위쪽 여백 */
+    top: 20px; /* 위쪽 여백 */
     right: 20px; /* 오른쪽 여백 */
     z-index: 1100; /* 다른 요소 위에 표시 */
     visibility: visible; /* 보이지 않는 경우 강제 설정 */
 }
 
-.genre-box {
-    display: flex; /* 자식 요소를 가로로 정렬 */
-    justify-content: space-between; /* 양 끝에 배치 */
-    align-items: center; /* 세로 중앙 정렬 */
-    width: 100%; /* 부모 요소의 전체 너비 사용 */
-    position: relative; /* top-util의 position: absolute가 정상 동작 */
-}
 
 
 
@@ -74,15 +98,7 @@ header img {
     box-sizing: border-box;
 }
 
-/* 본문 콘텐츠 */
-.content {
-    margin: 80px 20px 20px 270px; /* 헤더와 사이드바 공간 확보 */
-    padding: 20px;
-    text-decoration: none;
-    border-radius: 8px;
 
-    box-sizing: border-box;
-}
 
 .content a {
     text-decoration: none; /* 링크 밑줄 제거 */

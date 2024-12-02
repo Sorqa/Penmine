@@ -147,8 +147,6 @@ a button:hover {
     border: 1px solid #ccc;
 }
 
-
-
 .rating__input {
     display: none; /* 라디오버튼 hide */
 
@@ -173,4 +171,29 @@ a button:hover {
 .rating__label--half .star-icon {
     background-position: left;
 }
+
+header, footer {
+    background-color: rgba(0, 0, 0, 0.8); /* 검은색 배경에 80% 불투명도 */
+    color: white; /* 텍스트 색상을 흰색으로 설정 */
+    padding: 10px 20px; /* 패딩 추가로 여백 설정 */
+    text-align: center; /* 내용 가운데 정렬 */
+}
+
+header a, footer a {
+    color: white; /* 링크 색상도 흰색으로 */
+    text-decoration: none; /* 링크의 밑줄 제거 */
+}
+
+header {
+    display: flex; /* Flexbox 사용 */
+    justify-content: space-around; /* 요소들 사이에 공간을 균등하게 배치 */
+    align-items: center; /* 세로 중앙 정렬 */
+    padding: 10px 20px; /* 패딩 추가 */
+}
+
+header div {
+    display: flex; /* 각 div 내에서 Flexbox 사용 */
+    align-items: center; /* 세로 중앙 정렬 */
+}
+
 

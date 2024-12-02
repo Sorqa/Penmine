@@ -63,6 +63,7 @@
                 arrows: true,
                 prevArrow: '<button class="slick-prev" aria-label="Previous"><span class="icon"></span></button>',
                 nextArrow: '<button class="slick-next" aria-label="Next"><span class="icon"></span></button>',
+
                 responsive: [
                     {
                         breakpoint: 1024,
@@ -87,6 +88,39 @@
                     }
                 ]
             });
+
+            $('#sub-novels-content').slick({
+                slidesToShow: 6,   // 화면에 6개의 아이템 표시
+                slidesToScroll: 4, // 4개의 아이템씩 스크롤
+                arrows: true,
+                prevArrow: '<button class="slick-prev" aria-label="Previous"><span class="icon"></span></button>',
+                nextArrow: '<button class="slick-next" aria-label="Next"><span class="icon"></span></button>',
+                responsive: [
+                    {
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 4,
+                            slidesToScroll: 2,
+                        }
+                    },
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2,
+                            slidesToScroll: 1,
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1,
+                            slidesToScroll: 1,
+                        }
+                    }
+                ]
+            });
+
+
         });
     </script>
 
@@ -298,7 +332,9 @@
         </div>
         <div id="novel-section">
             <div id="sub-novels" class="novel-list" sec:authorize="isAuthenticated()">
+                <div class="novel-list-header">
                 <h3>구독한 소설</h3>
+                </div>
                 <div class="novel-items-container" id="sub-novels-content" >
                     <div class="novel-item" th:each="nvMap : ${novelWithEpList}" >
                         <a th:href="|/novel/episode/${nvMap['ep_id']}|">
@@ -311,7 +347,9 @@
                 </div>
             </div>
             <div id="recommend-novels" class="novel-list" sec:authorize="isAuthenticated()">
+                <div class="novel-list-header">
                 <h3>추천 소설</h3>
+                </div>
                 <div class="novel-items-container" id="recommend-novels-content" >
                     <div class="novel-item" th:each="re : ${novelRecommendlist}" >
                         <a th:href="|/novel/detail/${re.nv_id}|">

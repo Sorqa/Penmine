@@ -11,6 +11,8 @@ import com.test.users.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -28,7 +30,10 @@ import org.springframework.util.FileCopyUtils;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+
+
 import java.io.File;
+
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
@@ -193,6 +198,7 @@ public class NovelService {
     public Map<String, Object> handleEpisodeUpload(int nv_id, String ep_title, String editorContent) {
         EpisodeVO ev = createEpisode(nv_id, ep_title, editorContent);
         int ep_id = novelDAO.addEp(ev);  // 데이터베이스에 에피소드 추가
+
         // 응답 데이터 구성
         Map<String, Object> result = new HashMap<>();
         result.put("ep_id", ep_id);
@@ -200,6 +206,10 @@ public class NovelService {
 
         return result;
     }
+
+
+
+
 
     @Transactional
     public int SaveAI(int ep_id,int nv_id){

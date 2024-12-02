@@ -63,13 +63,21 @@
     </script>
 </head>
 <body>
+<header>
+    <div class="prev">
+        <a th:href="|/novel/detail/${ev.nv_id}|"><i class="fa-solid fa-chevron-left"></i></a>
+    </div>
+    <div th:if="${isOwner}">
+        <a th:href="|/novel/epedit/${ev.ep_id}|"><button>수정</button></a>
+    </div>
+    <a href="#" onclick="showOverlay(); return false;"><i class="fa-solid fa-gear"></i></a>
+</header>
 <main th:object="${ev}">
     <h3 th:text="*{ep_title}">Episode Detail</h3>
     <input type="hidden" class="ev_id" id="ev_id" th:value="*{ep_id}">
     <input type="hidden" class="nv_id" id="nv_id" th:value="*{nv_id}">
 
     <div>
-        <button onclick="showOverlay()"><i class="fa-solid fa-gear"></i></button>
         <div id="overlay">
             <div id="setting">
                 <button onclick="hideOverlay()"><i class="fa-solid fa-xmark"></i></button>
@@ -83,7 +91,6 @@
     </div>
     <div id="customContextMenu" style="display: none; position: absolute; background-color: white; border: 1px solid black; z-index: 1000;">
         <div id="bookmark"><i class="fa-regular fa-bookmark"></i>책갈피 저장</div>
-
     </div>
     <div>
         <button class="icon-button like-btn"
@@ -159,15 +166,16 @@
         <button class="save-btn" onclick="saveRating()">완료</button>
 
     </div>
-
-    <div class="etc">
-        <a th:href="@{|/novel/comments/*{ep_id}|}"><button>댓글</button></a>
-        <div th:if="${isOwner}">
-            <a th:href="|/novel/epedit/*{ep_id}|"><button>에피소드 수정</button></a>
-        </div>
-        <a th:href="|/novel/detail/*{nv_id}|"><button>회차목록</button></a>
-    </div>
 </main>
+
+<footer>
+    <div class="etc">
+        <a th:href="@{|/novel/comments/${ev.ep_id}|}"><i class="fa-regular fa-comment"></i></a>
+        <a th:href="|/novel/detail/${ev.nv_id}|"><button>목록</button></a>
+    </div>
+</footer>
+
+
 
 
 

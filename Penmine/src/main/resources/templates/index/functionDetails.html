@@ -10,19 +10,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
-    <div class="sidebar">
+<div class="sidebar">
 
-    </div>
-    <header class="main-header">
-        <div class="header">
-            <div class="genre-box">
-                <div class="logo-box">
-                    <a href="/index"><button style="border: none; background-color: transparent;">
-                        <img src="/img/logo/logo.png" alt="Logo">
-                    </button></a>
+</div>
 
-                </div>
-                <div class="genre-menu">
+<header class="main-header">
+    <div class="header">
+        <div class="genre-box">
+            <div class="logo-box">
+                <a href="/index"><button style="border: none; background-color: transparent;">
+                    <img src="/img/logo/logo.png" alt="Logo">
+                </button></a>
+            </div>
+            <div class="genre-menu-wrapper">
+                <ul class="genre-menu">
                     <li><a href="/board/freelist/page/1">게시판</a></li>
                     <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
                         <li>관리자 기능</li>
@@ -32,14 +33,14 @@
                         </ul>
                     </div>
                     <li><a href="/taste">맞춤추천</a></li>
-                </div>
-                <div class="top-util">
-                    <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
-                </div>
-
+                </ul>
+            </div>
+            <div class="top-util">
+                <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
             </div>
         </div>
-    </header>
+    </div>
+</header>
 <div class="content">
     <div th:if="${type == 'coin'}">
         <h2>코인 내역</h2>

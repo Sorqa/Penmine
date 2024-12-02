@@ -1,6 +1,15 @@
-body {
-    font-family: Arial, sans-serif;
+html, body {
+    height: 100%; /* 전체 페이지 높이를 100%로 설정 */
+    margin: 0;
+    padding: 0;
 }
+
+footer {
+   display: none;
+}
+
+
+
 .logo-box img {
     max-width: 150px; /* 최대 너비 설정 */
     height: auto; /* 비율에 맞게 높이 자동 조정 */
@@ -160,4 +169,5 @@ body {
     margin-left: 50px;  /*left-category-content의 너비 만큼 여백 설정 */
     margin-top: 10px; /* header 아래 여백 추가 */
 }
+
 

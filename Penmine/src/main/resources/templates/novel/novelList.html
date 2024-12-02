@@ -63,11 +63,12 @@
 </head>
 <body>
 <header>
-
     <div class="sub-header">
-        <a href="/index"><button style="border: none; background-color: transparent;">
-            <img src="/img/logo/logo.png" alt="Logo">
-        </button></a>
+        <a href="/index">
+            <button style="border: none; background-color: transparent;">
+                <img src="/img/logo/logo.png" alt="Logo">
+            </button>
+        </a>
         <div class="manager">
             <ul>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/novel/nvup}">소설 업로드</a></li>
@@ -75,12 +76,10 @@
                 <li><a th:href="@{/novel/list}">소설 목록</a></li>
             </ul>
         </div>
+        <button onclick="showOverlay()">정렬</button>
     </div>
 
-
-
-
-    <ul>
+    <ul class="nav-menu">
         <li><a href="/novel/list" th:href="@{/novel/list}">전체</a></li>
         <li><a href="#" onclick="changeCategory('2')">판타지</a></li>
         <li><a href="#" onclick="changeCategory('6')">현판</a></li>
@@ -90,9 +89,11 @@
         <li><a href="#" onclick="changeCategory('7')">드라마</a></li>
         <li><a href="#" onclick="changeCategory('4')">추리</a></li>
     </ul>
+
 </header>
 
-<button onclick="showOverlay()">정렬</button>
+
+
 <div class="genresorting" id="genresorting">
     <div id="sort">
         <button onclick="hideOverlay()"><i class="fa-solid fa-gear"></i></button>

@@ -1,0 +1,246 @@
+/* 공통 스타일 */
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 수직 중앙 정렬 */
+}
+
+/* header에서 로고 이미지와 h2를 수평 정렬 */
+/* header에서 로고 이미지와 h2를 수평 정렬 */
+/* header에서 로고 이미지와 h2를 수평 정렬 */
+/* header에서 로고 이미지와 h1을 수평 정렬 */
+.main-header {
+    display: flex;
+    align-items: center; /* 세로 중앙 정렬 */
+    justify-content: space-between; /* 로고와 제목을 양쪽 끝으로 배치 */
+    padding: 10px 20px; /* 여백 설정 */
+    width: 100%; /* 전체 너비 사용 */
+}
+
+.main-header .logo-box {
+    display: flex;
+    align-items: center; /* 로고 수직 중앙 정렬 */
+    justify-content: flex-start; /* 로고를 왼쪽 정렬 */
+}
+
+.main-header h1 {
+    text-align: center; /* 텍스트 중앙 정렬 */
+    margin: 0; /* 상하 여백 제거 */
+    flex-grow: 1; /* 나머지 공간을 차지하도록 설정 */
+}
+
+/* 로고 이미지 스타일 */
+header img {
+    max-width: 150px;
+    height: auto;
+    display: block;
+    margin: 0;
+}
+
+
+
+
+
+
+.novel-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+.novel-card {
+    width: 200px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    text-align: center;
+    padding: 15px;
+}
+
+.novel-card:hover {
+    transform: scale(1.05);
+}
+
+.novel-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain; /* 이미지를 부모 요소에 맞추되 비율 유지 */
+}
+
+.novel-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.novel-author {
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+.stats i {
+    color: #BCC6D0; /* 아이콘 색깔을 지정 */
+}
+
+.stats div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.stats .count {
+    color: #333;
+    font-size: 14px;
+}
+h1 {
+    text-align: center; /* 텍스트 중앙 정렬 */
+    margin: 20px 0; /* 상하 여백 */
+}
+/* 탭 스타일 */
+.tabs {
+    display: flex;
+    cursor: pointer;
+    justify-content: center; /* 탭 버튼 중앙 정렬 */
+    margin-bottom: 20px; /* 탭과 콘텐츠 사이의 여백 */
+}
+
+.tab-button {
+    padding: 10px;
+    margin-right: 5px;
+    background-color: #f1f1f1;
+    border: 1px solid #ccc;
+    border-radius: 5px 5px 0 0;
+}
+
+.tab-button.active {
+    background-color: #ddd;
+    font-weight: bold;
+}
+
+.tab-content {
+    display: none;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-top: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* 댓글 테이블 스타일 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd; /* 테두리 추가 */
+}
+
+th {
+    background-color: #f8f8f8;
+    color: #333;
+}
+
+tr:nth-child(even) {
+    background-color: #f4f4f4; /* 홀수와 짝수 행 배경색 */
+}
+
+/* 댓글 아이템 스타일 */
+.comment-item {
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #ddd; /* 댓글 외곽선 */
+    border-radius: 5px;
+    background-color: #fff; /* 댓글 배경색 */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* 그림자 효과 */
+}
+
+.comment-item h4 {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.comment-item p {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #666;
+}
+
+/* 좋아요 버튼 스타일 */
+.like-btn {
+    padding: 5px 10px;
+    background-color: #5cb85c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.like-btn:hover {
+    background-color: #4cae4c; /* hover 시 색상 변화 */
+}
+
+/* 드롭다운 버튼 스타일 */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* 버튼을 점 3개로 스타일링 */
+.dropdown button {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    color: #0056b3;
+}
+
+/* 드롭다운 내용 */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+/* 드롭다운 링크 스타일 */
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+}
+
+/* 드롭다운 버튼을 클릭했을 때 보이도록 설정 */
+.dropdown:hover .dropdown-content {
+    display: block;
+}

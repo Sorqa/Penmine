@@ -191,12 +191,13 @@
             <artifactId>spring-boot-starter-mail</artifactId>
             <version>3.3.0</version>
         </dependency>
-        <!-- itextpdf -->
+        <!-- https://mvnrepository.com/artifact/com.itextpdf/itext-core -->
         <dependency>
-            <groupId>com.itextpdf</groupId>
-            <artifactId>itext7-core</artifactId>
-            <version>7.1.14</version>
+            <groupId>com.github.heavywar</groupId>
+            <artifactId>itext7</artifactId>
+            <version>7.2.0</version>
         </dependency>
+
 
         <!-- https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-openai -->
         <dependency>
