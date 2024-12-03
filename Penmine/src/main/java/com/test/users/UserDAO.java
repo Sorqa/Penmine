@@ -3,19 +3,38 @@ package com.test.users;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.client.RestTemplate;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
+import java.util.Map;
 
+@Slf4j
 @Repository
 public class UserDAO {
     @Autowired
     UserMapper userMapper;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    private final RestTemplate restTemplate;
+
+    @Autowired
+    @Lazy
+    public UserDAO(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     public UserVO getUserByID(String username) {
         return userMapper.findByID(username);
@@ -208,5 +227,39 @@ public class UserDAO {
     public void updateAdult(int no) {
         String sql = "UPDATE users SET is_adult = 1 WHERE userno = ?";
         jdbcTemplate.update(sql,no);
+    }
+
+    public void insertGroup(int no, Date birth, int gender) {
+        LocalDate birthDate = birth.toLocalDate();
+        LocalDate currentDate = LocalDate.now();
+
+        // 나이 계산
+        int age = Period.between(birthDate, currentDate).getYears();
+
+        int groupid = getgroupId(age,gender);
+        insertgroupid(no,groupid);
+    }
+
+    private void insertgroupid(int no, int groupid) {
+        String sql = "INSERT INTO user_cluster(userno,cluster_id) VALUES(?,?)";
+        jdbcTemplate.update(sql,no,groupid);
+    }
+
+    public Integer getgroupId(int age, int gender) {
+        String url = "http://220.67.113.231:8000/userCluster/" + age + "/" + gender;
+
+        ResponseEntity<Map<String, Integer>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<Map<String, Integer>>() {}
+        );
+
+        Integer groupid =  response.getBody().get("cluster");
+        System.out.println("Status Code: " + response.getStatusCodeValue());
+        System.out.println("Response Body: " + response.getBody());
+        log.info("Response Body:{} ",groupid);
+
+        return groupid;
     }
 }

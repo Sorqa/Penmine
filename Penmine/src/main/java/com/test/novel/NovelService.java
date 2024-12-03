@@ -208,9 +208,6 @@ public class NovelService {
     }
 
 
-
-
-
     @Transactional
     public int SaveAI(int ep_id,int nv_id){
         int ok = firstEp(nv_id);
@@ -238,7 +235,7 @@ public class NovelService {
 
     //gpt rating
     public String chatgptRating(int ep_id) {
-        String url = "http://220.67.113.238:8000/rating"; //220.67.113.238
+        String url = "http://220.67.113.231:8000/rating"; //220.67.113.238
         String json = """
             {
                 "n": "%d"
@@ -294,7 +291,7 @@ public class NovelService {
 
     //gpt comment
     public String chatgptComment(int ep_id) {
-        String url = "http://220.67.113.238:8000/review"; //220.67.113.238
+        String url = "http://220.67.113.231:8000/review"; //220.67.113.238
         String json = """
             {
                 "n": "%d"

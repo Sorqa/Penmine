@@ -260,6 +260,11 @@ public class IndexController {
         return "index/functionDetails";
     }
 
-
+    @GetMapping("/removeall")
+    @ResponseBody
+    public String removeall(Model model) {
+        indexService.removeall();
+        return "지웠다.";
+    }
 
 }

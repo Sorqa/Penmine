@@ -89,7 +89,7 @@ footer p {
 }
 .slides .slick-prev {
     right:auto;
-    left: 24px; /* 왼쪽 위치 */
+    left: 110px; /* 왼쪽 위치 */
 
 }
 
@@ -404,12 +404,12 @@ fieldset {
 
 .novel-items-container {
     display: flex;              /* Enable flexbox for the section */
-    flex-direction: column;     /* Stack items vertically */
+    flex-direction: row;     /* Stack items vertically */
     width: calc(100% - 200px); /* left-category-content의 너비를 제외한 나머지 너비 */
     padding: 20px;             /* 안쪽 여백 추가 */
     box-sizing: border-box;     /* 패딩을 너비 계산에 포함 */
-    /*margin-left: 250px;         /* left-category-content의 너비 만큼 여백 추가 */
     overflow: hidden;           /* 넘치는 내용 숨기기 */
+    gap: 1px;
 }
 
 
@@ -417,14 +417,30 @@ fieldset {
     display: flex;              /* Flexbox for novel item */
     flex-direction: column;     /* Stack image and text vertically */
     align-items: center;        /* Center items */
-    margin: 0 5px;            /* Margin between items */
+    margin: 0 ;            /* Margin between items */
 }
 
 .novel-item img {
-    width: 100px;               /* Fixed width for images */
+    width: 110px;               /* Fixed width for images */
     height: 150px;               /* Maintain aspect ratio */
     border-radius: 8px;
 }
+
+
+.novel-item2 {
+    display: flex;              /* Flexbox for novel item */
+    flex-direction: column;     /* Stack image and text vertically */
+    align-items: center;        /* Center items */
+    margin: 0 5px;            /* Margin between items */
+}
+
+.novel-item2 img {
+    width: 120px;               /* Fixed width for images */
+    height: 220px;               /* Maintain aspect ratio */
+    border-radius: 8px;
+}
+
+
 .novel-item p {
     word-wrap: break-word; /* 단어가 길면 줄 바꿈 */
     overflow: hidden; /* 넘치는 내용을 숨김 */
@@ -592,16 +608,3 @@ a {
 }
 
 
-.sub-novels .novel-items-container,
-.recommend-novels .novel-items-container {
-    display: flex;              /* Enable flexbox for these sections */
-    flex-direction: column;     /* Stack items vertically */
-    overflow: visible;          /* Prevent overflow */
-}
-
-.new-novels .novel-items-container,
-.current-novels .novel-items-container,
-.best-novels .novel-items-container {
-    flex-direction: row;        /* Items should be in a row */
-    overflow-x: auto;           /* Enable horizontal scrolling */
-}

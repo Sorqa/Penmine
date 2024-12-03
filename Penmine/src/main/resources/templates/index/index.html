@@ -144,7 +144,7 @@
                     if (Array.isArray(newNovels) && newNovels.length > 0) {
                         newNovels.forEach(novel => {
                             $('#new-novels-content').append(`
-                             <div class="novel-item">
+                             <div class="novel-item2">
                              <a href="/novel/detail/${novel.nv_id}">
                                 <div class="img-container" style="position: relative;">
                                  <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
@@ -169,7 +169,7 @@
                     if (Array.isArray(currentNovels) && currentNovels.length > 0) {
                         currentNovels.forEach(novel => {
                             $('#current-novels-content').append(`
-                             <div class="novel-item">
+                             <div class="novel-item2">
                             <a href="/novel/detail/${novel.nv_id}">
                                 <div class="img-container" style="position: relative;">
                                     <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
@@ -194,7 +194,7 @@
                     if (Array.isArray(bestNovels) && bestNovels.length > 0) {
                         bestNovels.forEach(novel => {
                             $('#best-novels-content').append(`
-                             <div class="novel-item">
+                             <div class="novel-item2">
                             <a href="/novel/detail/${novel.nv_id}">
                                 <div class="img-container" style="position: relative;">
                                     <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />

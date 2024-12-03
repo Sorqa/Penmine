@@ -121,4 +121,8 @@ public class IndexDAO {
     }
 
 
+    public int getClusterId(int no) {
+        String sql = "SELECT cluster_id FROM user_cluster WHERE userno = ?";
+        return jdbcTemplate.queryForObject(sql,Integer.class,no);
+    }
 }

@@ -9,16 +9,23 @@ import com.test.novel.NovelService;
 import com.test.novel.NovelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -40,6 +47,7 @@ public class UserService {
     private IndexService indexService;
 
 
+    @Transactional
     public void registerUser(UserVO userVO) {
         // 비밀번호 암호화
         String encodedPassword = passwordEncoder.encode(userVO.getPassword());
@@ -49,7 +57,13 @@ public class UserService {
 
         // 기본 권한 설정
         userDAO.insertAuthority(userVO.getUserid(), "ROLE_USER");
+
+        //그룹 id 저장
+        int no = getUserno(userVO.getNickname());
+        userDAO.insertGroup(no,userVO.getBirth(),userVO.getGender());
     }
+
+
 
     public int getUserno(String nickname) {
         return userDAO.getUserno(nickname);
@@ -59,6 +73,8 @@ public class UserService {
         int userno = novelService.getUserno();
         return userDAO.getSubscribedNovels(userno, profileUserno);
     }
+
+
 
     public List<CommentDTO> getCommentsByUser(int profileUserno) {
         int userno = novelService.getUserno();

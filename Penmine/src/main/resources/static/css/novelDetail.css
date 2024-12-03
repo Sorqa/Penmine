@@ -64,6 +64,11 @@ header img{
     font-size: 14px;
     margin-top: 15px;
     color: #555;
+    max-width: 500px;
+    white-space: normal;
+    text-align: center;     /* 텍스트를 중앙 정렬 */
+    margin-left: auto;      /* 수평 중앙 정렬 */
+    margin-right: auto;     /* 수평 중앙 정렬 */
 }
 
 .stats {

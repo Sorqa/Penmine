@@ -77,7 +77,7 @@ public class ChatService {
     }
 
     public String chatgptAsk(String ask) {
-        String url = "http://220.67.113.238:8000/ask"; //220.67.113.238
+        String url = "http://220.67.113.231:8000/ask"; //220.67.113.238
         String json = """
             {
                 "question": "%s"

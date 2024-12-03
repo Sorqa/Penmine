@@ -34,8 +34,6 @@ public class IndexService {
     private final RestTemplate restTemplate;
     private final UserService userService;
 
-
-
     @Autowired
     @Lazy
     public IndexService(RestTemplate restTemplate, UserService userService) {
@@ -76,7 +74,8 @@ public class IndexService {
     public List<NovelVO> getviewRecommend(int no) {
         List<Integer> nvids = recommendRepository.findNvIdsByUserNo(no);
         if (nvids == null || nvids.isEmpty()) {
-            List<Integer> list = sumviewRecommend(no);
+            int clusteid = indexDAO.getClusterId(no);
+            List<Integer> list = sumviewRecommend(clusteid,no);
             nvids = list;
         }
         List<NovelVO> list = indexDAO.getNovelListByid(nvids,no);
@@ -84,19 +83,19 @@ public class IndexService {
     }
 
     //나중에 확인할 것, 지우기도
-    private List<Integer> sumviewRecommend(int no) {
-        List<Integer> list1 = viewRecommend(no);
-        List<Integer> list2 = viewRecommend2(no);
-        list1.addAll(list2);
+    private List<Integer> sumviewRecommend(int clusteid,int no) {
+        List<Integer> list1 = viewRecommend(clusteid);
+        //List<Integer> list2 = viewRecommend2(no);
+        //list1.addAll(list2);
         log.info(list1.toString());
-        List<Integer> viewnvid = indexDAO.getViewNvlistByno(no);
-        log.info(viewnvid.toString());
-        list1.retainAll(viewnvid); //제대로 안지움
-        log.info(list1.toString());
+        //List<Integer> viewnvid = indexDAO.getViewNvlistByno(no);
+        //log.info(viewnvid.toString());
+        //list1.retainAll(viewnvid); //제대로 안지움
+        //log.info(list1.toString());
         // 리스트의 최대 크기를 20으로 제한
-        if (list1.size() > 20) {
+        /*if (list1.size() > 20) {
             list1 = list1.subList(0, 20); // 첫 20개만 유지
-        }
+        }*/
 
         // Recommend 객체 저장
         for (int nvid : list1) {
@@ -109,8 +108,8 @@ public class IndexService {
         return list1;
     }
 
-    public List<Integer> viewRecommend(int n) {
-        String url = "http://220.67.113.231:8000/viewRecommend/" + n;
+    public List<Integer> viewRecommend(int clusteid) {
+        String url = "http://220.67.113.231:8000/viewRecommend/" + clusteid;
 
         ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
                 url,
@@ -126,7 +125,7 @@ public class IndexService {
 
         return recommendList;
     }
-
+/*
     public List<Integer> viewRecommend2(int n) {
         String url = "http://220.67.113.231:8000/viewRecommend2/" + n;
 
@@ -144,7 +143,7 @@ public class IndexService {
 
         return recommendList;
     }
-
+*/
     public List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no) {
         return indexDAO.getNovelListByid(recommendlist,no);
     }
@@ -171,10 +170,9 @@ public class IndexService {
 
         // dataList에서 각 항목을 반복하면서
         for (int i = 0; i < dataList.size(); i++) {
-            log.info("반복들어가나?");
             // dataList 항목을 CommentDTO나 Puchased 타입으로 캐스팅
             Object item = dataList.get(i);
-            log.info("아이템은 뭘가 {}",item.toString());
+
             Integer epId = null;
 
             // item이 CommentDTO일 경우
@@ -204,5 +202,7 @@ public class IndexService {
     }
 
 
-
+    public void removeall() {
+        recommendRepository.deleteAll();
+    }
 }
