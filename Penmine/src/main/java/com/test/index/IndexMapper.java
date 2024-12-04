@@ -31,4 +31,10 @@ public interface IndexMapper {
     void insertRecommend(@Param("n") int n, @Param("recommendlist") List<Integer> recommendlist);
 
     List<NovelVO> getNovelListByno(int no);
+
+    List<NovelVO> top6Views();
+
+    List<NovelVO> top6Likes();
+
+    List<NovelVO> top6Ratings();
 }

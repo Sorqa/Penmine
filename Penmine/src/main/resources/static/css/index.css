@@ -303,6 +303,13 @@ fieldset {
     padding-left:10%;
 }
 
+.left-quick-menu li {
+    list-style-type: none; /* li 앞의 기본 불릿을 없애기 */
+    padding: 0;            /* 기본 여백 제거 */
+    margin-bottom: 20px;
+}
+
+
 /* Header의 위치 조정 */
 .main-header {
     margin-left: 350px; /* left-category-content의 너비 만큼 여백 설정 */

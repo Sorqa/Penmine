@@ -15,11 +15,16 @@
     <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
     <link rel="stylesheet" href="/css/epDetail.css">
     <style>
-        .star-icon.filled {
-            background-image: url("/img/etc/star-pill.svg"); /* 채워진 별의 이미지 경로 */
-            width: 12px;
-            height: 24px;
+        .rating__input {
+            display: none; /* 라디오버튼 hide */
+
         }
+        .rating {
+            display: flex; /* 가로로 정렬 */
+            justify-content: flex-start; /* 왼쪽 정렬 */
+            align-items: center; /* 세로 정렬 */
+        }
+
 
         .rating__label .star-icon {
             width: 12px;
@@ -31,9 +36,48 @@
             background-repeat: no-repeat;
         }
 
+        .rating__label {
+            width: 12px; /* 원본 사이즈/2 */
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .rating__label--full .star-icon {
+            background-position: right;
+        }
+        .rating__label--half .star-icon {
+            background-position: left;
+        }
+
+        .star-icon.filled {
+            background-image: url("/img/etc/star-pill.svg"); /* 채워진 별의 이미지 경로 */
+            width: 12px;
+            height: 24px;
+        }
+
+
     </style>
 
     <script>
+        let headerVisible = true;
+        let footerVisible = true;
+
+        function toggleHeaderFooter() {
+            const header = document.getElementById('header');
+            const footer = document.getElementById('footer');
+
+            if (headerVisible) {
+                header.style.transform = 'translateY(-100%)'; // 헤더 숨기기
+                footer.style.transform = 'translateY(100%)'; // 푸터 숨기기
+            } else {
+                header.style.transform = 'translateY(0)'; // 헤더 보이기
+                footer.style.transform = 'translateY(0)'; // 푸터 보이기
+            }
+
+            headerVisible = !headerVisible; // 상태 토글
+            footerVisible = !footerVisible; // 상태 토글
+        }
+
         $(document).ready(function() {
             $(document).on('click', '.like-btn', function () {
                 const ep_id = $(this).data('id');
@@ -60,19 +104,52 @@
                 });
             });
         });
+
+        function alarm(){
+            if (confirm("결재가 필요한 에피스드 입니다. 이 에피소드를 구매하시겠습니까? 1 코인이 차감됩니다.")) {
+                $.ajax({
+                    url: '/pp/OkCoin',
+                    method: 'GET',
+                    success: function (response) {
+                        if(response.success){
+                            $.ajax({
+                                url: '/novel/insertPuchases',
+                                method: 'POST',
+                                data: {
+                                    epid: ep_id,
+                                },
+                                success: function (response) {
+                                    alert('성공');
+                                    location.href = '/novel/episode/'+ep_id;
+                                },
+                                error(err){
+                                    console.log(err);
+                                }
+                            });
+                        }else{
+                            alert('코인이 부족합니다. 충전해 주세요');
+                            location.href = '/pp/payment';
+                        }
+                    },
+                    error(err){
+                        console.log(err);
+                    }
+                });
+            }
+        }
     </script>
 </head>
 <body>
-<header>
+<header id="header">
     <div class="prev">
         <a th:href="|/novel/detail/${ev.nv_id}|"><i class="fa-solid fa-chevron-left"></i></a>
     </div>
     <div th:if="${isOwner}">
-        <a th:href="|/novel/epedit/${ev.ep_id}|"><button>수정</button></a>
+        <a th:href="|/novel/epedit/${ev.ep_id}|">수정</a>
     </div>
     <a href="#" onclick="showOverlay(); return false;"><i class="fa-solid fa-gear"></i></a>
 </header>
-<main th:object="${ev}">
+<main onclick="toggleHeaderFooter()"  th:object="${ev}">
     <h3 th:text="*{ep_title}">Episode Detail</h3>
     <input type="hidden" class="ev_id" id="ev_id" th:value="*{ep_id}">
     <input type="hidden" class="nv_id" id="nv_id" th:value="*{nv_id}">
@@ -168,11 +245,75 @@
     </div>
 </main>
 
-<footer>
-    <div class="etc">
-        <a th:href="@{|/novel/comments/${ev.ep_id}|}"><i class="fa-regular fa-comment"></i></a>
-        <a th:href="|/novel/detail/${ev.nv_id}|"><button>목록</button></a>
-    </div>
+<footer id="footer">
+
+        <div class="comment">
+            <a th:href="@{|/novel/comments/${ev.ep_id}|}">
+                <i class="fa-regular fa-comment"></i>
+            </a>
+        </div>
+        <div class="navigation">
+            <div class="prev-next" th:style="${a == 0} ? 'color: grey;' : 'color: white;'">
+                <div th:if="${a != 0}">
+                    <div th:if="${c > 10}">
+                        <!-- c가 10보다 크고 e가 true일 경우 -->
+                        <div th:if="${e}">
+                            <a th:href="|/novel/episode/${a}|">
+                                <span>이전 화보기</span>
+                            </a>
+                        </div>
+                        <!-- c가 10보다 크고 e가 false일 경우 -->
+                        <div th:if="${!e}">
+                <span style="color: white; cursor: pointer;" onclick="alarm()">
+                    이전 화보기
+                </span>
+                        </div>
+                    </div>
+                    <!-- c가 11보다 작을 경우 -->
+                    <div th:if="${c <= 10}">
+                        <a th:href="|/novel/episode/${a}|">
+                            <span>이전 화보기</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- a가 0일 경우 -->
+                <div th:if="${a == 0}">
+                    <span style="color: grey;">이전 화보기</span>
+                </div>
+            </div>
+            <div class="spacer" style="width: 30px;"></div>
+            <div class="next" th:style="${b == 0} ? 'color: grey;' : 'color: white;'">
+                <div th:if="${b != 0}">
+                    <div th:if="${d > 10}">
+                        <!-- c가 10보다 크고 e가 true일 경우 -->
+                        <div th:if="${f}">
+                            <a th:href="|/novel/episode/${b}|">
+                                <span>다음 화보기</span>
+                            </a>
+                        </div>
+                        <!-- c가 10보다 크고 e가 false일 경우 -->
+                        <div th:if="${!f}">
+                <span style="color: white; cursor: pointer;" onclick="alarm()">
+                    다음 화보기
+                </span>
+                        </div>
+                    </div>
+                    <!-- d가 10 이하일 경우 -->
+                    <div th:if="${d <= 10}">
+                        <a th:href="|/novel/episode/${b}|">
+                            <span>다음 화보기</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- b가 0일 경우 -->
+                <div th:if="${b == 0}">
+                    <span style="color: grey;">  다음 화보기</span>
+                </div>
+            </div>
+        </div>
+            <div class="list">
+                <a th:href="|/novel/detail/${ev.nv_id}|">목록</a>
+            </div>
 </footer>
 
 

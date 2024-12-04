@@ -187,6 +187,43 @@ public class NovelController {
         model.addAttribute("ev", ev);
         boolean isOwner = novelService.IsAuthor(ev.getNv_id());
         model.addAttribute("isOwner", isOwner);
+        log.info("ep_id:{}",ep_id);
+        int a = novelService.getBeforeEpid(ep_id,ev.getNv_id());
+        log.info("a:{}",a);
+        int b = novelService.getNextEpid(ep_id,ev.getNv_id());
+        log.info("b:{}",b);
+
+        int c = 0;  //전이 10화 이상인지
+        int d = 0;  // 다음이 10화 이상인지
+        boolean e = false;
+        boolean f = false;
+
+        if(a>0){
+            c = novelService.getCountEpid(a,ev.getNv_id());
+        }
+
+        if(b >0){
+            d = novelService.getCountEpid(b,ev.getNv_id());
+        }
+
+        if(c>10 || d>10){
+            List<Integer> list = novelService.getPuchases(); //구매 내역 가지고 온다
+            if(c>10){
+                e = list.contains(a);
+            }
+
+            if(d>10){
+                f = list.contains(b);
+            }
+        }
+
+        model.addAttribute("a", a);
+        model.addAttribute("b", b);
+        model.addAttribute("c", c);
+        model.addAttribute("d", d);
+        model.addAttribute("e", e);
+        model.addAttribute("f", f);
+
         return "ep/epDetail";
     }
 
@@ -439,6 +476,7 @@ public class NovelController {
         }else{
             response.put("novels", novelService.endbestbookOrder(orderby));
         }
+        log.info("응답:{}",response);
         return response;
     }
 

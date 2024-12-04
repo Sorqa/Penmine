@@ -130,12 +130,19 @@
             $('.gnb a[data-category]').click(function(e) {
                 e.preventDefault();
                 const category = $(this).data('category');
+
                 // novel-name 클래스를 가진 모든 요소를 선택
                 const novelNameElements = document.querySelectorAll('.novel-name');
 
                 // 각 요소의 display 속성을 변경
                 novelNameElements.forEach(element => {
                     element.style.display = 'block'; // 또는 'flex', 원하는 스타일로 설정
+                });
+// 'novels'로 끝나는 ID를 가진 요소 숨기기
+                document.querySelectorAll("[id$='-novels']").forEach(element => {
+                    if (["views-novels", "like-novels", "rating-novels"].includes(element.id)) {
+                        element.style.display = "none"; // 요소 숨기기
+                    }
                 });
 
                 // 신작 소설 가져오기
@@ -331,9 +338,10 @@
             </div>
         </div>
         <div id="novel-section">
+
             <div id="sub-novels" class="novel-list" sec:authorize="isAuthenticated()">
                 <div class="novel-list-header">
-                <h3>구독한 소설</h3>
+                    <h3>구독한 소설</h3>
                 </div>
                 <div class="novel-items-container" id="sub-novels-content" >
                     <div class="novel-item" th:each="nvMap : ${novelWithEpList}" >
@@ -348,7 +356,7 @@
             </div>
             <div id="recommend-novels" class="novel-list" sec:authorize="isAuthenticated()">
                 <div class="novel-list-header">
-                <h3>추천 소설</h3>
+                    <h3>당신을 위한 소설</h3>
                 </div>
                 <div class="novel-items-container" id="recommend-novels-content" >
                     <div class="novel-item" th:each="re : ${novelRecommendlist}" >
@@ -357,6 +365,52 @@
                                 <img th:src="@{/img/cover/{cover}(cover=${re.cover_path})}" alt="커버 이미지">
                             </div>
                             <p class="novel-title" th:text="${re.nv_title}">제목</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="views-novels" class="novel-list" >
+                <div class="novel-list-header">
+                    <h3>많은 사람들이 본 소설</h3>
+                </div>
+                <div class="novel-items-container" id="views-novels-content" >
+                    <div class="novel-item2" th:each="nv: ${viewList}" >
+                        <a th:href="|/novel/detail/${nv.nv_id}|">
+                            <div class="img-container" style="position: relative;">
+                                <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                            </div>
+                            <p class="novel-title" th:text="${nv.nv_title}">제목</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div id="like-novels" class="novel-list" >
+                <div class="novel-list-header">
+                    <h3>많이 추천하는 소설</h3>
+                </div>
+                <div class="novel-items-container" id="like-novels-content" >
+                    <div class="novel-item2" th:each="nv : ${likeList}" >
+                        <a th:href="|/novel/detail/${nv.nv_id}|">
+                            <div class="img-container" style="position: relative;">
+                                <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                            </div>
+                            <p class="novel-title" th:text="${nv.nv_title}">제목</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div id="rating-novels" class="novel-list" >
+                <div class="novel-list-header">
+                    <h3>평점이 높은 소설</h3>
+                </div>
+                <div class="novel-items-container" id="rating-novels-content" >
+                    <div class="novel-item2" th:each="nv : ${ratingList}" >
+                        <a th:href="|/novel/detail/${nv.nv_id}|">
+                            <div class="img-container" style="position: relative;">
+                                <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                            </div>
+                            <p class="novel-title" th:text="${nv.nv_title}">제목</p>
                         </a>
                     </div>
                 </div>

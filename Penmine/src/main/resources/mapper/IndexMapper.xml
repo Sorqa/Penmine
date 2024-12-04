@@ -105,9 +105,70 @@
         </foreach>
     </insert>
 
-    <select id="getNovelListByno" resultType="com.test.novel.NovelVO">
-
+    <select id="top6Views" resultType="com.test.novel.NovelVO">
+    <![CDATA[
+        SELECT * FROM NOVELS WHERE nv_id IN (
+            SELECT nv_id FROM (
+                                  SELECT nv_id, SUM(ep_views) AS total_views FROM episode GROUP BY nv_id
+                                  ORDER BY total_views DESC
+                              ) WHERE ROWNUM <= 6)
+        ]]>
     </select>
+
+    <select id="top6Likes" resultType="com.test.novel.NovelVO">
+     <![CDATA[
+        SELECT *
+        FROM NOVELS
+        WHERE nv_id IN (
+            SELECT nv_id
+            FROM (
+                     SELECT
+                         ev.nv_id,
+                         COALESCE(SUM(lk.likeCount), 0) AS likeCount,
+                         ROW_NUMBER() OVER (ORDER BY COALESCE(SUM(lk.likeCount), 0) DESC) AS rn
+                     FROM episode ev
+                              LEFT JOIN (
+                         SELECT ep_id, COUNT(*) AS likeCount
+                         FROM ep_likes
+                         GROUP BY ep_id
+                     ) lk
+                                        ON ev.ep_id = lk.ep_id
+                     GROUP BY ev.nv_id
+                 )
+            WHERE rn <= 6
+        )
+        ]]>
+    </select>
+
+    <select id="top6Ratings" resultType="com.test.novel.NovelVO">
+    <![CDATA[
+        SELECT *
+        FROM NOVELS
+        WHERE nv_id IN (
+            SELECT nv_id
+            FROM (
+                     SELECT
+                         ev.nv_id,
+                         ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating,
+                         ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(ra.totalRating, 0), 2) DESC) AS rn
+                     FROM
+                             (SELECT DISTINCT nv_id FROM episode) ev
+                                 LEFT JOIN (
+                             SELECT
+                                 nv_id,
+                                 SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating
+                             FROM
+                                 ratings
+                             GROUP BY
+                                 nv_id
+                         ) ra
+                                           ON ev.nv_id = ra.nv_id
+                 )
+            WHERE rn <= 6
+        )
+        ]]>
+    </select>
+
 
 
 

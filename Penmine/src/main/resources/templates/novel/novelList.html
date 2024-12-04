@@ -73,7 +73,6 @@
             <ul>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/novel/nvup}">소설 업로드</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/novel/myNovelList}">작품 관리</a></li>
-                <li><a th:href="@{/novel/list}">소설 목록</a></li>
             </ul>
         </div>
         <button onclick="showOverlay()">정렬</button>

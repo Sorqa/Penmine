@@ -153,7 +153,14 @@ public class IndexController {
 
         List<NovelVO> list = indexService.top5Views();
         model.addAttribute("list", list);
-        log.info(list.toString());
+        List<NovelVO> viewList = indexService.top6Views();
+        model.addAttribute("viewList", viewList);
+        List<NovelVO> likeList = indexService.top6Likes();
+        model.addAttribute("likeList", likeList);
+        List<NovelVO> ratingList = indexService.top6Ratings();
+        model.addAttribute("ratingList", ratingList);
+
+        log.info("ratingList :{}",ratingList);
         return "index/index";
     }
 

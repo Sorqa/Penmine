@@ -205,4 +205,19 @@ public class IndexService {
     public void removeall() {
         recommendRepository.deleteAll();
     }
+
+    public List<NovelVO> top6Views() {
+        List<NovelVO> list = indexDAO.top6Views();
+        return list;
+    }
+
+    public List<NovelVO> top6Likes() {
+        List<NovelVO> list = indexDAO.top6Likes();
+        return list;
+    }
+
+    public List<NovelVO> top6Ratings() {
+        List<NovelVO> list = indexDAO.top6Ratings();
+        return list;
+    }
 }

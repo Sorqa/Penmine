@@ -125,4 +125,16 @@ public class IndexDAO {
         String sql = "SELECT cluster_id FROM user_cluster WHERE userno = ?";
         return jdbcTemplate.queryForObject(sql,Integer.class,no);
     }
+
+    public List<NovelVO> top6Views() {
+        return indexMapper.top6Views();
+    }
+
+    public List<NovelVO> top6Likes() {
+        return indexMapper.top6Likes();
+    }
+
+    public List<NovelVO> top6Ratings() {
+        return indexMapper.top6Ratings();
+    }
 }

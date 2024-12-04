@@ -377,17 +377,14 @@
                 COALESCE(SUM(lk.likeCount), 0) AS likeCount,
                 COALESCE(SUM(co.commentCount), 0) AS commentCount,
             COALESCE(SUM(ev.ep_views), 0) AS totalViews,
-               CASE
-                   WHEN COUNT(ra.rating) = 0 THEN 0
-                   ELSE COALESCE(SUM(ra.rating), 0) / COUNT(ra.rating)
-                   END AS totalRating
+               ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv
             JOIN users u ON nv.userno = u.userno
             LEFT JOIN episode ev ON nv.nv_id = ev.nv_id LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
                 LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
-                LEFT JOIN ratings ra ON ev.ep_id = ra.ep_id AND nv.nv_id = ra.nv_id
+            LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
                 WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
-                GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname
+                GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,ra.totalRating
                 ORDER BY MAX(ev.ep_date) DESC
     </select>
 
@@ -463,14 +460,14 @@
                COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
                COALESCE(SUM(lk.likeCount), 0) AS likeCount,
                COALESCE(SUM(co.commentCount), 0) AS commentCount,
-               COALESCE(SUM(ev.totalViews), 0) AS totalViews,
+               COALESCE(SUM(ev.ep_views), 0) AS totalViews,
                ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv
                  JOIN users u ON nv.userno = u.userno
                  JOIN nvctg_list nl ON nv.nv_id = nl.nv_id AND nl.nvctg_id = #{subCategoryUID}
-                 LEFT JOIN (SELECT nv_id, SUM(ep_views) AS totalViews, MAX(ep_date) AS latest_ep_date FROM episode GROUP BY nv_id) ev ON nv.nv_id = ev.nv_id
-                 LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.latest_ep_date = (SELECT ep_date FROM episode WHERE ep_id = lk.ep_id)
-                 LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON co.ep_id = (SELECT ep_id FROM episode WHERE ep_date = ev.latest_ep_date AND nv_id = nv.nv_id)
+                 LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
+                 LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
+                 LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
                  LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
         GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
@@ -544,13 +541,13 @@
                COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
                COALESCE(SUM(lk.likeCount), 0) AS likeCount,
                COALESCE(SUM(co.commentCount), 0) AS commentCount,
-               COALESCE(SUM(ev.totalViews), 0) AS totalViews,
+               COALESCE(SUM(ev.ep_views), 0) AS totalViews,
                ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv
                  JOIN users u ON nv.userno = u.userno
-                 LEFT JOIN (SELECT nv_id, SUM(ep_views) AS totalViews, MAX(ep_date) AS latest_ep_date FROM episode GROUP BY nv_id) ev ON nv.nv_id = ev.nv_id
-                 LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.latest_ep_date = (SELECT ep_date FROM episode WHERE ep_id = lk.ep_id)
-                 LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON co.ep_id = (SELECT ep_id FROM episode WHERE ep_date = ev.latest_ep_date AND nv_id = nv.nv_id)
+                 LEFT JOIN episode ev ON nv.nv_id = ev.nv_id
+                 LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
+                 LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
                  LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
         WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
         GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
@@ -642,15 +639,15 @@
                COALESCE(SUM(ev.ep_views), 0) AS totalViews,
                ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
         FROM novels nv JOIN users u ON nv.userno = u.userno
-                       LEFT JOIN  episode ev ON nv.nv_id = ev.nv_id AND TRUNC(ev.ep_date) = TRUNC(SYSDATE) - 1
+                       LEFT JOIN  episode ev ON nv.nv_id = ev.nv_id AND TRUNC(ev.ep_date) = TRUNC(SYSDATE)
                        LEFT JOIN
              (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
                        LEFT JOIN
              (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
                        LEFT JOIN
-             (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings WHERE TRUNC(create_at) = TRUNC(SYSDATE) - 1
+             (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings WHERE TRUNC(create_at) = TRUNC(SYSDATE)
               GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
-                       LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id AND TRUNC(ns.created_at) = TRUNC(SYSDATE) - 1
+                       LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id AND TRUNC(ns.created_at) = TRUNC(SYSDATE)
         WHERE nv.is_secret = 0 AND nv.is_adult = 0
         GROUP BY
             nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
@@ -829,69 +826,85 @@
         SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,
                COUNT(DISTINCT ns.userno) AS subscribeCount,
                COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
-               COALESCE(SUM(lk.likeCount), 0) AS likeCount,
-               COALESCE(SUM(co.commentCount), 0) AS commentCount,
-               COALESCE(SUM(ev.ep_views), 0) AS totalViews,
-               ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
-        FROM novels nv JOIN users u ON nv.userno = u.userno
-                       LEFT JOIN  episode ev ON nv.nv_id = ev.nv_id  AND TRUNC(ev.ep_date) = TRUNC(SYSDATE) - 1
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
-                       LEFT JOIN
-             (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings WHERE TRUNC(create_at) = TRUNC(SYSDATE) - 1 GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
-                       LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id
-        WHERE nv.is_secret = 0 AND nv.is_adult = 0  AND nv.end = 0
-        GROUP BY
-            nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
+               COALESCE((SELECT SUM(lk.likeCount) FROM
+                   (SELECT ep_id, COUNT(*) AS likeCount
+                    FROM ep_likes
+                    WHERE TRUNC(create_at) = TRUNC(SYSDATE)
+                    GROUP BY ep_id) lk
+                       JOIN episode ev ON ev.ep_id = lk.ep_id AND ev.nv_id = nv.nv_id), 0) AS likeCount,
+               COALESCE((SELECT SUM(co.commentCount) FROM
+                   (SELECT ep_id, COUNT(*) AS commentCount
+                    FROM comments
+                    WHERE TRUNC(created_at) = TRUNC(SYSDATE)
+                    GROUP BY ep_id) co
+                       JOIN episode ev ON ev.ep_id = co.ep_id AND ev.nv_id = nv.nv_id), 0) AS commentCount,
+               COALESCE((SELECT COUNT(vh.userno) FROM view_history vh WHERE vh.nv_id = nv.nv_id AND TRUNC(rdate) = TRUNC(SYSDATE)), 0) AS totalViews,
+               ROUND(COALESCE((SELECT SUM(rating) / NULLIF(COUNT(rating), 0)
+                               FROM ratings
+                               WHERE TRUNC(create_at) = TRUNC(SYSDATE) AND nv_id = nv.nv_id), 0), 2) AS totalRating
+        FROM novels nv
+                 JOIN users u ON nv.userno = u.userno
+                 LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id AND TRUNC(ns.created_at) = TRUNC(SYSDATE)
+        WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
+        GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname
         ORDER BY (COALESCE(subscribeCount * 2, 0) + COALESCE(totalViews, 0) + COALESCE(likeCount, 0) + COALESCE(commentCount * 2, 0) + COALESCE(totalRating, 0)) DESC
+
     </select>
 
-    <select id="getEndBestOrderByWeek" resultType="com.test.novel.NovelVO">
-        SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,
-               COUNT(DISTINCT ns.userno) AS subscribeCount,
-               COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
-               COALESCE(SUM(lk.likeCount), 0) AS likeCount,
-               COALESCE(SUM(co.commentCount), 0) AS commentCount,
-               COALESCE(SUM(ev.ep_views), 0) AS totalViews,
-               ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
-        FROM novels nv JOIN users u ON nv.userno = u.userno
-                       LEFT JOIN  episode ev ON nv.nv_id = ev.nv_id  AND TRUNC(ev.ep_date) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
-                       LEFT JOIN
-             (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE) GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
-                       LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id
-        WHERE nv.is_secret = 0 AND nv.is_adult = 0  AND nv.end = 0
-        GROUP BY
-            nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
-        ORDER BY (COALESCE(subscribeCount * 2, 0) + COALESCE(totalViews, 0) + COALESCE(likeCount, 0) + COALESCE(commentCount * 2, 0) + COALESCE(totalRating, 0)) DESC
+    <select id="getEndBestOrderByWeek" resultType="com.test.novel.NovelVO">BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)
+    SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,
+           COUNT(DISTINCT ns.userno) AS subscribeCount,
+           COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
+           COALESCE((SELECT SUM(lk.likeCount) FROM
+               (SELECT ep_id, COUNT(*) AS likeCount
+                FROM ep_likes
+                WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)
+                GROUP BY ep_id) lk
+                   JOIN episode ev ON ev.ep_id = lk.ep_id AND ev.nv_id = nv.nv_id), 0) AS likeCount,
+           COALESCE((SELECT SUM(co.commentCount) FROM
+               (SELECT ep_id, COUNT(*) AS commentCount
+                FROM comments
+                WHERE TRUNC(created_at) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)
+                GROUP BY ep_id) co
+                   JOIN episode ev ON ev.ep_id = co.ep_id AND ev.nv_id = nv.nv_id), 0) AS commentCount,
+           COALESCE((SELECT COUNT(vh.userno) FROM view_history vh WHERE vh.nv_id = nv.nv_id AND TRUNC(rdate) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)), 0) AS totalViews,
+           ROUND(COALESCE((SELECT SUM(rating) / NULLIF(COUNT(rating), 0)
+                           FROM ratings
+                           WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE) AND nv_id = nv.nv_id), 0), 2) AS totalRating
+    FROM novels nv
+             JOIN users u ON nv.userno = u.userno
+             LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id AND TRUNC(ns.created_at) BETWEEN TRUNC(SYSDATE) - 7 AND TRUNC(SYSDATE)
+    WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
+    GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname
+    ORDER BY (COALESCE(subscribeCount * 2, 0) + COALESCE(totalViews, 0) + COALESCE(likeCount, 0) + COALESCE(commentCount * 2, 0) + COALESCE(totalRating, 0)) DESC
     </select>
 
     <select id="getEndBestOrderByMonth" resultType="com.test.novel.NovelVO">
-        SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,
-               COUNT(DISTINCT ns.userno) AS subscribeCount,
-               COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
-               COALESCE(SUM(lk.likeCount), 0) AS likeCount,
-               COALESCE(SUM(co.commentCount), 0) AS commentCount,
-               COALESCE(SUM(ev.ep_views), 0) AS totalViews,
-               ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating
-        FROM novels nv JOIN users u ON nv.userno = u.userno
-                       LEFT JOIN  episode ev ON nv.nv_id = ev.nv_id AND TRUNC(ev.ep_date) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id
-                       LEFT JOIN
-                 (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id
-                       LEFT JOIN
-             (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)  GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id
-                       LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id
-        WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
-        GROUP BY
-            nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating
-        ORDER BY (COALESCE(subscribeCount * 2, 0) + COALESCE(totalViews, 0) + COALESCE(likeCount, 0) + COALESCE(commentCount * 2, 0) + COALESCE(totalRating, 0)) DESC
+    SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,
+           COUNT(DISTINCT ns.userno) AS subscribeCount,
+           COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = #{userno} AND nv_id = nv.nv_id), 0) AS isSubscribed,
+           COALESCE((SELECT SUM(lk.likeCount) FROM
+               (SELECT ep_id, COUNT(*) AS likeCount
+                FROM ep_likes
+                WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)
+                GROUP BY ep_id) lk
+                   JOIN episode ev ON ev.ep_id = lk.ep_id AND ev.nv_id = nv.nv_id), 0) AS likeCount,
+           COALESCE((SELECT SUM(co.commentCount) FROM
+               (SELECT ep_id, COUNT(*) AS commentCount
+                FROM comments
+                WHERE TRUNC(created_at) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)
+                GROUP BY ep_id) co
+                   JOIN episode ev ON ev.ep_id = co.ep_id AND ev.nv_id = nv.nv_id), 0) AS commentCount,
+           COALESCE((SELECT COUNT(vh.userno) FROM view_history vh WHERE vh.nv_id = nv.nv_id AND TRUNC(rdate) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)), 0) AS totalViews,
+           ROUND(COALESCE((SELECT SUM(rating) / NULLIF(COUNT(rating), 0)
+                           FROM ratings
+                           WHERE TRUNC(create_at) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE) AND nv_id = nv.nv_id), 0), 2) AS totalRating
+    FROM novels nv
+             JOIN users u ON nv.userno = u.userno
+             LEFT JOIN novel_subscribe ns ON nv.nv_id = ns.nv_id AND TRUNC(ns.created_at) BETWEEN TRUNC(SYSDATE) - 30 AND TRUNC(SYSDATE)
+    WHERE nv.is_secret = 0 AND nv.is_adult = 0 AND nv.end = 0
+    GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname
+    ORDER BY (COALESCE(subscribeCount * 2, 0) + COALESCE(totalViews, 0) + COALESCE(likeCount, 0) + COALESCE(commentCount * 2, 0) + COALESCE(totalRating, 0)) DESC
     </select>
 
     <select id="searchTOC">
@@ -1419,28 +1432,50 @@
         </foreach>
     </select>
 
-    <select id="getBeforeEpid">
-        SELECT ep_id
-        FROM (
-                 SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn FROM episode WHERE nv_id = #{nvId}
-             ) AS subquery
-        WHERE rn = ( SELECT rn - 1 FROM (
-                     SELECT ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn  FROM episode
-                     WHERE nv_id = #{nvId} AND ep_id = #{b}
-                 ) AS inner_subquery
-        )
+    <select id="getBeforeEpid" resultType="int">
+        SELECT NVL(
+                       (
+                           SELECT ep_id
+                           FROM (
+                                    SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn
+                                    FROM episode
+                                    WHERE nv_id = #{nvId}
+                                ) subquery
+                           WHERE rn = (
+                                          SELECT rn
+                                          FROM (
+                                                   SELECT rn
+                                                   FROM (
+                                                            SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn
+                                                            FROM episode
+                                                            WHERE nv_id = #{nvId}
+                                                        ) inner_subquery
+                                                   WHERE ep_id = #{b}
+                                               )
+                                      ) - 1
+                       ),
+                       0
+               ) AS ep_id
+        FROM DUAL
+
     </select>
 
-    <select id="getNextEpid">
-        SELECT ep_id
-        FROM (
-                 SELECT ep_id, ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn FROM episode WHERE nv_id = #{nvId}
-             ) AS subquery
-        WHERE rn = ( SELECT rn + 1 FROM (
-                                            SELECT ROW_NUMBER() OVER (ORDER BY ep_id ASC) AS rn  FROM episode
-                                            WHERE nv_id = #{nvId} AND ep_id = #{b}
-                                        ) AS inner_subquery
-        )
+
+    <select id="getNextEpid" resultType="int">
+        SELECT NVL(
+                       (
+                           SELECT next_ep_id
+                           FROM (
+                                    SELECT ep_id, LEAD(ep_id) OVER (ORDER BY ep_id ASC) AS next_ep_id
+                                    FROM episode
+                                    WHERE nv_id = #{nvId}
+                                ) subquery
+                           WHERE ep_id = #{b}
+                       ),
+                       0
+               ) AS ep_id
+        FROM DUAL
+
     </select>
 
     <select id="getCountEpid" resultType="int">

@@ -172,7 +172,7 @@ function deleteBookmark(element) {
 }
 
 function puchased(ep_id){
-    if (confirm("이 에피소드를 구매하시겠습니까? 100 코인이 차감됩니다.")) {
+    if (confirm("이 에피소드를 구매하시겠습니까? 1 코인이 차감됩니다.")) {
         $.ajax({
             url: '/pp/OkCoin',
             method: 'GET',

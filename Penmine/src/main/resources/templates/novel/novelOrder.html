@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>정렬</title>
+  <script src="/js/novelOrder.js"></script>
   <style>
     .cnt ul {
       display: flex;
@@ -24,24 +25,6 @@
         loadNovels(currentSubCategoryUID, orderBy);
       });
     });
-
-    function loadNovels(subCategoryUID, orderBy) {
-      $.ajax({
-        url: '/novel/list/genre',  // URL to load filtered novel list
-        type: 'GET',
-        data: {
-          sub_category_uid: subCategoryUID,  // Pass the sub_category_uid
-          orderBy: orderBy  // Pass the selected orderby value
-        },
-        success: function(response) {
-          $('#novel-container').html(response);  // Update novel container with the new content
-        },
-        error: function(xhr, status, error) {
-          console.error('Error loading novels:', error);
-        }
-      });
-    }
-
 
   </script>
 </head>
