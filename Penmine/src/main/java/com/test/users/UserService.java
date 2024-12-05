@@ -60,7 +60,7 @@ public class UserService {
 
         //그룹 id 저장
         int no = getUserno(userVO.getNickname());
-        userDAO.insertGroup(no,userVO.getBirth(),userVO.getGender());
+        userDAO.insertGroup(no,userVO.getBirth(),userVO.getGender(),userVO.getGenres());
     }
 
 

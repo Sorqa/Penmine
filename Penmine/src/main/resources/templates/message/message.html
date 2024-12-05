@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <title>message</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="/css/message.css">
     <script>
             window.onload = function () {
                markAsRead();
@@ -24,15 +25,40 @@
     </script>
 </head>
 <body>
-    <div th:object="${dto}">
-    <h3>[[*{msTitle}]]</h3>
-    <div><div>[[*{senderName}]]</div><div>[[*{receiverName}]]에게</div><div>[[*{createdDt}]]</div></div>
-        <div th:if="${dto.msImg}">
+<div class="sidebar">
+
+</div>
+
+<header class="main-header">
+    <div class="header">
+        <div class="genre-box">
+            <div class="logo-box">
+                <a href="/index"><button style="border: none; background-color: transparent;">
+                    <img src="/img/logo/logo.png" alt="Logo">
+                </button></a>
+            </div>
+            <div class="genre-menu-wrapper">
+                <ul class="genre-menu">
+                    <li><a href="/board/freelist/page/1">게시판</a></li>
+                    <li><a href="/taste">맞춤추천</a></li>
+                </ul>
+            </div>
+            <div class="top-util">
+                <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <div class="message-box" th:object="${dto}">
+    <div class="title"> <h3>[[*{msTitle}]]</h3></div>
+    <div class="sung"><div>[[*{senderName}]]</div><div>[[*{receiverName}]]에게</div><div>[[*{createdDt}]]</div></div>
+        <div class="download" th:if="${dto.msImg}">
             <a th:href="|/message/files/download/*{msImg}|">[[${imgpath}]]</a>
         </div>
     <input type="hidden" for="msId" id="msId" th:value="*{msId}">
     <input type="hidden" for="receiver" id="receiver" th:value="*{receiver}">
-        <p>[[*{msContent}]]</p>
+        <div class="content"><p>[[*{msContent}]]</p></div>
     </div>
 </body>
 </html>

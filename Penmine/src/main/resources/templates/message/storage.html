@@ -132,6 +132,80 @@
             cursor: pointer; /* 마우스 포인터 변경 */
             transition: background-color 0.3s; /* 배경 색상 변화 애니메이션 */
         }
+
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            position: relative; /* 고정 위치 해제 */
+            left: 250px; /* 사이드바 공간 확보 */
+            right: 250px; /* 오른쪽 여백 공간 확보 */
+            width: calc(100% - 500px); /* 양쪽 여백 제외 */
+            z-index: 1000;
+        }
+
+
+        /* 헤더 로고 */
+        header img {
+            max-width: 150px;
+            height: auto;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        header a {
+            text-decoration: none;
+            color: inherit; /* 상속받은 색상 사용 */
+        }
+
+
+        /* 장르 메뉴 */
+        .genre-menu-wrapper {
+            display: flex;
+            flex-grow: 1;
+            justify-content: center; /* 메뉴를 로고 오른쪽으로 배치 */
+        }
+        .genre-box {
+            display: flex;
+            align-items: center; /* 로고와 메뉴를 수직 중앙 정렬 */
+        }
+
+        .genre-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            margin-left: 10px; /* 로고와 메뉴 사이의 간격 최소화 */
+        }
+
+        .genre-menu li {
+            margin: 0 15px; /* 각 메뉴 항목 간의 간격 */
+        }
+
+
+        .top-util {
+            display: flex; /* 내부 콘텐츠를 가로로 정렬 */
+            align-items: center; /* 세로 중앙 정렬 */
+            position: absolute; /* header를 기준으로 위치 설정 */
+            top: 20px; /* 위쪽 여백 */
+            right: 20px; /* 오른쪽 여백 */
+            z-index: 1100; /* 다른 요소 위에 표시 */
+            visibility: visible; /* 보이지 않는 경우 강제 설정 */
+        }
+
+
+        /* 사이드바 */
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
     </style>
     <script>
         const no = '[[${no}]]'; // Thymeleaf replaces [[${no}]] with the actual value
@@ -140,6 +214,22 @@
 
 </head>
 <body>
+<div class="sidebar">
+
+</div>
+
+<header class="main-header">
+    <div class="header">
+        <div class="genre-box">
+            <div class="logo-box">
+                <a href="/index"><button style="border: none; background-color: transparent;">
+                    <img src="/img/logo/logo.png" alt="Logo">
+                </button></a>
+            </div>
+
+        </div>
+    </div>
+</header>
 
 <ul class="etc" style="display: none;">
     <li><i class="fa-solid fa-trash" onclick="trashed()"></i></li>

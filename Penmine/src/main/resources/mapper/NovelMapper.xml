@@ -115,7 +115,7 @@
     </select>
 
     <select id="getUserByNo" resultType="com.test.users.UserVO">
-        SELECT * FROM users WHERE userno=#{userno}
+        SELECT  userno,userid,password,username,nickname,gender,birth,contact,email,signup_date,enabled,is_adult  FROM users WHERE userno=#{userno}
     </select>
 
     <select id="getNvcIdBySubCategory" parameterType="String">

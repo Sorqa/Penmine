@@ -229,7 +229,7 @@ public class UserDAO {
         jdbcTemplate.update(sql,no);
     }
 
-    public void insertGroup(int no, Date birth, int gender) {
+    public void insertGroup(int no, Date birth, int gender, List<Integer> genres) {
         LocalDate birthDate = birth.toLocalDate();
         LocalDate currentDate = LocalDate.now();
 
@@ -248,6 +248,8 @@ public class UserDAO {
     public Integer getgroupId(int age, int gender) {
         String url = "http://220.67.113.231:8000/userCluster/" + age + "/" + gender;
 
+
+        log.info("url:{}",url);
         ResponseEntity<Map<String, Integer>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,

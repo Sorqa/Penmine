@@ -169,6 +169,9 @@
         ]]>
     </select>
 
+    <select id="getnvidByview" resultType="Integer">
+        SELECT nv_id FROM view_history WHERE userno = #{userno}
+    </select>
 
 
 

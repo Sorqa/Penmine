@@ -21,10 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -107,9 +104,18 @@ public class UserController {
     }
 
     @PostMapping("/join")
-    public String join(@ModelAttribute("userVO") UserVO userVO) {
+    @ResponseBody
+    public Map<String, Object> join(@ModelAttribute("userVO") UserVO userVO, @RequestParam("allGenres") String allGenres) {
+        List<Integer> genres = Arrays.stream(allGenres.split(","))
+                .map(Integer::parseInt)
+                .collect(Collectors.toList());
+        userVO.setGenres(genres);
+        log.info("ge:{}",genres);
         userService.registerUser(userVO);
-        return "redirect:/loginForm";  // 가입 후 로그인 페이지로 리다이렉트
+        log.info("워야");
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "success");
+        return response;  // 가입 후 로그인 페이지로 리다이렉트redirect:
     }
 
     @GetMapping("/profile/{no}")

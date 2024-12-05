@@ -5,6 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>회원가입</title>
     <link rel="stylesheet" href="/css/styles.css">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById('joinForm').addEventListener('submit', function(event) {
+                event.preventDefault(); // 기본 폼 제출 동작 중단
+
+                const totalGenres = 7;
+                const genresState = Array(totalGenres).fill(0); // 초기값: 모두 0
+
+                // 선택된 체크박스의 값으로 장르 상태 업데이트
+                document.querySelectorAll('input[name="genres"]:checked').forEach(input => {
+                    genresState[parseInt(input.value) - 1] = 1; // 체크된 장르의 배열 인덱스를 1로 설정
+                });
+
+                // 숨겨진 필드 업데이트 (allGenres에 선택된 장르 값 반영)
+                document.querySelector('input[name="allGenres"]').value = genresState.join(',');
+
+                // 폼 데이터를 FormData 객체로 생성
+                const formData = new FormData(this);
+
+                // fetch를 사용해 AJAX 요청 보내기
+                fetch('/join', {
+                    method: 'POST',  // HTTP 메서드
+                    body: formData,  // 폼 데이터 전송
+                })
+                    .then(response => {
+
+                        location.href = '/loginForm'; // 리다이렉트 URL로 이동
+
+                    })
+                    .then(data => {
+                        console.log('성공:', data);
+                    })
+                    .catch(error => {
+                        console.error('오류:', error);
+                    });
+
+            });
+        });
+    </script>
 </head>
 <body>
 <div class="container">
@@ -15,7 +54,7 @@
         </ul>
     </nav>
     <h2>회원가입</h2>
-    <form action="/join" method="post" th:object="${userVO}">
+    <form id="joinForm"  th:object="${userVO}">
         <!-- USERID -->
         <div class="form-group">
             <label for="userid">아이디</label>
@@ -66,6 +105,19 @@
             <label for="email">이메일</label>
             <input type="email" id="email" name="email" th:field="*{email}" required placeholder="이메일을 입력하세요" maxlength="100">
         </div>
+
+        <label><input type="checkbox" name="genres" value="1"> 로맨스판타지</label>
+        <label><input type="checkbox" name="genres" value="2"> 판타지</label>
+        <label><input type="checkbox" name="genres" value="3"> 무협</label>
+        <label><input type="checkbox" name="genres" value="4"> 추리</label>
+        <label><input type="checkbox" name="genres" value="5"> 로맨스</label>
+        <label><input type="checkbox" name="genres" value="6"> 현대판타지</label>
+        <label><input type="checkbox" name="genres" value="7"> 드라마</label>
+
+
+
+        <!-- HIDDEN FIELDS -->
+        <input type="hidden" name="allGenres" value="0,0,0,0,0,0,0">
 
         <button type="submit" class="btn">회원가입</button>
     </form>

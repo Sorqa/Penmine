@@ -33,7 +33,6 @@ function loadSettingHTML() {
 }
 
 function loadSummary(nv_id){
-    alert('프리뷰'+nv_id);
     savedScrollY = window.scrollY;
     console.log('스크롤  '+savedScrollY);
     $.ajax({

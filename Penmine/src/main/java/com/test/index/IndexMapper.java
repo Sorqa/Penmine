@@ -37,4 +37,6 @@ public interface IndexMapper {
     List<NovelVO> top6Likes();
 
     List<NovelVO> top6Ratings();
+
+    List<Integer> getnvidByview(Integer userno);
 }

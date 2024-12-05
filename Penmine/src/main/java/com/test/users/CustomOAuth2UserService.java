@@ -14,9 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -131,14 +129,16 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                     userMapper.updateByNoGen(user);
                 }
 
+                List<Integer> list = Arrays.asList(0, 0, 0, 0, 0, 0, 0, 0, 0);
+                user.setGenres(list);
                 if(birthday != null){
                     String bir =  birthyear+"-"+birthday;
                     user.setBirth(Date.valueOf(bir));
                     userMapper.updateByNoBirth(user);
-                    userDAO.insertGroup(user.getUserno(),user.getBirth(),user.getGender());
+                    userDAO.insertGroup(user.getUserno(),user.getBirth(),user.getGender(),user.getGenres());
                 }else{
                     user.setBirth(new Date(System.currentTimeMillis()));
-                    userDAO.insertGroup(user.getUserno(), user.getBirth(), 0);
+                    userDAO.insertGroup(user.getUserno(), user.getBirth(), 0,user.getGenres());
                 }
 
                 if(mobile != null && !mobile.equals("")){

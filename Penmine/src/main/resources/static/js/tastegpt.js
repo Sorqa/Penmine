@@ -36,12 +36,12 @@ function summit(){
         dataType: 'json',
         success : function(res) {
             console.log(res);
-            alert('보내기 성공');
+
 
             const novelNumbers = res.answer.match(/\d+/g).map(Number);
             console.log(novelNumbers); // 출력: [1, 4, 45]
             const novelIds = threeIds(novelNumbers);
-            alert('소설번호: ' +  novelIds);
+
             getNovels(novelIds);
         },
         error : function(xhr, status, err) {
@@ -74,3 +74,4 @@ function getNovels(novelIds){
         }
     })
 }
+
