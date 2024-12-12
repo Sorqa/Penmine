@@ -108,7 +108,7 @@ public class IndexService {
     }
 
     public List<Integer> viewRecommend(int clusteid) {
-        String url = "http://220.67.113.231:8000/viewRecommend/" + clusteid;
+        String url = "http://15.156.6.109:8080/viewRecommend/" + clusteid;
 
         ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
                 url,

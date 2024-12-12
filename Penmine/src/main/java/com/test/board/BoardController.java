@@ -9,6 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -46,12 +49,14 @@ public class BoardController {
     @Autowired
     UserService userService;
 
+    
     @PostMapping("imgs")
     @ResponseBody
-    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) {
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
-//C:\Penmine\Penmine\src\main\resources\static\img\boardimg
+    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) throws IOException {
+
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/boardimg";
         java.io.File uploadPath = new java.io.File(savePath);
 
         // 파일 저장 경로가 없으면 신규 생성
@@ -77,9 +82,10 @@ public class BoardController {
 
     @GetMapping("/display")
     @ResponseBody
-    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) {
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
+    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) throws IOException {
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/boardimg";
 
         File file = new File(savePath, fileName);
         ResponseEntity<byte[]> result = null;
@@ -100,11 +106,12 @@ public class BoardController {
     @ResponseBody
     public ResponseEntity<String> deleteImage(
             @RequestParam("fileName") String fileName
-    ) {
+    ) throws IOException {
         log.info("삭제 컨트롤러");
         log.info(fileName);
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/boardimg";
 
         File file = new File(savePath, fileName);
 

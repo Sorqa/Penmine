@@ -251,19 +251,19 @@ public class NovelController {
 
     @PostMapping("imgs")
     @ResponseBody
-    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) {
+    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) throws IOException {
         return novelService.uploadEpisodeImages(uploadFile);
     }
 
     @GetMapping("/display")
     @ResponseBody
-    public ResponseEntity<byte[]> showImage(@RequestParam("fileName") String fileName) {
+    public ResponseEntity<byte[]> showImage(@RequestParam("fileName") String fileName) throws IOException {
         return novelService.showImage(fileName);
     }
 
     @DeleteMapping("/deleteImg")
     @ResponseBody
-    public ResponseEntity<String> deleteImage(@RequestParam("fileName") String fileName) {
+    public ResponseEntity<String> deleteImage(@RequestParam("fileName") String fileName) throws IOException {
         return novelService.deleteImage(fileName);
     }
 

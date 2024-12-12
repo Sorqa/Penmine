@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -57,10 +58,6 @@ public class NovelService {
     @Autowired
     private CacheManager cacheManager;
     private static final String NOVEL_CACHE_NAME = "novelCache";
-
-    private final String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-            + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static"
-            + File.separator + "img" + File.separator + "epfiles";
 
     private final MessageService messageService;
     private final RestTemplate restTemplate;
@@ -128,8 +125,10 @@ public class NovelService {
 
     public int addNovel(NovelVO nv, MultipartFile file, HttpServletRequest request) throws IOException {
         // 파일 저장 로직
-        String fpath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "cover";
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String fpath = absolutePath + "/img/cover";
+
         UUID uuid = UUID.randomUUID();
         String coverPath = uuid.toString() + file.getOriginalFilename();
         file.transferTo(new File(fpath + "/" + coverPath));
@@ -235,7 +234,7 @@ public class NovelService {
 
     //gpt rating
     public String chatgptRating(int ep_id) {
-        String url = "http://220.67.113.231:8000/rating"; //220.67.113.238
+        String url = "http://15.156.6.109:8080/rating"; //220.67.113.238 15.156.6.109:8080
         String json = """
             {
                 "n": "%d"
@@ -291,7 +290,7 @@ public class NovelService {
 
     //gpt comment
     public String chatgptComment(int ep_id) {
-        String url = "http://220.67.113.231:8000/review"; //220.67.113.238
+        String url = "http://15.156.6.109:8080/review"; //220.67.113.238 15.156.6.109:8080
         String json = """
             {
                 "n": "%d"
@@ -364,8 +363,9 @@ public class NovelService {
 
     // 파일 업로드 처리 로직
     private void handleFileUpload(NovelVO nv, MultipartFile file, String originalCover) throws IOException {
-        String fpath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "cover";
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String fpath = absolutePath + "/img/cover";
 
         if (file != null && !file.isEmpty()) {
             String newCoverPath = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
@@ -446,7 +446,11 @@ public class NovelService {
         return commentDeleted > 0;
     }
 
-    public List<String> uploadEpisodeImages(MultipartFile[] uploadFiles) {
+    public List<String> uploadEpisodeImages(MultipartFile[] uploadFiles) throws IOException {
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/epfiles";
+
         java.io.File uploadPath = new java.io.File(savePath);
 
         // 파일 저장 경로가 없으면 신규 생성
@@ -472,7 +476,10 @@ public class NovelService {
         return fileNames;
     }
 
-    public ResponseEntity<byte[]> showImage(String fileName) {
+    public ResponseEntity<byte[]> showImage(String fileName) throws IOException {
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/epfiles";
         File file = new File(savePath, fileName);
         ResponseEntity<byte[]> result = null;
 
@@ -491,7 +498,10 @@ public class NovelService {
         } return result;
     }
 
-    public ResponseEntity<String> deleteImage(String fileName) {
+    public ResponseEntity<String> deleteImage(String fileName) throws IOException {
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String savePath = absolutePath + "/img/epfiles";
         File file = new File(savePath, fileName);
 
         if (file.exists() && file.delete()) {

@@ -236,7 +236,7 @@ public class UserDAO {
         // 나이 계산
         int age = Period.between(birthDate, currentDate).getYears();
 
-        int groupid = getgroupId(age,gender);
+        int groupid = getgroupId(age,gender,genres);
         insertgroupid(no,groupid);
     }
 
@@ -245,9 +245,15 @@ public class UserDAO {
         jdbcTemplate.update(sql,no,groupid);
     }
 
-    public Integer getgroupId(int age, int gender) {
-        String url = "http://220.67.113.231:8000/userCluster/" + age + "/" + gender;
+    public Integer getgroupId(int age, int gender, List<Integer> genres) {
+        String genresPath = String.join("/",
+                genres.stream()
+                        .map(String::valueOf) // Integer를 String으로 변환
+                        .toArray(String[]::new)
+        );
 
+        //String url = "http://15.156.6.109:8080/userCluster/" + age + "/" + gender;
+        String url = "http://15.156.6.109:8080/userCluster/" + age + "/" + gender + "/" + genresPath;
 
         log.info("url:{}",url);
         ResponseEntity<Map<String, Integer>> response = restTemplate.exchange(

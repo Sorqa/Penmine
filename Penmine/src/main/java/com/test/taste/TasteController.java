@@ -6,15 +6,23 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.reader.tika.TikaDocumentReader;
+import org.springframework.ai.transformer.splitter.TextSplitter;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,125 +40,105 @@ public class TasteController {
 
     private final ChatClient aiClient;
 
-    private final VectorStore vectorStore;
+    //private final VectorStore vectorStore;
 
+    private final EmbeddingModel embeddingModel;
+
+    String vectorStorePath = "static/tmp/vectorstore.json";
     @Value("classpath:/rag-prompt-template.st")
     private Resource ragPromptTemplate;
 
     /* Constructor Injection : 생성자를 통해서 스프링의 빈들을 주입한다 */
-    public TasteController(ChatClient aiClient, VectorStore vectorStore) {
+    public TasteController(ChatClient aiClient,EmbeddingModel embeddingModel) {
         this.aiClient = aiClient;
-        this.vectorStore = vectorStore;
+        this.embeddingModel = embeddingModel;
+        //this.vectorStore = vectorStore;
     }
 
     @GetMapping("")
     public String taste() {
-        return "taste/tastegpt";
+        /*
+        String uploadDir = System.getProperty("user.dir") + "/uploads";
+        File dir = new File(uploadDir);
+        if (!dir.exists()) {
+            dir.mkdirs(); // 디렉토리 생성
+            System.out.println("Upload directory created at: " + uploadDir);
+        }
+
+        String vectorStorePath = uploadDir + "/vectorstore.json";
+*/
+        File vectorStoreFile = new File(vectorStorePath);
+
+        if (vectorStoreFile.exists()) { // load existing vector store if exists
+            return "taste/tastegpt";
+        } else { //
+            return "redirect:taste/make";
+        }
     }
 
     @GetMapping("/make")
-    @ResponseBody
-    public String make() {
+    @Transactional
+    public String make() throws IOException {
         tasteService.make_pdf();
-        return null;
+        tasteService.make_vectorstore(embeddingModel);
+        return "taste/tastegpt";
+    }
+/*
+@Bean
+SimpleVectorStore simpleVectorStore(EmbeddingModel embeddingModel) throws IOException {  // EmbeddingModel:문서의 벡터화
+    //ClassPathResource resource = new ClassPathResource("static/");
+    //String resource = "src/main/resources/static/";
+    //String absolutePath = resource.getAbsolutePath();
+    //.out.println("Absolute path: " + absolutePath);
+    String uploadDir = System.getProperty("user.dir") + "/uploads";
+    File dir = new File(uploadDir);
+    if (!dir.exists()) {
+        dir.mkdirs(); // 디렉토리 생성
+        System.out.println("Upload directory created at: " + uploadDir);
     }
 
-    private String preprocessQuestion(String question) {
-        // 불필요한 문장 제거 및 키워드 추출
-        return question.replace("중요하게 생각하는 요소는", "")
-                .replace("분위기는", "")
-                .replace("배경은", "")
-                .replace("선호하는 소재나 주제는", "")
-                .trim();
+    //String relativePath = "src/main/resources/static";
+    //String absolutePath = new File("").getAbsolutePath() + "/" + relativePath;
+    //File directory = new File(absolutePath);
+    System.out.println("Absolute path: " + uploadDir);
+    // String absolutePath = "static/";
+    String vectorStorePath = uploadDir + "/vectorstore.json";
+
+    SimpleVectorStore simpleVectorStore = new SimpleVectorStore(embeddingModel);
+    File vectorStoreFile = new File(vectorStorePath);
+
+    if (vectorStoreFile.exists()) { // load existing vector store if exists
+        simpleVectorStore.load(vectorStoreFile);
+    } else { // otherwise load the documents and save the vector store
+        String Dir = System.getProperty("user.dir") + "/src/main/resources/static";
+        File dir2 = new File(Dir);
+        if (!dir2.exists()) {
+            // 디렉토리 생성
+            System.out.println("없어요 스테틱 directory created at: " + Dir);
+        }
+        String pdpath = Dir + "/document/novels.pdf";
+        TikaDocumentReader documentReader = new TikaDocumentReader(pdpath);
+        List<Document> documents = documentReader.get();
+        TextSplitter textSplitter = new TokenTextSplitter();
+        List<Document> splitDocuments = textSplitter.apply(documents);
+        simpleVectorStore.add(splitDocuments);     // 문서 벡터화
+        simpleVectorStore.save(vectorStoreFile);   // 파일에 저장
     }
-
-    /*
-    @PostMapping("/Answer")
-    @ResponseBody
-    public List<String> answer(@RequestBody Question question) {
-
-        // 요청에서 question 데이터 추출 및 파싱
-        String questionJson =  question.question();
-
-        // JSON 문자열을 Map으로 변환
-        ObjectMapper objectMapper = new ObjectMapper();
-        Map<String, String> questionCriteria;
-        try {
-            questionCriteria = objectMapper.readValue(questionJson, new TypeReference<>() {});
-        } catch (JsonProcessingException e) {
-            log.error("JSON 파싱 오류", e);
-            return List.of("Invalid question format");
-        }
-
-        // 추출한 기준값으로 검색 쿼리 생성
-        String genre = questionCriteria.getOrDefault("genre", "");
-        String characterTrait = questionCriteria.getOrDefault("character_trait", "");
-        String theme = questionCriteria.getOrDefault("theme", "");
-        String tone = questionCriteria.getOrDefault("tone", "");
-
-
-
-
-        // 검색 쿼리 구성
-        String searchQuery = String.format(
-                "genre: %s^3 (tags: %s OR tags: %s OR tags: %s) \" +\n" +
-                        "                \"(description: %s OR description: %s OR description: %s) \" +\n" +
-                        "                \"(content: %s OR content: %s OR content: %s)",
-                genre, characterTrait, theme, tone, characterTrait, theme, tone, characterTrait, theme, tone
-        );
-        String searchQuery = String.format(
-                "%s 인 장르",
-                genre
-        );
-
-// similaritySearch 실행
-        List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(searchQuery).withTopK(20));
-        System.out.println(similarDocuments);
-// 첫 번째 검색 결과의 ID를 추출
-        List<String> documentContents = similarDocuments.stream()
-                .map(Document::getContent)
-                .toList();
-
-        List<List<String>> ids =new ArrayList<>();
-        for (String contents : documentContents) {
-            List<String> idList = tasteService.findId(contents);
-            ids.add(idList);
-        }
-        List<String> flatIdList = new ArrayList<>();
-        for (List<String> idSubList : ids) {
-            flatIdList.addAll(idSubList);
-        }
-
-        String idQuery = flatIdList.isEmpty() ? "NO_ID" : String.join(" OR ", flatIdList);
-        System.out.println(idQuery);
-// ID를 기반으로 검색 범위 제한
-        String secondSearchQuery = String.format(
-                "id: (%s)^5 인것 중에서 genre: %s 그리고 %s,%s,%s 이 content,title,tags,description 에 포함된것",
-                idQuery, genre, characterTrait, theme, tone
-        );
-//"id: (%s)^5 인것 중에서 %s 장르를 기반으로 하고, %s 주인공이 등장하며, %s 이야기가 중심입니다. 또한, 전체적인 분위기는 %s입니다.
-// id: (%s)^5 인것 중에서 genre: %s^3 AND %s,%s,%s
-        List<Document> secondSimilarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(secondSearchQuery).withTopK(6));
-
-
-
-        // similaritySearch 실행
-        List<Document> similarDocuments = vectorStore
-                .similaritySearch(SearchRequest.query(searchQuery).withTopK(5));
-
-        List<String> contentList = secondSimilarDocuments.stream()
-                .map(Document::getContent)
-                .toList();
-        return contentList;
-    }
-*/
-
+    return simpleVectorStore;
+}*/
 
     @PostMapping("/Recommend")
     @ResponseBody
     public Answer recommend(@RequestBody Question question) {
+        String uploadDir = System.getProperty("user.dir") + "/uploads";
+        String vectorStorePath = uploadDir + "/vectorstore.json";
+
+        File vectorStoreFile = new File(vectorStorePath);
+
+        SimpleVectorStore vectorStore = new SimpleVectorStore(embeddingModel);
+        vectorStore.load(vectorStoreFile);
+
+
         // 요청에서 question 데이터 추출 및 파싱
         String questionJson =  question.question();
 

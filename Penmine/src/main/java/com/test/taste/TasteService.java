@@ -12,7 +12,13 @@ import com.itextpdf.layout.element.Paragraph;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.reader.tika.TikaDocumentReader;
+import org.springframework.ai.transformer.splitter.TextSplitter;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 
@@ -35,8 +41,10 @@ public class TasteService {
 
     @Autowired
     TasteDAO tasteDAO;
-    private String pdfPath = "C:\\test\\novels.pdf";
+    //private String pdfPath = "C:\\test\\novels.pdf";
     private String fontPath = "static/font/나눔고딕.ttf";
+    private String pdfPath = "static/document/novels.pdf";
+    String vectorStorePath = "static/tmp/vectorstore.json";
 
     public void make_pdf(){
         List<Taste> tastes = tasteDAO.getAllNovelsOneEPTag();
@@ -50,6 +58,15 @@ public class TasteService {
 
 // PDF 파일 생성
         try {
+            String absolutePath = System.getProperty("user.dir") + "/uploads";
+            //ClassPathResource resource = new ClassPathResource("static/");
+            //String absolutePath = resource.getFile().getAbsolutePath();
+            //String pdfPath = absolutePath + "/novels.pdf";
+            //String relativePath = "src/main/resources/static";
+            //String pdfPath = new File("").getAbsolutePath() + "/" + relativePath;
+            //String pdfPath = "/app/uploads/novels.pdf";
+
+
             // PDF 파일의 경로와 파일명 지정
             PdfWriter writer = new PdfWriter(new FileOutputStream(pdfPath));
             PdfDocument pdf = new PdfDocument(writer);
@@ -115,6 +132,12 @@ public class TasteService {
 
 
     public String readPdf() throws IOException {
+        /*
+        ClassPathResource resource = new ClassPathResource("static/");
+        String absolutePath = resource.getFile().getAbsolutePath();
+        String pdfPath = absolutePath + "/novels.pdf";*/
+        String absolutePath = System.getProperty("user.dir") + "/uploads";
+        String pdfPath = absolutePath + "/novels.pdf";
         PDDocument document = PDDocument.load(new File(pdfPath));
         PDFTextStripper pdfStripper = new PDFTextStripper();
         String pdfContent = pdfStripper.getText(document);
@@ -136,4 +159,41 @@ public class TasteService {
     }
 
 
+    public void make_vectorstore(EmbeddingModel embeddingModel) throws IOException {
+        //String uploadDir = System.getProperty("user.dir") + "/uploads";
+        //String vectorStorePath = uploadDir + "/vectorstore.json";
+        SimpleVectorStore simpleVectorStore = new SimpleVectorStore(embeddingModel);
+        File vectorStoreFile = new File(vectorStorePath);
+
+
+        String absolutePath = System.getProperty("user.dir") + "/uploads";
+        /*String pdfPath = absolutePath + "/novels.pdf";
+        File pdfFile = new File(pdfPath);
+        if (!pdfFile.exists()) {
+            System.out.println("파일이 생성되지 않았습니다: " + pdfPath);
+        } else {
+            System.out.println("파일이 존재합니다: " + pdfFile.getAbsolutePath());
+        }*/
+
+        //TikaDocumentReader documentReader = new TikaDocumentReader(pdfFile.getAbsolutePath());
+        //System.setProperty("user.dir", "/app"); // 작업 디렉터리 설정
+        String relativePath = "src/main/resources/static";
+        //String pdfPath = new File("").getAbsolutePath() + "/" + relativePath;
+        File pdfFile = new File(pdfPath);
+        if (!pdfFile.exists()) {
+            System.out.println("파일이 생성되지 않았습니다: " + pdfPath);
+        } else {
+            System.out.println("파일이 존재합니다: " + pdfFile.getAbsolutePath());
+        }
+        TikaDocumentReader documentReader = new TikaDocumentReader(pdfPath);
+
+        log.info("파일 경로:{}",pdfPath);
+        log.info("겟:{}",documentReader.get());
+        List<org.springframework.ai.document.Document> documents = documentReader.get();
+        log.info("documentReader 내부 처리 후: {}", documents);
+        TextSplitter textSplitter = new TokenTextSplitter();
+        List<org.springframework.ai.document.Document> splitDocuments = textSplitter.apply(documents);
+        simpleVectorStore.add(splitDocuments);     // 문서 벡터화
+        simpleVectorStore.save(vectorStoreFile);   // 파일에 저장
+    }
 }

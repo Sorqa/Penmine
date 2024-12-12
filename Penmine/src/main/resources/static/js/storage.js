@@ -135,37 +135,6 @@ function readMsg(){
     });
 }
 
-function addHeader() {
-    // sidebar와 main-header를 동적으로 생성하여 삽입
-    const sidebar = document.createElement('div');
-    sidebar.className = 'sidebar';
-
-    const header = document.createElement('header');
-    header.className = 'main-header';
-
-    // header 내부 내용 생성
-    const headerContent = `
-        <div class="header">
-            <div class="genre-box">
-                <div class="logo-box">
-                    <a href="/index">
-                        <button style="border: none; background-color: transparent;">
-                            <img src="/img/logo/logo.png" alt="Logo">
-                        </button>
-                    </a>
-                </div>
-              
-            </div>
-        </div>
-    `;
-
-    // header의 innerHTML을 설정
-    header.innerHTML = headerContent;
-
-    // body에 sidebar와 header를 삽입
-    document.body.insertBefore(sidebar, document.body.firstChild);  // sidebar를 body의 처음에 삽입
-    document.body.insertBefore(header, sidebar.nextSibling);        // header를 sidebar 바로 뒤에 삽입
-}
 
 // 테이블 내용을 업데이트하는 공통 함수
 function updateTableContent(messages) {

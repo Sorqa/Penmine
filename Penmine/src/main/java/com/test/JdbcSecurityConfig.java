@@ -61,7 +61,7 @@ public class JdbcSecurityConfig {
         log.info("접근제한 설정");
         http
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*","/css/*","/js/*","/font/*").permitAll()  // 정적 리소스 접근 허용
+                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*","/css/*","/js/*","/font/*","/document/*","/tmp/*").permitAll()  // 정적 리소스 접근 허용
                         .requestMatchers("/", "/novel/list", "/novel/detail/*",
                                 "/novel/comments/*","/novel/reply/*", "/index", "/join", "/novel/display", "/index/denied", "/logout", "/ws/chat",  "/ws/in", "/board/display", "/board/deleteImg", "/board/freelist/page/*", "/board/detail/*", "/board/replylist/page/*", "/board/list/*", "/board/liked/*","/loginSession","/board/best/page/*","board/search/*", "board/list/*",
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
