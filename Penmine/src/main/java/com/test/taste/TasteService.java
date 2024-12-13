@@ -43,8 +43,7 @@ public class TasteService {
     TasteDAO tasteDAO;
     //private String pdfPath = "C:\\test\\novels.pdf";
     private String fontPath = "static/font/나눔고딕.ttf";
-    private String pdfPath = "static/document/novels.pdf";
-    String vectorStorePath = "static/tmp/vectorstore.json";
+
 
     public void make_pdf(){
         List<Taste> tastes = tasteDAO.getAllNovelsOneEPTag();
@@ -58,17 +57,20 @@ public class TasteService {
 
 // PDF 파일 생성
         try {
-            String absolutePath = System.getProperty("user.dir") + "/uploads";
-            //ClassPathResource resource = new ClassPathResource("static/");
-            //String absolutePath = resource.getFile().getAbsolutePath();
-            //String pdfPath = absolutePath + "/novels.pdf";
-            //String relativePath = "src/main/resources/static";
-            //String pdfPath = new File("").getAbsolutePath() + "/" + relativePath;
-            //String pdfPath = "/app/uploads/novels.pdf";
+            String relativePath = "src/main/resources/static/document/novels.pdf";
+            String absolutePath =  new File("").getAbsolutePath() + "/" + relativePath;
+            log.info("절대경로: {}", absolutePath);
 
+            String relativePath2 = "src/main/resources/static/document/";
+            String absolutePath2 = new File("").getAbsolutePath() + "/" + relativePath2;
+
+            File directory = new File(absolutePath2);
+            if (!directory.exists()) {
+                directory.mkdirs();  // 디렉터리 생성
+            }
 
             // PDF 파일의 경로와 파일명 지정
-            PdfWriter writer = new PdfWriter(new FileOutputStream(pdfPath));
+            PdfWriter writer = new PdfWriter(new FileOutputStream(absolutePath));
             PdfDocument pdf = new PdfDocument(writer);
             Document document = new Document(pdf);
 
@@ -110,7 +112,7 @@ public class TasteService {
             }
 
             document.close(); // PDF 닫기
-            log.info("PDF 파일이 생성되었습니다: {}", pdfPath);
+            log.info("PDF 파일이 생성되었습니다: {}", absolutePath);
         } catch (Exception e) {
             log.error("PDF 생성 중 오류 발생", e);
         }
@@ -160,34 +162,24 @@ public class TasteService {
 
 
     public void make_vectorstore(EmbeddingModel embeddingModel) throws IOException {
-        //String uploadDir = System.getProperty("user.dir") + "/uploads";
-        //String vectorStorePath = uploadDir + "/vectorstore.json";
+        String relativePath2 = "src/main/resources/static/tmp/vectorstore.json";
+        String vectorStorePath =  new File("").getAbsolutePath() + "/" + relativePath2;
+
         SimpleVectorStore simpleVectorStore = new SimpleVectorStore(embeddingModel);
         File vectorStoreFile = new File(vectorStorePath);
 
+        String relativePath = "src/main/resources/static/document/novels.pdf";
+        String pdfPath =  new File("").getAbsolutePath() + "/" + relativePath;
 
-        String absolutePath = System.getProperty("user.dir") + "/uploads";
-        /*String pdfPath = absolutePath + "/novels.pdf";
-        File pdfFile = new File(pdfPath);
-        if (!pdfFile.exists()) {
-            System.out.println("파일이 생성되지 않았습니다: " + pdfPath);
-        } else {
-            System.out.println("파일이 존재합니다: " + pdfFile.getAbsolutePath());
-        }*/
-
-        //TikaDocumentReader documentReader = new TikaDocumentReader(pdfFile.getAbsolutePath());
-        //System.setProperty("user.dir", "/app"); // 작업 디렉터리 설정
-        String relativePath = "src/main/resources/static";
-        //String pdfPath = new File("").getAbsolutePath() + "/" + relativePath;
         File pdfFile = new File(pdfPath);
         if (!pdfFile.exists()) {
             System.out.println("파일이 생성되지 않았습니다: " + pdfPath);
         } else {
             System.out.println("파일이 존재합니다: " + pdfFile.getAbsolutePath());
         }
+
         TikaDocumentReader documentReader = new TikaDocumentReader(pdfPath);
 
-        log.info("파일 경로:{}",pdfPath);
         log.info("겟:{}",documentReader.get());
         List<org.springframework.ai.document.Document> documents = documentReader.get();
         log.info("documentReader 내부 처리 후: {}", documents);

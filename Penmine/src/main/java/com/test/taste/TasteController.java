@@ -44,7 +44,8 @@ public class TasteController {
 
     private final EmbeddingModel embeddingModel;
 
-    String vectorStorePath = "static/tmp/vectorstore.json";
+    String vectorStorePath = "src/main/resources/static/tmp/vectorstore.json";
+
     @Value("classpath:/rag-prompt-template.st")
     private Resource ragPromptTemplate;
 
@@ -67,11 +68,23 @@ public class TasteController {
 
         String vectorStorePath = uploadDir + "/vectorstore.json";
 */
-        File vectorStoreFile = new File(vectorStorePath);
+        String absolutePath = new File("").getAbsolutePath() + "/" + vectorStorePath;
+
+        File vectorStoreFile = new File(absolutePath);
+        String relativePath = "src/main/resources/static/tmp/";
+        String absolutePath2 = new File("").getAbsolutePath() + "/" + relativePath;
+
+        File directory = new File(absolutePath2);
+        if (!directory.exists()) {
+            directory.mkdirs();  // 디렉터리 생성
+        }
 
         if (vectorStoreFile.exists()) { // load existing vector store if exists
+            log.info("벡터 주소: {}", vectorStoreFile.getAbsolutePath());
+            log.info("vector 저장소 있음");
             return "taste/tastegpt";
         } else { //
+            vectorStoreFile.mkdirs();
             return "redirect:taste/make";
         }
     }
@@ -130,10 +143,9 @@ SimpleVectorStore simpleVectorStore(EmbeddingModel embeddingModel) throws IOExce
     @PostMapping("/Recommend")
     @ResponseBody
     public Answer recommend(@RequestBody Question question) {
-        String uploadDir = System.getProperty("user.dir") + "/uploads";
-        String vectorStorePath = uploadDir + "/vectorstore.json";
+        String absolutePath = new File("").getAbsolutePath() + "/" + vectorStorePath;
 
-        File vectorStoreFile = new File(vectorStorePath);
+        File vectorStoreFile = new File(absolutePath);
 
         SimpleVectorStore vectorStore = new SimpleVectorStore(embeddingModel);
         vectorStore.load(vectorStoreFile);

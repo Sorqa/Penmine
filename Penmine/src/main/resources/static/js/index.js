@@ -16,8 +16,9 @@ function chatStart() {
                 <div id="chat-body">${data}</div>
             `).css("display", "block");
         },
-        error: function() {
+        error: function(err) {
             alert("채팅 정보를 가져오는 데 실패했습니다.");
+            console.log('채팅 오류 :'+err);
         }
     });
 }

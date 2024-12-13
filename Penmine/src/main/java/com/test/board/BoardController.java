@@ -54,9 +54,9 @@ public class BoardController {
     @ResponseBody
     public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) throws IOException {
 
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/boardimg";
+        String relativePath = "src/main/resources/static/img/boardimg";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
+
         java.io.File uploadPath = new java.io.File(savePath);
 
         // 파일 저장 경로가 없으면 신규 생성
@@ -82,10 +82,11 @@ public class BoardController {
 
     @GetMapping("/display")
     @ResponseBody
-    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) throws IOException {
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/boardimg";
+    public String showImageGET(@RequestParam("fileName") String fileName) throws IOException {
+        //ResponseEntity<byte[]>
+        /*
+        String relativePath = "src/main/resources/static/img/boardimg";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
         File file = new File(savePath, fileName);
         ResponseEntity<byte[]> result = null;
@@ -99,7 +100,8 @@ public class BoardController {
             log.error("No Such FileException {}", e.getFile());
         } catch (IOException e) {
             log.error(e.getMessage());
-        } return result;
+        } return result;*/
+        return "/img/boardimg/" + fileName;
     }
 
     @DeleteMapping("/deleteImg")
@@ -109,9 +111,8 @@ public class BoardController {
     ) throws IOException {
         log.info("삭제 컨트롤러");
         log.info(fileName);
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/boardimg";
+        String relativePath = "src/main/resources/static/img/boardimg";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
         File file = new File(savePath, fileName);
 

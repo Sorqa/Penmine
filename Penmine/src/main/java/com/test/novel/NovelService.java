@@ -125,13 +125,18 @@ public class NovelService {
 
     public int addNovel(NovelVO nv, MultipartFile file, HttpServletRequest request) throws IOException {
         // 파일 저장 로직
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String fpath = absolutePath + "/img/cover";
+        String relativePath = "src/main/resources/static/img/cover/";
+        String absolutePath = new File("").getAbsolutePath() + "/" + relativePath;
+        log.info("절대경로: {}", absolutePath);
 
         UUID uuid = UUID.randomUUID();
         String coverPath = uuid.toString() + file.getOriginalFilename();
-        file.transferTo(new File(fpath + "/" + coverPath));
+
+        File directory = new File(absolutePath);
+        if (!directory.exists()) {
+            directory.mkdirs();  // 디렉터리 생성
+        }
+        file.transferTo(new File(absolutePath +  coverPath));
 
         nv.setCover_path(coverPath);
         nv.setUserno(getUserno());
@@ -363,9 +368,14 @@ public class NovelService {
 
     // 파일 업로드 처리 로직
     private void handleFileUpload(NovelVO nv, MultipartFile file, String originalCover) throws IOException {
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String fpath = absolutePath + "/img/cover";
+
+        String relativePath = "src/main/resources/static/img/cover"; // /없는이유는 "/"를 추가했으므로
+        String fpath = new File("").getAbsolutePath() + "/" + relativePath;
+
+        File directory = new File(fpath);
+        if (!directory.exists()) {
+            directory.mkdirs();  // 디렉터리 생성
+        }
 
         if (file != null && !file.isEmpty()) {
             String newCoverPath = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
@@ -447,9 +457,8 @@ public class NovelService {
     }
 
     public List<String> uploadEpisodeImages(MultipartFile[] uploadFiles) throws IOException {
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/epfiles";
+        String relativePath = "src/main/resources/static/img/epfiles";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
         java.io.File uploadPath = new java.io.File(savePath);
 
@@ -477,10 +486,13 @@ public class NovelService {
     }
 
     public ResponseEntity<byte[]> showImage(String fileName) throws IOException {
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/epfiles";
+        String relativePath = "src/main/resources/static/img/epfiles";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
+
         File file = new File(savePath, fileName);
+        if (!file.exists()) {
+            file.mkdirs();  // 디렉터리 생성
+        }
         ResponseEntity<byte[]> result = null;
 
         try {
@@ -499,9 +511,9 @@ public class NovelService {
     }
 
     public ResponseEntity<String> deleteImage(String fileName) throws IOException {
-        ClassPathResource resource = new ClassPathResource("static/");
-        String absolutePath = resource.getFile().getAbsolutePath();
-        String savePath = absolutePath + "/img/epfiles";
+        String relativePath = "src/main/resources/static/img/epfiles";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
+
         File file = new File(savePath, fileName);
 
         if (file.exists() && file.delete()) {
