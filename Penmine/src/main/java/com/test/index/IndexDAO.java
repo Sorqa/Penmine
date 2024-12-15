@@ -138,16 +138,18 @@ public class IndexDAO {
         return indexMapper.top6Ratings();
     }
 
-    public List<Integer> getnvidBygroupid(int clusterid) {
-        String sql = "SELECT userno FROM user_cluster WHERE cluster_id = ?";
-
-        // List<Integer>로 반환
-        return jdbcTemplate.query(sql, new Object[]{clusterid}, (rs, rowNum) -> rs.getInt("userno"));
-    }
-
     public List<Integer> getnvidByview(Integer userno) {
         List<Integer> nvIds = indexMapper.getnvidByview(userno);
         return (nvIds != null) ? nvIds : new ArrayList<>(); // null일 경우 빈 리스트 반환
     }
 
+    public List<Integer> getUsernoListBygroupid(int clusteid) {
+        String sql = "SELECT userno FROM user_cluster WHERE cluster_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{clusteid}, (rs, rowNum) -> rs.getInt("userno"));
+    }
+
+    public List<Integer> getRandomnvid() {
+        String sql = "SELECT nv_id FROM( SELECT nv_id FROM novels ORDER BY DBMS_RANDOM.VALUE) WHERE ROWNUM <= 20";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("nv_id"));
+    }
 }

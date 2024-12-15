@@ -39,11 +39,19 @@ public class MessageService {
 
     public Long sendMessageANDfile(MessageDto dto, MultipartFile file, HttpServletRequest request) throws IOException {
         // 파일 저장 로직
-        String fpath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "message";
+        String relativePath = "src/main/resources/static/img/message/";
+        String absolutePath = new File("").getAbsolutePath() + "/" + relativePath;
+        log.info("절대경로 메세지: {}", absolutePath);
+
         UUID uuid = UUID.randomUUID();
+
+        File directory = new File(absolutePath);
+        if (!directory.exists()) {
+            directory.mkdirs();  // 디렉터리 생성
+        }
+
         String messageImg = uuid.toString() + file.getOriginalFilename();
-        file.transferTo(new File(fpath + "/" + messageImg));
+        file.transferTo(new File(absolutePath + "/" + messageImg));
 
         dto.setMsImg(messageImg);
         dto.setSender(novelService.getUserno());
@@ -110,13 +118,23 @@ public class MessageService {
 
     public Resource loadFileAsResource(String msImg) {
         try {
-            // 파일이 저장된 경로를 다시 불러올 때 저장된 경로를 정확하게 가져옵니다.
+            // 상대 경로 설정
+            String relativePath = "src/main/resources/static/img/message/";
+            // 현재 작업 디렉토리를 기준으로 절대 경로 생성
+            String absolutePath = new File("").getAbsolutePath() + File.separator + relativePath;
+
+            // 디렉토리 확인 및 생성
+            File directory = new File(absolutePath);
+            if (!directory.exists()) {
+                directory.mkdirs(); // 디렉터리 생성
+            }
+            /* 파일이 저장된 경로를 다시 불러올 때 저장된 경로를 정확하게 가져옵니다.
             Path fileStorageLocation = Paths.get("c:" + File.separator + "Penmine" + File.separator + "Penmine"
                     + File.separator + "src" + File.separator + "main" + File.separator + "resources"
                     + File.separator + "static" + File.separator + "img" + File.separator + "message").toAbsolutePath().normalize();
-
+            */
             // 파일 경로를 해결하고 정규화하여 로드할 파일의 전체 경로를 설정합니다.
-            Path filePath = fileStorageLocation.resolve(msImg).normalize();
+            Path filePath = Paths.get(absolutePath).resolve(msImg).normalize();
 
             // 해당 파일이 존재하는지 확인
             Resource resource = new UrlResource(filePath.toUri());

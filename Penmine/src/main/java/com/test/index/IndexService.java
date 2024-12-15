@@ -83,18 +83,37 @@ public class IndexService {
 
     //나중에 확인할 것, 지우기도
     private List<Integer> sumviewRecommend(int clusteid,int no) {
-        List<Integer> list1 = viewRecommend(clusteid);
+        List<Integer> userlist = indexDAO.getUsernoListBygroupid(clusteid);
+        List<Integer> list1 = new ArrayList<>();
+        if(userlist != null) {
+            for(int userno : userlist) {
+                List<Integer> nvids = indexDAO.getViewNvlistByno(userno);
+                if(nvids == null || nvids.isEmpty()) {
+
+                }else{
+                    list1.addAll(nvids);
+                }
+            }
+        }
+
+        if (!list1.isEmpty()) {
+            log.info(list1.toString());
+        }else{
+            List<Integer> nvids = indexDAO.getRandomnvid();
+            list1.addAll(nvids);
+        }
+
+        //List<Integer> list1 = viewRecommend(clusteid);
         //List<Integer> list2 = viewRecommend2(no);
         //list1.addAll(list2);
-        log.info(list1.toString());
         //List<Integer> viewnvid = indexDAO.getViewNvlistByno(no);
         //log.info(viewnvid.toString());
         //list1.retainAll(viewnvid); //제대로 안지움
         //log.info(list1.toString());
         // 리스트의 최대 크기를 20으로 제한
-        /*if (list1.size() > 20) {
+        if (list1.size() > 20) {
             list1 = list1.subList(0, 20); // 첫 20개만 유지
-        }*/
+        }
 
         // Recommend 객체 저장
         for (int nvid : list1) {
@@ -107,6 +126,7 @@ public class IndexService {
         return list1;
     }
 
+    /*
     public List<Integer> viewRecommend(int clusteid) {
         String url = "http://15.156.6.109:8080/viewRecommend/" + clusteid;
 
@@ -123,7 +143,7 @@ public class IndexService {
         log.info("Response Body:{} ",recommendList); //Response Body:{Recommend=[16, 11, 15, 32, 13, 4, 12, 5, 2, 17]}
 
         return recommendList;
-    }
+    }*/
 /*
     public List<Integer> viewRecommend2(int n) {
         String url = "http://220.67.113.231:8000/viewRecommend2/" + n;

@@ -17,13 +17,16 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +47,7 @@ public class TasteController {
 
     private final EmbeddingModel embeddingModel;
 
-    String vectorStorePath = "src/main/resources/static/tmp/vectorstore.json";
+    private String vectorStorePath = "src/main/resources/static/tmp/vectorstore.json";
 
     @Value("classpath:/rag-prompt-template.st")
     private Resource ragPromptTemplate;
@@ -57,7 +60,7 @@ public class TasteController {
     }
 
     @GetMapping("")
-    public String taste() {
+    public String taste() throws IOException {
         /*
         String uploadDir = System.getProperty("user.dir") + "/uploads";
         File dir = new File(uploadDir);
@@ -142,13 +145,25 @@ SimpleVectorStore simpleVectorStore(EmbeddingModel embeddingModel) throws IOExce
 
     @PostMapping("/Recommend")
     @ResponseBody
-    public Answer recommend(@RequestBody Question question) {
+    public Answer recommend(@RequestBody Question question) throws IOException {
+        /*
         String absolutePath = new File("").getAbsolutePath() + "/" + vectorStorePath;
 
         File vectorStoreFile = new File(absolutePath);
 
         SimpleVectorStore vectorStore = new SimpleVectorStore(embeddingModel);
         vectorStore.load(vectorStoreFile);
+*/
+// 클래스패스에서 파일을 읽는 방법
+        Resource resource = new ClassPathResource("static/tmp/vectorstore.json");
+
+        if (!resource.exists()) {
+            throw new FileNotFoundException("Resource not found: " + vectorStorePath);
+        }
+
+// 파일을 사용할 코드
+        SimpleVectorStore vectorStore = new SimpleVectorStore(embeddingModel);
+        vectorStore.load(resource);
 
 
         // 요청에서 question 데이터 추출 및 파싱

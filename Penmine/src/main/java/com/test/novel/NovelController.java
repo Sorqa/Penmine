@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Slf4j
@@ -258,6 +260,10 @@ public class NovelController {
     @GetMapping("/display")
     @ResponseBody
     public ResponseEntity<byte[]> showImage(@RequestParam("fileName") String fileName) throws IOException {
+        //@ResponseBody
+        //ResponseEntity<byte[]>
+        //String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        //return "redirect:/img/boardimg/" + encodedFileName;
         return novelService.showImage(fileName);
     }
 

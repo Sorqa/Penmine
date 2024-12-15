@@ -120,6 +120,7 @@ public class MessageController {
         }
 
         // 파일 리소스 로드
+
         Resource resource = messageService.loadFileAsResource(decodedMsImg);
         if (resource == null) {
             return ResponseEntity.notFound().build();

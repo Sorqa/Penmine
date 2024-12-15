@@ -256,18 +256,20 @@ public class UserDAO {
         String url = "http://15.156.6.109:8080/userCluster/" + age + "/" + gender + "/" + genresPath;
 
         log.info("url:{}",url);
-        ResponseEntity<Map<String, Integer>> response = restTemplate.exchange(
+        ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 null,
-                new ParameterizedTypeReference<Map<String, Integer>>() {}
+                new ParameterizedTypeReference<Map<String, List<Integer>>>() {}
         );
 
-        Integer groupid =  response.getBody().get("cluster");
+        List<Integer> clusterList =  response.getBody().get("cluster");
+        Integer groupId = (clusterList != null && !clusterList.isEmpty()) ? clusterList.get(0) : null;
+
         System.out.println("Status Code: " + response.getStatusCodeValue());
         System.out.println("Response Body: " + response.getBody());
-        log.info("Response Body:{} ",groupid);
+        log.info("Response Body:{} ",groupId);
 
-        return groupid;
+        return groupId;
     }
 }

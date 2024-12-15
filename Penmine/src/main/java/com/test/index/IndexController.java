@@ -182,12 +182,6 @@ public class IndexController {
         return "index/bannerForm";
     }
 
-    @GetMapping("/viewtest/{n}")
-    @ResponseBody
-    public void viewRequestNovels(@PathVariable int n){
-        List<Integer> recommendlist = indexService.viewRecommend(n);
-        indexService.insert(n,recommendlist);
-    }
 
     @GetMapping("/getfunctions")
     public String getfunctions(@RequestParam String nickname, @RequestParam int coin, Model model) {

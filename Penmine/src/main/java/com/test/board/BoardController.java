@@ -49,13 +49,13 @@ public class BoardController {
     @Autowired
     UserService userService;
 
-    
     @PostMapping("imgs")
     @ResponseBody
     public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) throws IOException {
 
-        String relativePath = "src/main/resources/static/img/boardimg";
+        String relativePath = "src/main/resources/static/img/boardimg/";
         String savePath = new File("").getAbsolutePath() + "/" + relativePath;
+       // String savePath = new File("/img/boardimg/").getAbsolutePath();
 
         java.io.File uploadPath = new java.io.File(savePath);
 
@@ -70,9 +70,9 @@ public class BoardController {
             String uuid = UUID.randomUUID().toString();
             uploadFileName = uuid + "_" + uploadFileName;
 
-            java.io.File saveFile = new java.io.File(uploadPath, uploadFileName);
+            //java.io.File saveFile = new java.io.File(uploadPath, uploadFileName);
             try {
-                multipartFile.transferTo(saveFile);
+                multipartFile.transferTo(new File(savePath+uploadFileName));
                 fileNames.add(uploadFileName);
             } catch (Exception e) {
                 System.err.println(e);
@@ -82,9 +82,9 @@ public class BoardController {
 
     @GetMapping("/display")
     @ResponseBody
-    public String showImageGET(@RequestParam("fileName") String fileName) throws IOException {
+    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) throws IOException {
+        //@ResponseBody
         //ResponseEntity<byte[]>
-        /*
         String relativePath = "src/main/resources/static/img/boardimg";
         String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
@@ -100,8 +100,13 @@ public class BoardController {
             log.error("No Such FileException {}", e.getFile());
         } catch (IOException e) {
             log.error(e.getMessage());
-        } return result;*/
-        return "/img/boardimg/" + fileName;
+        } return result;
+
+        /*
+        String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        return "redirect:/img/boardimg/" + encodedFileName;
+        */
+
     }
 
     @DeleteMapping("/deleteImg")
