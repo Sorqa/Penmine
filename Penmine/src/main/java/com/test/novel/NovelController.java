@@ -263,7 +263,7 @@ public class NovelController {
         //@ResponseBody
         //ResponseEntity<byte[]>
         //String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
-        //return "redirect:/img/boardimg/" + encodedFileName;
+        //return "redirect:/img/epfiles/" + fileName;
         return novelService.showImage(fileName);
     }
 

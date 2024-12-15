@@ -63,7 +63,6 @@
 
         certificateInput.disabled = false; // 인증번호 입력 가능
 
-        console.log('타이머 시작: ' + duration + '초');
 
         // 매초마다 타이머 업데이트
         timerInterval = setInterval(function () {
@@ -96,7 +95,7 @@
     window.onload = function () {
         const currentUrl = window.location.href;
         // URL이 "http://localhost/findid"인 경우
-        if (currentUrl === "http://220.67.113.225/findid") {
+        if (currentUrl === "https://penmine.shop/findid") {
 
             localStorage.removeItem('timeRemaining'); //
         } else {

@@ -10,6 +10,7 @@
         }
     </style>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="/css/findpwForm.css">
     <script type="text/javascript">
         function idCheck(userid){
             var id_regex = /^[a-zA-Z0-9._-]{2,}$/;
@@ -52,7 +53,7 @@
 </head>
 <body>
 <form>
-    <img src="/img/logo/logo.png" alt="Logo">
+    <a href="/index"><img src="/img/logo/logo.png" alt="Logo"></a>
     <h2>비밀번호를 찾고자하는 아이디를 입력해주세요.</h2>
     <input type="text" name="userid" id="userid" >
     <button type="button" onclick="next()">다음</button>
@@ -60,7 +61,6 @@
         <p>아이디가 기억나지 않는다면?</p>
         <a href="/findid">아이디 찾기</a>
     </div>
-
 </form>
 </body>
 </html>

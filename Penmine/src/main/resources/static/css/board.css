@@ -14,7 +14,7 @@ header {
     justify-content: space-between; /* Space items out */
     background-color: #fff;
     color: #666666;
-    border-bottom: 1px solid #ddd; /* Border at the bottom of the header */
+    /*border-bottom: 1px solid #ddd;  Border at the bottom of the header */
     flex-wrap: wrap;
     /* height: auto;*/
 }
@@ -22,9 +22,7 @@ header {
 header img {
     max-width: 200px;
     height: auto;
-    /*
-    display: block;
-    margin: 0;*/
+
 }
 
 header select, header input[type="text"], header button {
@@ -34,10 +32,6 @@ header select, header input[type="text"], header button {
     border: 1px solid #ccc;
 }
 
-
-header button:hover {
-    background-color: #777;
-}
 
 header a {
     color: #fff;
