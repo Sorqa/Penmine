@@ -36,11 +36,9 @@
         function previewImage(input) {
             var file = input.files[0];
             var reader = new FileReader();
-
             reader.onload = function(e) {
                 $('#imagePreview').attr('src', e.target.result).show();  // 이미지 미리보기
             }
-
             reader.readAsDataURL(file);
         }
     });

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>컨테이너</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!--<link rel="stylesheet" href="/css/novelContainer.css">-->
+    <link rel="stylesheet" href="/css/novelList.css">
+    <script>
+        function loadSummary(nv_id){
+            $.ajax({
+                url: '/novel/getNovelPreview',
+                type: 'GET',
+                data: { nvId: nv_id },
+                success: function(response) {
+
+                    document.getElementById('book-preview-content').style.display = 'block';
+                    document.querySelector('.overlay').style.display = 'block';
+
+                    $('#book-preview-content').html(response);
+                    window.scrollTo(0, savedScrollY);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading novels:', error);
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+<div th:fragment="novelContainer" class="novel-container"> <!-- novel-container 클래스 추가 -->
+    <div class="novel-card" th:each="nv:${list}" >
+        <a href="#" th:onclick="loadSummary('[[${nv.nv_id}]]')">
+            <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+            <div class="novel-title">
+                [[${nv.nv_title}]]
+            </div>
+            <div class="stats">
+                <div>
+                    <i class="far fa-user icon-button"></i> <!-- 빈 사람 아이콘 -->
+                    <span class="count" th:text="${nv.totalViews}"></span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="overlay" style="display: none;"></div>
+    <div class="book-preview-content" id="book-preview-content"></div>
+</div>
+</body>
+</html>

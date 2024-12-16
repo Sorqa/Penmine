@@ -1,71 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
     <title>웹소켓 채팅</title>
-    <style>
-        .message-box {
-            display: flex;
-            flex-direction: column;
-            padding: 10px;
-        }
 
-        .message-box.sender {
-            align-items: flex-end; /* 내 메시지는 오른쪽 정렬 */
-        }
+</head>
+<body>
+<div th:fragment="chatForm">
 
-        .message-box.receiver {
-            align-items: flex-start; /* 상대방 메시지는 왼쪽 정렬 */
-        }
+<div id="chatBoxArea">
+    <div id="date"></div>
+    <!-- 서버에서 전달받은 이전 메시지 표시 -->
+    <th:block th:each="message : ${messages}">
+        <div th:classappend="${message.sender == sender} ? 'message-box sender' : 'message-box receiver'">
+            <!-- 발신자 닉네임 표시 -->
+            <div th:if="${message.sender != sender}" class="user-id">
+                <img src="/img/etc/chatbot.png" alt="챗봇이미지"/>
+                <a th:href="@{|/profile/${nickname}|}">[[${nickname}]]</a>
+            </div>
+            <div class="message">[[${message.message}]]</div>
+            <div class="formattedTime" th:text="${message.timestamp}" style="font-size: 10px;"></div> <!-- 타임스탬프 출력 -->
+        </div>
+    </th:block>
+</div>
 
-        .message {
-            padding: 8px 15px;
-            border-radius: 10px;
-            margin: 5px;
-            max-width: 60%;
-            word-wrap: break-word;
-        }
+<div align="right">
+<input type="hidden" id="receiver" value="[[${receiver}]]">
+    <div class="input-container">
+    <input id="inputMsgBox"  type="text" placeholder="궁금한점을 입력하세요." onkeypress="inputMsgBox_onkeypress(event)">
+    <!--style="width: 250px;"-->
+    <!--<input id="sendButton" value="전송" type="button" onclick="sendButton_onclick()">-->
+    </div>
+</div>
+<!--<br>-->
+    <link rel="stylesheet" th:href="@{/css/chatForm.css}" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossOrigin="anonymous"></script>
 
-        .sender .message {
-            background-color: #daf8e3;
-            text-align: right;
-        }
-
-        .receiver .message {
-            background-color: #f0f0f0;
-            text-align: left;
-        }
-
-        .user-id {
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 3px;
-        }
-
-        .user-id a {
-            text-decoration: none;
-            color: black; /* 원하는 색상으로 설정 */
-        }
-
-        #chatBoxArea {
-            width: 100%;
-            height: 400px;
-            overflow-y: auto;
-            border: 1px solid #ccc;
-            padding: 10px;
-        }
-    </style>
-    <script type="text/javascript">
+    <script>
         var userid = '[[${sender}]]';   // 현재 로그인한 사용자 ID
         var receiver = '[[${receiver}]]'; // 채팅 상대방 ID
-        var chatRoomId = '[[${chatRoomId}]]'; // 채팅방 ID
+        //var chatRoomId = '[[${chatRoomId}]]'; // 채팅방 ID
         var receiverNickname = '[[${nickname}]]'; // 상대방 닉네임
 
         var g_webSocket = null;
-
         function setupWebSocket() {
-            const host = "220.67.113.226"; // 배포 시 호스트 주소로 변경
-            const url = "ws://" + host + "/ws/chat?userid=" + userid;
+            const host = "penmine.shop"; //배포 시 호스트 주소로 변경
+            const url = "wss://" + host + "/ws/chat?userid=" + userid;
 
             // 기존 웹소켓이 열려 있으면 닫기
             if (g_webSocket != null && g_webSocket.readyState === WebSocket.OPEN) {
@@ -75,31 +58,36 @@
             // 새 웹소켓 연결 설정
             g_webSocket = new WebSocket(url);
 
-            g_webSocket.onopen = function() {
+            g_webSocket.onopen = function () {
                 console.log("WebSocket connection established.");
             };
 
-            g_webSocket.onmessage = function(message) {
-                console.log("Message received:", message.data); // 이 부분 추가
+            g_webSocket.onmessage = function (message) {
                 var data = JSON.parse(message.data);
                 addChatMessage(data.sender, data.message);
             };
 
-            g_webSocket.onclose = function() {
+            g_webSocket.onclose = function () {
                 console.log("WebSocket connection closed.");
                 addSystemMessage("Server is disconnected.");
             };
 
-            g_webSocket.onerror = function() {
+            g_webSocket.onerror = function () {
                 console.log("WebSocket error.");
                 addSystemMessage("Error!");
             };
         }
 
-        window.onload = function() {
+        /*window.onload = function () {
+        console.log("userid는 뭘까요");
+        setupWebSocket();
+        scrollToBottom();
+        };*/
+        $(document).ready(function() {
+            console.log("userid는 뭘까요");
             setupWebSocket();
             scrollToBottom();
-        };
+        });
 
         function scrollToBottom() {
             var chatBoxArea = document.getElementById("chatBoxArea");
@@ -122,10 +110,25 @@
                 // 닉네임으로 표시
                 var userId = document.createElement("div");
                 userId.classList.add("user-id");
-                var userLink = document.createElement("a");
-                userLink.href = "/profile/" + receiverNickname; // 상대방 프로필 페이지 링크
-                userLink.textContent = receiverNickname; // sender 대신 receiver의 닉네임 사용
-                userId.appendChild(userLink);
+
+                // 이미지 추가
+                var userImage = document.createElement("img");
+                userImage.src = "/img/etc/chatbot.png";
+                userImage.alt = "챗봇이미지";
+                userImage.style.width = "30px"; // 원하는 너비
+                userImage.style.height = "30px"; // 원하는 높이
+                userImage.style.borderRadius = "50%"; // 원형으로 만들기
+                userId.appendChild(userImage);
+
+                var nickname = document.createElement("a");
+                nickname.text = "miny";
+                userId.appendChild(nickname);
+
+                //var userLink = document.createElement("a");
+                //userLink.href = "/profile/" + receiverNickname; // 상대방 프로필 페이지 링크
+                //userLink.textContent = receiverNickname; // sender 대신 receiver의 닉네임 사용
+                //userId.appendChild(userLink);
+
                 messageBox.appendChild(userId);
             }
 
@@ -134,8 +137,19 @@
             messageContent.classList.add("message");
             messageContent.textContent = message;
 
+            // 현재 시간 표시
+            var timestamp = new Date(); // 현재 시간
+            var formattedTime = formatTimestamp(timestamp); // 포맷팅 함수 호출
+
+            var timeDisplay = document.createElement("div");
+            timeDisplay.classList.add("formattedTime");
+            timeDisplay.style.fontSize = "10px"; // 글자 크기 설정
+            timeDisplay.textContent = formattedTime; // 포맷된 시간 설정
+
+            //messageBox.appendChild(timeDisplay);
             messageBox.appendChild(messageContent);
             chatBoxArea.appendChild(messageBox);
+            messageBox.appendChild(timeDisplay);
             chatBoxArea.scrollTop = chatBoxArea.scrollHeight; // 스크롤을 맨 아래로 이동
         }
 
@@ -178,33 +192,42 @@
                 sendButton_onclick();
             }
         }
+        document.getElementById('inputMsgBox').addEventListener('keyup', inputMsgBox_onkeypress);
+        //날짜와 요일
+        function getTodayDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0'); // 월은 0부터 시작
+            const dd = String(today.getDate()).padStart(2, '0');
+
+            const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            const dayName = days[today.getDay()];
+
+            return `${yyyy}.${mm}.${dd} ${dayName}`;
+        }
+
+        document.getElementById('date').innerText = getTodayDate();
+
+        //시간
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const hours = date.getHours();
+            const minutes = date.getMinutes();
+
+            const ampm = hours >= 12 ? '오후' : '오전';
+            const formattedHours = hours % 12 || 12;
+            const formattedMinutes = String(minutes).padStart(2, '0');
+
+            return `${ampm} ${formattedHours}:${formattedMinutes}`;
+        }
+        document
+        document.querySelectorAll('.formattedTime').forEach(function(element) {
+            const timestamp = element.textContent.trim(); // 타임스탬프 문자열 가져오기
+            element.innerText = formatTimestamp(timestamp); // 포맷팅된 시간으로 변경
+        });
     </script>
-</head>
-<body>
 
 
-<div id="chatBoxArea">
-    <!-- 서버에서 전달받은 이전 메시지 표시 -->
-    <th:block th:each="message : ${messages}">
-        <div th:classappend="${message.sender == sender} ? 'message-box sender' : 'message-box receiver'">
-            <!-- 발신자 닉네임 표시 -->
-            <div th:if="${message.sender != sender}" class="user-id">
-                <a th:href="@{|/profile/${nickname}|}">[[${nickname}]]</a>
-            </div>
-            <div class="message">[[${message.message}]]</div>
-        </div>
-    </th:block>
 </div>
-<br>
-<div align="right">
-<input type="hidden" id="receiver" value="[[${receiver}]]">
-<input id="inputMsgBox" style="width: 250px;" type="text" onkeypress="inputMsgBox_onkeypress(event)">
-<input id="sendButton" value="Send" type="button" onclick="sendButton_onclick()">
-</div>
-<br>
-<a href="/" th:href="@{/}"><button>홈페이지</button></a>
-<script>
-    document.getElementById('inputMsgBox').addEventListener('keyup', inputMsgBox_onkeypress);
-</script>
 </body>
 </html>

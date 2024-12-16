@@ -3,11 +3,11 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.test.users.UserMapper">
     <select id="findByID" parameterType="String" resultType="com.test.users.UserVO">
-        SELECT * FROM users WHERE userid = #{username}
+        SELECT  userno,userid,password,username,nickname,gender,birth,contact,email,signup_date,enabled,is_adult  FROM users WHERE userid = #{username}
     </select>
 
     <select id="findByEmail" parameterType="String" resultType="com.test.users.UserVO">
-        SELECT * FROM users WHERE email = #{email}
+        SELECT  userno,userid,password,username,nickname,gender,birth,contact,email,signup_date,enabled,is_adult  FROM users WHERE email = #{email}
     </select>
 
     <insert id="save" parameterType="com.test.users.UserVO">
@@ -55,7 +55,7 @@
     </select>
 
     <select id="getUserByNameAndEmail" parameterType="String" resultType="com.test.users.UserVO">
-        SELECT * FROM users WHERE username=#{username} AND email=#{email}
+        SELECT  userno,userid,password,username,nickname,gender,birth,contact,email,signup_date,enabled,is_adult  FROM users WHERE username=#{username} AND email=#{email}
     </select>
 
     <select id="scanID" parameterType="String">
@@ -65,4 +65,8 @@
     <update id="updatepwdByID" parameterType="String">
         UPDATE users SET password = #{encodedPwd} WHERE userid = #{savedUserId}
     </update>
+
+    <select id="getNicknameByNo" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{userno}
+    </select>
 </mapper>

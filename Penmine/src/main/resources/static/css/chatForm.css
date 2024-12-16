@@ -1,0 +1,98 @@
+.input-container {
+    display: flex; /* 입력 박스와 버튼을 가로로 배치 */
+
+    /*padding: 5px 0;  상하 여백 추가 */
+}
+
+input[type="text"] {
+    flex: 1; /* 입력 박스가 가용 공간을 차지하도록 설정 */
+    padding: 5px;
+    border: 1px solid #ccc; /* Set the default border color */
+    outline: none; /* Remove the focus outline */
+    box-shadow: none; /* Remove any default box-shadow */
+}
+
+
+
+
+
+
+
+
+
+
+.message-box {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+}
+
+.message-box.sender {
+    align-items: flex-end; /* 내 메시지는 오른쪽 정렬 */
+}
+
+.message-box.receiver {
+    align-items: flex-start; /* 상대방 메시지는 왼쪽 정렬 */
+}
+
+#date {
+    text-align: center; /* 텍스트 중앙 정렬 */
+}
+
+
+
+.message {
+    padding: 8px 15px;
+    border-radius: 10px;
+    margin: 5px;
+    max-width: 60%;
+    word-wrap: break-word;
+}
+
+.sender .message {
+    background-color: #daf8e3;
+    text-align: right;
+    font-size: 15px;
+}
+
+.receiver .message {
+    background-color: #f0f0f0;
+    text-align: left;
+    font-size: 15px;
+}
+
+.user-id {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 3px;
+    align-items: center; /*수직정렬*/
+    display: flex;
+}
+
+.user-id img {
+    width: 30px; /* 원하는 너비 */
+    height: 30px; /* 원하는 높이 */
+    border-radius: 50%; /* 원형으로 만들기 */
+    margin-right: 5px; /* 이미지와 텍스트 간의 간격 */
+}
+
+
+/*
+#chatBoxArea {
+    width: 100%;
+    height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+}*/
+#chatBoxArea {
+    width: 100%;
+    height: 340px; /* 입력 박스와 버튼의 높이를 고려하여 조정 */
+    overflow-y: auto; /* 스크롤 가능 */
+    border: 1px solid #ccc;
+    /*padding: 5px;*/
+
+    /*display: flex;*/
+    flex-direction: column; /* 자식 요소를 세로로 배치 */
+    justify-content: center;
+}

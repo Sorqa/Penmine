@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>보관함</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/index.css">
+    <style type="text/css">
+        body {
+            margin: 0; /* 기본 마진 제거 */
+            padding: 0; /* 기본 패딩 제거 */
+        }
+
+        #storage {
+            margin-left: 270px; /* left-category-content의 너비를 고려하여 여백 설정 */
+            width: calc(100% - 270px); /* 나머지 너비 사용 */
+            height: 100%; /* 전체 높이 설정 */
+            border-collapse: collapse; /* 테이블 셀 간격 제거 */
+        }
+        .message-checkbox {
+            width: 20px; /* 체크박스의 너비 설정 */
+            height: 20px; /* 체크박스의 높이 설정 */
+            cursor: pointer; /* 체크박스 클릭 시 포인터 표시 */
+            display: inline-block; /* 인라인 블록으로 표시 */
+            appearance: checkbox;
+            -webkit-appearance: checkbox;
+            -moz-appearance: checkbox;
+        }
+
+
+        .checkbox-container {
+            display: flex; /* 체크박스를 중앙 정렬 */
+            align-items: center; /* 체크박스 세로 중앙 정렬 */
+            justify-content: center; /* 체크박스를 수평 중앙 정렬 */
+            width: 100%; /* 컨테이너 너비를 100%로 설정 */
+        }
+
+        #storage td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            position: relative; /* td의 상대적 위치 설정 */
+            z-index: 1; /* 체크박스가 다른 요소 위에 나타나도록 설정 */
+        }
+
+        /* ul의 기본 스타일 제거 및 중앙 정렬 */
+        .tabs {
+            display: flex;
+            justify-content: center; /* 탭 버튼 중앙 정렬 */
+            padding: 0;
+            list-style-type: none; /* 기본 리스트 점 제거 */
+        }
+
+        /* li를 탭처럼 보이게 스타일링 */
+        .tab-item {
+            padding: 10px 20px;
+            margin-right: 25px;
+            background-color: #f1f1f1;
+            border: 1px solid #ccc;
+            border-radius: 5px 5px 0 0;
+            text-align: center;
+            min-width: 120px; /* 탭의 최소 너비 지정 */
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer; /* 마우스를 올렸을 때 포인터 표시 */
+            transition: background-color 0.3s ease; /* 마우스 오버 시 색상 변경 */
+        }
+
+        /* 마지막 li는 오른쪽에 여백을 없앰 */
+        .tab-item:last-child {
+            margin-right: 0;
+        }
+
+        /* 마우스 올렸을 때 스타일 */
+        .tab-item:hover {
+            background-color: #ddd; /* 배경색 변경 */
+        }
+
+        /* 활성화된 탭을 강조하는 스타일 */
+        .tab-item.active {
+            background-color: #ccc;
+            border-bottom: 2px solid white; /* 아래쪽 경계선을 없애서 탭처럼 보이게 */
+            font-weight: bold;
+        }
+
+        /* 테이블 행 스타일 */
+        #storage tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+        #storage tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* 툴팁 스타일 */
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            background-color: #333;
+            color: #fff;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        /* 메시지 정보 스타일*/
+        .message-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .message-info span {
+            flex: 1; /* 각 항목의 너비를 동일하게 */
+            text-align: center; /* 텍스트 중앙 정렬 */
+        }
+
+
+        .etc {
+            margin-top: 10px; /* 상단 여백 추가 */
+            list-style-type: none; /* 기본 리스트 스타일 제거 */
+            margin-left: 310px; /* 필요에 따라 조정 */
+        }
+
+        .etc li {
+            display: inline-block; /* 수평 정렬 */
+            margin-right: 15px; /* 각 항목 사이의 간격 */
+            padding: 5px 10px; /* 여백 추가 */
+            cursor: pointer; /* 마우스 포인터 변경 */
+            transition: background-color 0.3s; /* 배경 색상 변화 애니메이션 */
+        }
+
+
+
+        header a {
+            text-decoration: none;
+            color: inherit; /* 상속받은 색상 사용 */
+        }
+
+
+        /* 장르 메뉴 */
+        .genre-menu-wrapper {
+            display: flex;
+            flex-grow: 1;
+            justify-content: center; /* 메뉴를 로고 오른쪽으로 배치 */
+        }
+        .genre-box {
+            display: flex;
+            align-items: center; /* 로고와 메뉴를 수직 중앙 정렬 */
+        }
+
+        .genre-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            margin-left: 10px; /* 로고와 메뉴 사이의 간격 최소화 */
+        }
+
+        .genre-menu li {
+            margin: 0 15px; /* 각 메뉴 항목 간의 간격 */
+        }
+
+
+        .top-util {
+            display: flex; /* 내부 콘텐츠를 가로로 정렬 */
+            align-items: center; /* 세로 중앙 정렬 */
+            position: absolute; /* header를 기준으로 위치 설정 */
+            top: 20px; /* 위쪽 여백 */
+            right: 20px; /* 오른쪽 여백 */
+            z-index: 1100; /* 다른 요소 위에 표시 */
+            visibility: visible; /* 보이지 않는 경우 강제 설정 */
+        }
+
+
+        /* 사이드바 */
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+    </style>
+    <script>
+        const no = '[[${no}]]'; // Thymeleaf replaces [[${no}]] with the actual value
+    </script>
+    <script src="/js/storage.js"></script>
+
+</head>
+<body>
+<div class="sidebar">
+
+</div>
+
+<header class="main-header">
+    <div class="header">
+        <div class="genre-box">
+            <div class="logo-box">
+                <a href="/index"><button style="border: none; background-color: transparent;">
+                    <img src="/img/logo/logo.png" alt="Logo">
+                </button></a>
+            </div>
+
+        </div>
+    </div>
+</header>
+
+<ul class="etc" style="display: none;">
+    <li><i class="fa-solid fa-trash" onclick="trashed()"></i></li>
+    <li><i class="fa-regular fa-envelope-open" onclick="readMsg()"></i></li>
+</ul>
+<ul class="tabs">
+    <li class="tab-item">
+        <a href="#" onclick="getReceivedMsg()">받은 쪽지</a>
+    </li>
+    <li class="tab-item">
+        <a href="#" onclick="getSentMsg()">보낸 쪽지</a>
+    </li>
+    <li class="tab-item">
+        <a href="#" onclick="getDeletedMsg()">휴지통</a>
+    </li>
+</ul>
+<table cellpadding="0" id="storage" class="storage" role="grid" aria-readonly="true">
+    <tbody>
+    <tr class="zA" th:each="m : ${messages}"
+        th:attr="data-url=@{/message/{id}(id=${m.getMsId()})}"
+        onclick="location.href=this.dataset.url" style="cursor: pointer;"
+        th:style="'background-color:' + (${m.readYn == 0} ? '#ADD8E6' : 'transparent')">
+        <td class="PF xY">
+            <div class="checkbox-container" role="checkbox" aria-labelledby=":24" dir="ltr" aria-checked="false"
+                 tabindex="-1">
+                <input type="checkbox" class="message-checkbox" th:id="${m.getMsId()}" th:value="${m.getMsId()}"
+                       onclick="handleCheckboxClick(event);"/>
+            </div>
+        </td>
+        <td th:id="${m.getMsId()}" class="oZ-x3 xY" data-tooltip="선택">
+            <div class="message-info">
+                <span th:text="${m.senderName}"></span>
+                <span th:text="${m.msTitle}"></span>
+                <span th:text="${m.createdDt}"></span>
+            </div>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

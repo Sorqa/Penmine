@@ -3,19 +3,38 @@ package com.test.users;
 import com.test.novel.CommentDTO;
 import com.test.novel.CommentVO;
 import com.test.novel.NovelVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.client.RestTemplate;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
+import java.util.Map;
 
+@Slf4j
 @Repository
 public class UserDAO {
     @Autowired
     UserMapper userMapper;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    private final RestTemplate restTemplate;
+
+    @Autowired
+    @Lazy
+    public UserDAO(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     public UserVO getUserByID(String username) {
         return userMapper.findByID(username);
@@ -67,14 +86,17 @@ public class UserDAO {
                 "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
+                "ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating "+
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id " +
                 "WHERE nv.is_secret = 0 AND nv.nv_id IN (SELECT nv_id FROM novel_subscribe WHERE userno = ?) " + // profileUserno의 구독 소설만 가져옴
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,  ra.totalRating " +
+                "ORDER BY (SELECT MAX(ep_date) FROM episode WHERE nv_id = nv.nv_id) DESC ";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, i) ->
                 new NovelVO(
@@ -90,7 +112,8 @@ public class UserDAO {
                         rs.getInt("isSubscribed"),
                         rs.getInt("likeCount"),
                         rs.getInt("commentCount"),
-                        rs.getInt("totalViews")
+                        rs.getInt("totalViews"),
+                        rs.getFloat("totalRating")
                 )
         );
 
@@ -110,7 +133,7 @@ public class UserDAO {
                 "LEFT JOIN users u ON c.userno = u.userno " +
                 "LEFT JOIN (SELECT comment_id, 1 AS is_liked FROM comment_likes WHERE userno = ?) l " +
                 "ON c.comment_id = l.comment_id " +
-                "WHERE c.userno = ?";
+                "WHERE c.userno = ? ORDER BY c.created_at DESC ";
 
         List<CommentDTO> comments = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, rowNum) -> {
             CommentDTO comment = new CommentDTO();
@@ -140,14 +163,17 @@ public class UserDAO {
                 "COALESCE((SELECT 1 FROM novel_subscribe WHERE userno = ? AND nv_id = nv.nv_id), 0) AS isSubscribed, " +
                 "COALESCE(SUM(lk.likeCount), 0) AS likeCount, " +
                 "COALESCE(SUM(co.commentCount), 0) AS commentCount, " +
-                "COALESCE(SUM(ev.ep_views), 0) AS totalViews " +
+                "COALESCE(SUM(ev.ep_views), 0) AS totalViews, " +
+                "ROUND(COALESCE(ra.totalRating, 0), 2) AS totalRating " +
                 "FROM novels nv " +
                 "JOIN users u ON nv.userno = u.userno " +
                 "LEFT JOIN episode ev ON nv.nv_id = ev.nv_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS likeCount FROM ep_likes GROUP BY ep_id) lk ON ev.ep_id = lk.ep_id " +
                 "LEFT JOIN (SELECT ep_id, COUNT(*) AS commentCount FROM comments GROUP BY ep_id) co ON ev.ep_id = co.ep_id " +
+                "LEFT JOIN (SELECT nv_id, SUM(rating) / NULLIF(COUNT(rating), 0) AS totalRating FROM ratings GROUP BY nv_id) ra ON nv.nv_id = ra.nv_id "+
                 "WHERE nv.userno = ? AND nv.is_secret = 0 " +
-                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname";
+                "GROUP BY nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname, ra.totalRating " +
+                "ORDER BY (SELECT MAX(ep_date) FROM episode WHERE nv_id = nv.nv_id) DESC";
 
         List<NovelVO> list = jdbcTemplate.query(sql, new Object[]{viewerUserno, profileUserno}, (rs, i) ->
                 new NovelVO(
@@ -163,7 +189,8 @@ public class UserDAO {
                         rs.getInt("isSubscribed"),
                         rs.getInt("likeCount"),
                         rs.getInt("commentCount"),
-                        rs.getInt("totalViews")
+                        rs.getInt("totalViews"),
+                        rs.getFloat("totalRating")
                 )
         );
 
@@ -190,5 +217,59 @@ public class UserDAO {
 
     public Integer updatepwdByID(String encodedPwd, String savedUserId) {
         return userMapper.updatepwdByID(encodedPwd,savedUserId);
+    }
+
+    public String getNicknameByNo(int userno) {
+        return userMapper.getNicknameByNo(userno);
+    }
+
+
+    public void updateAdult(int no) {
+        String sql = "UPDATE users SET is_adult = 1 WHERE userno = ?";
+        jdbcTemplate.update(sql,no);
+    }
+
+    public void insertGroup(int no, Date birth, int gender, List<Integer> genres) {
+        LocalDate birthDate = birth.toLocalDate();
+        LocalDate currentDate = LocalDate.now();
+
+        // 나이 계산
+        int age = Period.between(birthDate, currentDate).getYears();
+
+        int groupid = getgroupId(age,gender,genres);
+        insertgroupid(no,groupid);
+    }
+
+    private void insertgroupid(int no, int groupid) {
+        String sql = "INSERT INTO user_cluster(userno,cluster_id) VALUES(?,?)";
+        jdbcTemplate.update(sql,no,groupid);
+    }
+
+    public Integer getgroupId(int age, int gender, List<Integer> genres) {
+        String genresPath = String.join("/",
+                genres.stream()
+                        .map(String::valueOf) // Integer를 String으로 변환
+                        .toArray(String[]::new)
+        );
+
+        //String url = "http://15.156.6.109:8080/userCluster/" + age + "/" + gender;
+        String url = "http://15.156.6.109:8080/userCluster/" + age + "/" + gender + "/" + genresPath;
+
+        log.info("url:{}",url);
+        ResponseEntity<Map<String, List<Integer>>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<Map<String, List<Integer>>>() {}
+        );
+
+        List<Integer> clusterList =  response.getBody().get("cluster");
+        Integer groupId = (clusterList != null && !clusterList.isEmpty()) ? clusterList.get(0) : null;
+
+        System.out.println("Status Code: " + response.getStatusCodeValue());
+        System.out.println("Response Body: " + response.getBody());
+        log.info("Response Body:{} ",groupId);
+
+        return groupId;
     }
 }

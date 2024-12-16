@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.message.MessageMapper">
+
+    <resultMap id="MessageResultMap" type="com.test.message.MessageDto">
+        <result column="MS_ID" property="msId"/>
+        <result column="MS_TITLE" property="msTitle"/>
+        <result column="MS_CONTENT" property="msContent"/>
+        <result column="MS_IMG" property="msImg"/>
+        <result column="SENDER" property="sender"/>
+        <result column="RECEIVER" property="receiver"/>
+        <result column="CREATE_DT" property="createdDt"/>
+        <result column="READ_YN" property="readYn"/>
+        <result column="DELETEDBYRECEIVER" property="deletedByReceiver"/>
+        <result column="DELETEDBYSENDER" property="deletedBySender"/>
+        <result column="ISDELETED" property="isDeleted"/>
+    </resultMap>
+
+    <select id="getSenderNo" parameterType="String">
+        SELECT userno FROM users WHERE nickname = #{receiver}
+    </select>
+
+    <select id="getSenderName" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{sender}
+    </select>
+
+    <select id="getReceiverName" resultType="String">
+        SELECT nickname FROM users WHERE userno = #{receiver}
+    </select>
+
+    <insert id="sendMessageANDfile" parameterType="com.test.message.MessageDto" >
+        <selectKey keyProperty="msId" resultType="Long" order="BEFORE">
+            SELECT ms_seq.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO message (ms_id, ms_title, ms_content, ms_img, sender,receiver,create_dt)
+        VALUES (#{msId}, #{msTitle}, #{msContent}, #{msImg}, #{sender}, #{receiver}, SYSDATE)
+    </insert>
+
+    <insert id="sendMessage" parameterType="com.test.message.MessageDto" >
+        <selectKey keyProperty="msId" resultType="Long" order="BEFORE">
+            SELECT ms_seq.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO message (ms_id, ms_title, ms_content, sender,receiver,create_dt)
+        VALUES (#{msId}, #{msTitle}, #{msContent}, #{sender}, #{receiver}, SYSDATE)
+    </insert>
+
+    <select id="receiverStorage" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE receiver = #{no} AND deletedbyreceiver = 1 AND isdeleted = 1 ORDER BY create_dt DESC
+    </select>
+
+    <select id="sentMsg" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE sender = #{no} AND deletedbysender = 1 AND isdeleted = 1 ORDER BY create_dt DESC
+    </select>
+
+    <select id="deletedMsg" resultMap="MessageResultMap">
+        SELECT ms.ms_id, ms.sender, ms.receiver, ms.ms_title, ms.create_dt, ms.read_yn, ms.deletedbysender, ms.deletedbyreceiver, ms.isdeleted
+        FROM message ms
+                 LEFT JOIN deletemsg ds ON ms.ms_id = ds.ms_id
+        WHERE (
+            (ms.sender = #{userno} AND ds.deletesender = 1 AND ms.deletedbysender = 0)
+                OR
+            (ms.receiver = #{userno} AND ds.deletereceiver = 1 AND ms.deletedbyreceiver = 0)
+            )
+          AND ms.isdeleted = 1
+        ORDER BY ms.ms_id DESC
+    </select>
+
+    <select id="getMessage" resultMap="MessageResultMap">
+        SELECT * FROM message WHERE ms_id = #{msId} AND isdeleted = 1 ORDER BY create_dt DESC
+    </select>
+
+    <update id="updateRead">
+        UPDATE message SET read_yn = 0 WHERE ms_id=#{messageId} AND receiver = #{no}
+    </update>
+
+    <select id="okread" resultType="Integer">
+        SELECT read_yn FROM message WHERE ms_id=#{messageId} AND receiver = #{no}
+    </select>
+
+    <select id="getNoReadMsg">
+        SELECT count(ms_id) FROM message WHERE receiver = #{userid} AND read_yn=1 AND deletedbyreceiver = 1
+    </select>
+
+    <update id="updateDelete">
+        UPDATE message
+        SET deletedbysender = CASE WHEN sender = #{no} AND ms_id=#{msId} THEN 0 ELSE deletedbysender END,
+            deletedbyreceiver = CASE WHEN receiver = #{no} AND ms_id=#{msId} THEN 0 ELSE deletedbyreceiver END
+        WHERE ms_id=#{msId} AND (sender = #{no} OR receiver = #{no})
+    </update>
+
+    <insert id="insertrealdeletemsg">
+        INSERT INTO deletedmsg(ms_id, deletesender, deletereceiver)
+        VALUES (
+                   #{msId},
+                   (SELECT CASE WHEN COUNT(sender) > 0 THEN 0 ELSE 1 END FROM message WHERE ms_id = #{msId} AND sender = #{no}),
+                   (SELECT CASE WHEN COUNT(receiver) > 0 THEN 0 ELSE 1 END FROM message WHERE ms_id = #{msId} AND receiver = #{no})
+               );
+    </insert>
+
+    <select id="getdeleteCount">
+        SELECT count(ms_id) FROM deletemsg WHERE ms_id = #{msId}
+    </select>
+
+    <update id="updaterealdeltemsg">
+        UPDATE deletemsg
+        SET
+            deletesender = CASE
+            WHEN EXISTS (SELECT 1 FROM message WHERE ms_id = #{msId} AND sender = #{no}) THEN 0
+            ELSE deletesender
+                END,
+            deletereceiver = CASE
+            WHEN EXISTS (SELECT 1 FROM message WHERE ms_id = #{msId} AND receiver = #{no}) THEN 0
+            ELSE deletereceiver
+                END
+        WHERE ms_id = #{msId}
+
+    </update>
+
+    <insert id="insertdeltemsg" parameterType="Long">
+        INSERT INTO deletemsg(ms_id,deletesender,deletereceiver) VALUES (#{msId},1,1)
+    </insert>
+
+
+
+
+</mapper>

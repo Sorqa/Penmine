@@ -27,7 +27,8 @@
             success: function(res) {
                 if (res.uploaded != null) {
                     alert('업로드 성공');
-                    location.href = '/novel/episode/' + res.ep_id;
+                    location.href = '/novel/saveOrGo/'+res.ep_id+'/'+nv_id;
+                    //location.href = '/novel/episode/'+res.ep_id;
                 } else alert('업로드 실패');
             },
             error: function(xhr, status, err) {

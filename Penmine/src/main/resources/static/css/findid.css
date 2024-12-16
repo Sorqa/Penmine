@@ -1,0 +1,171 @@
+#resultSection {
+    display: none; /* 초기에는 결과 섹션을 숨김 */
+    margin-top: 20px;
+}
+#formSection {
+    display: block; /* 초기에는 폼 섹션을 보임 */
+}
+#timer {
+    margin-top: 10px;
+    color: red;
+    display: block; /* 처음에 숨김 */
+}
+
+
+
+body {
+    font-family: 'Noto Sans', Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+header img {
+    max-width: 150px;
+    height: auto;
+    display: inline-block;
+    vertical-align: middle;
+}
+header {
+    width: 100%;
+    padding: 10px;
+}
+
+header ul {
+    list-style-type: none;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+}
+
+header ul li a {
+    text-decoration: none;
+    color: #007bff;
+    font-size: 16px;
+}
+
+header ul li a:hover {
+    text-decoration: underline;
+}
+
+#formSection {
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 400px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+#formSection h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+#formSection p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+#formSection div {
+    margin-bottom: 15px;
+}
+
+#formSection label {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 5px;
+    display: block;
+}
+
+#formSection input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+#formSection button {
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+
+#timer {
+    font-size: 14px;
+    margin-top: 10px;
+    text-align: center;
+    color: #555;
+}
+
+#nextButton {
+    background-color: #28a745;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+    margin-top: 20px;
+}
+
+
+
+#resultSection {
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 400px;
+    width: 100%;
+    margin-top: 20px;
+    display: none;
+}
+
+#resultSection h3 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+#resultSection p {
+    text-align: center;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+#resultSection div {
+    margin-bottom: 15px;
+}
+
+#resultSection input[type="radio"] {
+    margin-right: 10px;
+}
+
+#resultSection button {
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+    width: 100%;
+    margin-top: 10px;
+}
+

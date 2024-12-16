@@ -1,0 +1,343 @@
+body {
+    font-family: Arial, sans-serif;
+    color: #333;
+    background-color: #f9f9f9;
+    text-align: center;
+}
+
+header {
+    padding: 10px 0;
+    text-align: center;
+}
+header img{
+    max-width: 150px;
+    height: auto;
+    display: block;
+    margin: 0;
+}
+
+
+.cover-container {
+    position: relative;
+    width: 100%; /* 배경 이미지의 가로 크기 */
+    height: 300px; /* 배경 이미지의 높이 */
+    overflow: visible; /* 자식 요소가 컨테이너를 넘어가도 보이도록 */
+}
+
+.cover-background {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 80%;
+    height: 100%;
+    filter: blur(20px); /* 배경 블러 효과 */
+}
+
+.cover-image {
+    position: absolute;
+    top: 80%; /* 이미지가 더 아래로 내려옴 */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 150px;
+    height: 200px;
+    z-index: 2;
+    border-radius: 8px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.novel-details {
+    margin-top: 20px;
+    padding: 20px;
+}
+
+.novel-details h1 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.novel-details p {
+    font-size: 16px;
+    color: #666;
+}
+
+.novel-details .nv-desc {
+    font-size: 14px;
+    margin-top: 15px;
+    color: #555;
+    max-width: 500px;
+    white-space: normal;
+    text-align: center;     /* 텍스트를 중앙 정렬 */
+    margin-left: auto;      /* 수평 중앙 정렬 */
+    margin-right: auto;     /* 수평 중앙 정렬 */
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.stats div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+}
+
+.icon-button:hover {
+    color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+}
+
+.stats i {
+    font-size: 20px;
+    cursor: default;
+    color: #BCC6D0;
+}
+
+.stats .non-clickable-icon:hover {
+    color: #BCC6D0; /* 호버 시 색상 유지 */
+}
+
+.stats .count {
+    color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+    font-size: 14px;
+}
+
+.info-section {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #888;
+}
+
+.info-section label {
+    font-weight: bold;
+    color: #444;
+}
+
+.tags {
+    display: flex;
+    justify-content: center; /* 태그들을 가운데 정렬 */
+    flex-wrap: wrap; /* 여러 줄로 넘어갈 경우에도 자동으로 줄바꿈 */
+    gap: 10px; /* 태그 간의 간격 설정 */
+    margin-top: 20px; /* 위쪽에 약간의 여백 추가 */
+}
+
+.tag {
+    display: inline-block;
+    background-color: #e0e4e8;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #333;
+}
+
+
+.episode-table {
+    width: 90%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.episode-table th, .episode-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.episode-table th {
+    background-color: #f0f0f0;
+}
+
+.episode-table a {
+    text-decoration: none;
+    color: #333;
+}
+
+.episode-table a:hover {
+    color: #007bff;
+}
+
+
+
+/* 드롭다운 버튼 스타일 */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+/* 드롭다운 내용 */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+/* 드롭다운 링크 스타일 */
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+}
+/* 드롭다운 버튼을 클릭했을 때 보이도록 설정 */
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+/*작가의 다른작품*/
+
+.content {
+    display: flex; /* 콘텐츠를 가로로 정렬 */
+    flex-direction: column; /* 세로 방향으로 정렬 */
+    align-items: center; /* 중앙 정렬 */
+    margin: 20px; /* 전체 여백 */
+}
+
+
+.card-container {
+    display: flex; /* 카드들을 가로로 정렬 */
+    flex-wrap: wrap; /* 카드가 넘칠 경우 다음 줄로 이동 */
+    justify-content: center; /* 카드가 중앙에 정렬되도록 설정 */
+    width: 100%; /* 카드 컨테이너의 너비 설정 */
+}
+
+.novel-card {
+    width: 500px;
+    height: 150px;
+    border: 2px solid #ddd;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: transform 0.2s;
+    text-align: left;
+    /* display: flex;  Flexbox를 사용하여 내부 요소 정렬 */
+    flex-direction: column; /* 세로 방향으로 정렬 */
+    padding: 15px;
+    background-color: #fafaf5;
+    position: relative; /* 자식 요소의 위치를 기준으로 설정 */
+    display: inline-block;
+    margin: 10px;
+    vertical-align: top;
+}
+
+.group {
+    display: flex;
+    margin-left: 130px; /* 이미지의 너비에 맞춰 오른쪽으로 이동 */
+}
+
+.novel-image {
+    width: auto; /* 자동 너비 */
+    height: 100%; /* 카드의 높이에 맞추어 설정 */
+    max-width: 100%; /* 최대 너비를 카드의 너비로 제한 */
+    object-fit: contain; /* 비율을 유지하면서 이미지가 잘리지 않도록 설정 */
+    position: absolute; /* 카드의 왼쪽에 고정 */
+    top: 0; /* 카드의 상단과의 여백을 제거 */
+    left: 0; /* 카드의 왼쪽과의 여백 설정 */
+}
+
+
+.novel-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-right: 20px;
+    color: #000000;
+    line-height: 26.0px;
+    display: inline-block;
+    white-space: nowrap; /* 줄 바꿈 방지 */
+}
+
+.novel-author {
+    font-size: 15px;
+    font-weight: bold;
+    color: #000000;
+    line-height: 26.0px;
+    display: inline-block;
+    white-space: nowrap; /* 줄 바꿈 방지 */
+}
+
+.novel-desc {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 16.9px;
+    letter-spacing: 0;
+    max-height: calc(6 * 16.9px); /* 7줄의 최대 높이 설정 */
+    overflow: hidden; /* 넘치는 내용 숨김 */
+    text-overflow: ellipsis; /* 넘치는 텍스트를 '...'로 표시 */
+    display: -webkit-box; /* Flexbox로 설정 */
+    -webkit-box-orient: vertical; /* 세로 방향으로 설정 */
+    -webkit-line-clamp: 6; /* 7줄로 제한 */
+    margin-left: 130px; /* 이미지 너비만큼 왼쪽 여백 추가 */
+    margin-right: auto; /* 자동 여백으로 오른쪽 정렬 */
+    margin-top: 10px; /* 상단 여백 추가 (필요 시 조정) */
+}
+
+.stats2 {
+    display: flex; /* 가로 정렬 */
+    justify-content: center; /* 중앙 정렬 */
+    gap: 10px; /* 아이템 간의 간격 */
+    align-items: center; /* 수직 중앙 정렬 */
+    position: absolute; /* 위치를 절대값으로 설정 */
+    bottom: 5px; /* 카드 하단에서 10px 위에 위치 */
+    left: 0; /* 왼쪽 맞춤 */
+    right: 0; /* 오른쪽 맞춤 */
+    margin: 0 auto; /* 중앙 정렬 */
+}
+
+
+
+.stats2 div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
+}
+
+.icon-button:hover {
+    color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
+}
+
+.stats2 .count {
+    color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
+    font-size: 14px;
+}
+
+/*<footer> */
+#footer {
+    background-color: rgba(0, 0, 0, 0.7); /* 검은색 반투명 */
+    text-align: center;
+    padding: 5px 0;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    font-size: 1.2em;
+    transition: transform 0.3s ease; /* 부드러운 전환 효과 */
+}
+
+footer a span {
+    display: inline-block;
+    color: white; /* 글자색을 흰색으로 설정 */
+}
+
+

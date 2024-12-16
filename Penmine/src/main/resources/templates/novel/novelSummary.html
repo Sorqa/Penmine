@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>summary</title>
+  <link rel="stylesheet" href="/css/novelSummary.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="/js/novelList.js"></script>
+</head>
+<body>
+
+<div class="novel" th:object="${nv}">
+  <div class="star">
+    <div class="stats2">
+      <div>
+        <button class="icon-button subscribe-btn"
+                th:data-id="${nv.nv_id}"
+                th:data-subscribed="${nv.isSubscribed}">
+          <i th:classappend="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+        </button>
+        <span class="count" th:text="${nv.subscribeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-user non-clickable-icon"></i>
+        <span class="count" th:text="${nv.totalViews}"></span>
+      </div>
+      <div>
+        <i class="far fa-heart non-clickable-icon"></i>
+        <span class="count" th:text="${nv.likeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-comment non-clickable-icon"></i>
+        <span class="count" th:text="${nv.commentCount}"></span>
+      </div>
+      <div>
+        <i class="fa-regular fa-thumbs-up"></i>
+        <span class="count" th:text="${nv.totalRating}"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-wrapper">
+    <span class="tag" th:each="tag, iterStat : ${nv.nvtag_name}"
+          th:if="${iterStat.index < 5}">[[${tag}]]</span>
+  </div>
+
+
+  <div class="description" th:utext="*{nv_desc}">작품소개</div>
+
+  <hr>
+  <a th:href="@{'/novel/detail/' + ${nv.nv_id}}"  class="novel-link">
+    <div class="cover">
+      <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+    </div>
+
+    <div class="details">
+      <div class="title" th:text="*{nv_title}">작품 제목</div>
+      <div class="author" th:text="*{nickname}">작가명</div>
+    </div>
+
+  </a>
+  <div class="close">
+    <a href="#" onclick="hidePreview(event)"><i class="fa-solid fa-xmark"></i></a>
+  </div>
+
+</div>
+
+
+
+
+</body>
+</html>

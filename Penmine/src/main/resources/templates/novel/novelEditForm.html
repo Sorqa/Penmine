@@ -67,6 +67,11 @@
         data.set('tagsAdded', tagsAdded.join(','));  // 추가된 태그
         data.set('tagsRemoved', tagsRemoved.join(','));  // 삭제된 태그
 
+        const endCheckbox = document.getElementById('endCheckbox');
+        if (endCheckbox) {
+            data.set('end', endCheckbox.checked ? '0' : '1'); // 체크박스 상태에 따라 값 설정
+        }
+
         $('#nvEdit').prop('disabled', true);
         $.ajax({
             enctype: 'multipart/form-data',
@@ -225,6 +230,11 @@
             <input type="text" id="nvtag_name" name="nvtag_name"
                    placeholder="write some tags"
                    th:value="${#strings.arrayJoin(nv.nvtag_name, ',')}" />
+        </div>
+        <div>
+            <label>완결 여부</label><p>완결일 경우에만 체크해주세요</p>
+            <input type="hidden" name="end" value="1"> <!-- 체크되지 않았을 때 1을 전송 -->
+            <input type="checkbox" id="endCheckbox" name="end" value="0" th:checked="${nv.end == 0}"> <!-- 체크 시 0 전송 -->
         </div>
         <div>
             <label>커버 이미지</label><br>

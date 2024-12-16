@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <link rel="stylesheet" th:href="@{/css/novelSearch.css}"/>
+   <script src="/js/cookie.js"></script>
+</head>
+<body>
+<div id="root">
+    <div class="wrap">
+        <header class="sub-header" id="sub-header">
+            <div class="inner">
+                <div class="top-prev">
+                    <a href="/index"><i class="fa-solid fa-chevron-left"></i></a>
+                </div>
+                <div class="top-search-input">
+                    <input type="search" name="topSearch" id="topSearch" placeholder="검색어를 입력하세요" autocomplete="off" value="" onfocus="loadKeyword()" onkeypress="checkEnter(event)">
+                </div>
+                <div class="top-menu">
+                    <button class="search-btn" onclick="search()" id="searchButton">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <button class="sort-btn" onclick="sort()" id="sortButton">
+                        <i class="fa-solid fa-arrow-down-wide-short" id="sortIcon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div class="recent_keyword" id="recent_keyword">
+            <div class="tab" id=" tab">
+                <li><a href="#" onclick="tabkeyword(1)">최근 검색어</a></li>
+                <div class="spacer" style="width: 10px;"></div>
+                <li><a href="#" onclick="tabkeyword(2)">인기 검색어</a></li>
+            </div>
+            <ul class="keyword" id="keyword"></ul>
+        </div>
+        <div class="sub-container" id="sub-container">
+            <br>
+            <div class="sub-options" id="sub-options">
+                <div class="sub-tab"><!-- 제목,키워드,작품소개-->
+                </div>
+            </div>
+            <br>
+            <div class="no-content" id="no-content">
+                <div class="inner">
+                </div>
+            </div>
+        </div>
+        <div class="item">
+            <br>
+            <label for="min-chapter" class="label-title">편수</label>
+            <div class="item-group">
+                <select name="min-chapter" id="min-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span class="swung-dash">~</span>
+                <select name="max-chapter" id="max-chapter">
+                    <option value="total">전체</option>
+                    <option value="10">10</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+        <div class="item">
+            <label for="interval" class="label-title">등록일</label>
+            <select name="interval" id="interval">
+                <option value="total">전체</option>
+                <option value="7">일주일</option>
+                <option value="30">1개월</option>
+                <option value="90">3개월</option>
+                <option value="180">6개월</option>
+            </select>
+        </div>
+        <div class="item">
+            <label for="orderby" class="label-title">정렬기준</label>
+            <select name="orderby" id="orderby">
+                <option value="redate">최신순</option>
+                <option value="views">조회수</option>
+                <option value="like">추천수</option>
+                <option value="subcribe">구독수</option>
+                <option value="pages">편수</option>
+            </select>
+        </div>
+        <div class="item">
+            <div class="label-title">장르</div>
+            <div class="select-list">
+                <ul>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre0" data-genre="0" checked>
+                        <label for="favoriteGenre0">전체작품</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre1" data-genre="1" >
+                        <label for="favoriteGenre1">로맨스판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre2" data-genre="2" >
+                        <label for="favoriteGenre2">판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre3" data-genre="3" >
+                        <label for="favoriteGenre3">무협</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre4" data-genre="4" >
+                        <label for="favoriteGenre4">추리</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre5" data-genre="5" >
+                        <label for="favoriteGenre5">로맨스</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre6" data-genre="6" >
+                        <label for="favoriteGenre6">현대판타지</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="favoriteGenre" id="favoriteGenre7" data-genre="7" >
+                        <label for="favoriteGenre7">드라마</label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="item">
+            <label for="end" class="label-title">완결</label>
+            <input type="checkbox" name="end" id="end">
+        </div>
+        <div class="item">
+            <label for="exception" class="label-title" >검색 제외</label>
+            <input type="text" id="exception" name="exception" placeholder="여러개의 단어는 쉼표(,)로 구분해서 입력해주세요">
+            <div class="select2-list">
+                <ul>
+                    <li>
+                        <input type="checkbox" name="ex" id="ex_keyword" data-value="0">
+                        <label for="ex_keyword">키워드</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="ex" id="ex_title" data-value="1">
+                        <label for="ex_title">작품명</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="ex" id="ex_author" data-value="2">
+                        <label for="ex_author">작가명</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" name="ex" id="ex_desc" data-value="3">
+                        <label for="ex_desc">작품소개</label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="btn-reset" id="btn-reset">
+            <button id="reset" onclick="reset()">
+                <i class="fa-solid fa-arrow-rotate-right"></i>
+                <span>초기화</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

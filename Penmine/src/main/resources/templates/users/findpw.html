@@ -4,21 +4,7 @@
     <meta charset="UTF-8">
     <title>findpw</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <style>
-
-        #resultSection {
-            display: none; /* 초기에는 결과 섹션을 숨김 */
-            margin-top: 20px;
-        }
-        #formSection {
-            display: block; /* 초기에는 폼 섹션을 보임 */
-        }
-        #timer {
-            margin-top: 10px;
-            color: red;
-            display: block; /* 처음에 숨김 */
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/findid.css}"/>
 </head>
 <body>
 <header>
@@ -120,7 +106,7 @@
         const currentUrl = window.location.href;
 
         // URL이 "http://localhost/findid"인 경우
-        if (currentUrl === "http://localhost/findpw") {
+        if (currentUrl === "http://220.67.113.225/findpw") {
 
             localStorage.removeItem('timeRemaining'); //
         } else {

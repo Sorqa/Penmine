@@ -1,166 +1,16 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <title>소설 상세보기</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            background-color: #f9f9f9;
-            text-align: center;
-        }
+    <link rel="stylesheet" href="/css/novelDetail.css">
 
-        .cover-container {
-            position: relative;
-            width: 100%; /* 배경 이미지의 가로 크기 */
-            height: 300px; /* 배경 이미지의 높이 */
-            overflow: visible; /* 자식 요소가 컨테이너를 넘어가도 보이도록 */
-        }
-
-        .cover-background {
-            position: relative;
-            top: 0;
-            left: 0;
-            width: 80%;
-            height: 100%;
-            filter: blur(20px); /* 배경 블러 효과 */
-        }
-
-        .cover-image {
-            position: absolute;
-            top: 80%; /* 이미지가 더 아래로 내려옴 */
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 150px;
-            height: 200px;
-            z-index: 2;
-            border-radius: 8px;
-            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        .novel-details {
-            margin-top: 20px;
-            padding: 20px;
-        }
-
-        .novel-details h1 {
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-
-        .novel-details p {
-            font-size: 16px;
-            color: #666;
-        }
-
-        .novel-details .nv-desc {
-            font-size: 14px;
-            margin-top: 15px;
-            color: #555;
-        }
-
-        .stats {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            align-items: center;
-            margin-top: 10px;
-        }
-
-        .stats div {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .icon-button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-size: 20px;
-            color: #BCC6D0; /* 옅은 푸른 회색 아이콘 색상 */
-        }
-
-        .icon-button:hover {
-            color: #A2A2A2; /* 아이콘 호버 색상 (어두운 회색) */
-        }
-
-        .stats i {
-            font-size: 20px;
-            cursor: default;
-            color: #BCC6D0;
-        }
-
-        .stats .non-clickable-icon:hover {
-            color: #BCC6D0; /* 호버 시 색상 유지 */
-        }
-
-        .stats .count {
-            color: #333; /* 수치를 나타내는 요소의 어두운 회색 색상 */
-            font-size: 14px;
-        }
-
-        .info-section {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #888;
-        }
-
-        .info-section label {
-            font-weight: bold;
-            color: #444;
-        }
-
-        .tags {
-            display: flex;
-            justify-content: center; /* 태그들을 가운데 정렬 */
-            flex-wrap: wrap; /* 여러 줄로 넘어갈 경우에도 자동으로 줄바꿈 */
-            gap: 10px; /* 태그 간의 간격 설정 */
-            margin-top: 20px; /* 위쪽에 약간의 여백 추가 */
-        }
-
-        .tag {
-            display: inline-block;
-            background-color: #e0e4e8;
-            padding: 5px 10px;
-            border-radius: 12px;
-            font-size: 14px;
-            color: #333;
-        }
-
-
-        .episode-table {
-            width: 90%;
-            margin: 20px auto;
-            border-collapse: collapse;
-            text-align: center;
-        }
-
-        .episode-table th, .episode-table td {
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-            font-size: 14px;
-        }
-
-        .episode-table th {
-            background-color: #f0f0f0;
-        }
-
-        .episode-table a {
-            text-decoration: none;
-            color: #333;
-        }
-
-        .episode-table a:hover {
-            color: #007bff;
-        }
-    </style>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <script src="/js/novelDetail.js">
+    </script>
     <script>
         $(document).ready(function() {
             $(document).on('click', '.subscribe-btn', function () {
@@ -188,10 +38,75 @@
                     }
                 });
             });
+
+            // 정렬 버튼 클릭 이벤트
+            $('.sort-btn').click(function() {
+                const sortType = $(this).attr('id') === 'sort-latest' ? 'latest' : 'first';
+                const nv_id = $(this).data('nv-id'); // nv_id를 가져옵니다.
+                $.ajax({
+                    url: '/novel/sortEpisodes',
+                    method: 'GET',
+                    data: {
+                        sortType: sortType,
+                        nv_id: nv_id
+                    },
+                    success: function(response) {
+                        // 테이블 내용 업데이트
+                        const tbody = $('.episode-table tbody');
+                        tbody.empty();
+                        response.eplist.forEach((ep, index) => {
+                            // sortType에 따라 ID를 다르게 표시
+                            const epId = sortType === 'latest' ? response.eplist.length - index : index + 1;
+                            tbody.append(`
+                <tr>
+                    <td>${epId}화</td>
+                            <td><a href="/novel/episode/${ep.ep_id}">${ep.ep_title}</a></td>
+                            <td>${ep.ep_date}</td>
+                            <td>${ep.ep_views}</td>
+                            <td>${ep.commentCount}</td>
+                            </tr>
+                            `);
+        });
+                    },
+                    error: function() {
+                        alert('에피소드 정렬에 실패했습니다.');
+                    }
+                });
+            });
+
+
+        // 스크롤 이벤트 처리
+        let lastScrollTop = 0; // 마지막 스크롤 위치
+        const footer = $('#footer'); // jQuery로 footer 요소 선택
+
+        $(window).on('scroll', function() {
+            const scrollTop = $(this).scrollTop(); // 현재 스크롤 위치
+
+            if (scrollTop > lastScrollTop) {
+                // 스크롤을 내릴 때
+                footer.css('transform', 'translateY(100%)'); // footer 숨기기
+            } else {
+                // 스크롤을 올릴 때
+                footer.css('transform', 'translateY(0)'); // footer 보이기
+            }
+            lastScrollTop = scrollTop; // 마지막 스크롤 위치 업데이트
+
+        });
         });
     </script>
 </head>
 <body>
+<header class="sub-header" id="sub-header">
+    <a href="/index"><button style="border: none; background-color: transparent;">
+        <img src="/img/logo/logo.png" alt="Logo">
+    </button></a>
+    <div th:if="${isOwner}">
+        <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
+        <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
+    </div>
+
+    <a th:href="@{/novel/list}"><button>소설 목록</button></a>
+</header>
 <main th:object="${nv}">
 
     <div class="cover-container">
@@ -201,7 +116,19 @@
 
     <div class="novel-details">
         <h1 th:text="*{nv_title}">소설 제목</h1>
-        <p th:text="*{nickname}">작가명</p>
+        <div class="dropdown">
+        <p class="writer" id="writer" th:text="*{nickname}" th:data-nickname="*{nickname}">작가명</p>
+            <div sec:authorize="isAuthenticated()">
+                <div class="dropdown-content">
+                    <a href="javascript:void(0);" onclick="showOverlay()">쪽지 보내기</a>
+                    <div class="sendFrom" id="sendForm">
+                        <div id="send">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="nv-desc" th:utext="*{nv_desc}">소설 설명</div>
     </div>
 
@@ -233,35 +160,75 @@
             <i class="far fa-comment non-clickable-icon"></i> <!-- 빈 댓글 아이콘 -->
             <span class="count" th:text="${nv.commentCount}"></span>
         </div>
+        <div>
+            <i class="fa-regular fa-thumbs-up"></i> <!--빈 엄지첫 아이콘-->
+            <span class="count" th:text="${nv.totalRating}"></span>
+        </div>
+    </div>
+    <div class="option-container">
+        <li onclick="novelList()">연재목록</li>
+        <li onclick="anotherNovel()">작가의 다른작품</li>
+        <div sec:authorize="isAuthenticated()">
+            <li onclick="bookmark()">책갈피</li>
+        </div>
     </div>
 
-    <table class="episode-table">
-        <thead>
-        <tr>
-            <th>에피소드 번호</th>
-            <th>소제목</th>
-            <th>생성일자</th>
-            <th>조회수</th>
-            <th>댓글수</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="ep:${eplist}">
-            <td>[[${ep.ep_id}]]</td>
-            <td><a th:href="|/novel/episode/${ep.ep_id}|">[[${ep.ep_title}]]</a></td>
-            <td>[[${ep.ep_date}]]</td>
-            <td>[[${ep.ep_views}]]</td>
-            <td>[[${ep.commentCount}]]</td>
-        </tr>
-        </tbody>
-    </table>
-    <p>
-        <a href="/" th:href="@{/}"><button>홈페이지</button></a>
-        <a th:href="|/novel/nvedit/*{nv_id}|"><button>소설 수정</button></a>
-        <a th:href="|/novel/epup/*{nv_id}|"><button>에피소드 업로드</button></a>
-        <a th:href="@{/novel/list}"><button>소설 목록</button></a>
-    </p>
+    <br>
+    <div class="content" id="content">
+        <div class="sort-buttons">
+            <button id="sort-latest" class="sort-btn" th:data-nv-id="${nv.nv_id}">최신순</button>
+            <button id="sort-first" class="sort-btn" th:data-nv-id="${nv.nv_id}">1화부터</button>
+        </div>
+        <table class="episode-table">
+            <thead>
+            <tr>
+                <th>에피소드 번호</th>
+                <th>소제목</th>
+                <th>생성일자</th>
+                <th>조회수</th>
+                <th>댓글수</th>
+            </tr>
+            </thead>
+
+
+            <tbody>
+            <tr th:each="ep, iterStat:${eplist}">
+                <td th:text="${eplist.size() - iterStat.index}+'화'"></td>
+                <td>
+                    <!-- 10개 이하 에피소드는 항상 무료 -->
+                    <a th:if="${eplist.size() - iterStat.index < 11}"
+                       th:href="|/novel/episode/${ep.ep_id}|">
+                        [[${ep.ep_title}]]
+                    </a>
+
+                    <!-- 10개 초과 & 구매하지 않은 에피소드 -->
+                    <a th:if="${eplist.size() - iterStat.index >= 11 and not #lists.contains(purchasedEpisodes, ep.ep_id) and not isOwner}"
+                       href="javascript:void(0);"
+                       th:onclick="puchased('[[${ep.ep_id}]]')">
+                        [[${ep.ep_title}]]              1 코인
+                    </a>
+
+                    <!-- 10개 초과 & 구매한 에피소드 (또는 소유자일 경우) -->
+                    <a th:if="${eplist.size() - iterStat.index >= 11 and (#lists.contains(purchasedEpisodes, ep.ep_id) or isOwner)}"
+                       th:href="|/novel/episode/${ep.ep_id}|">
+                        [[${ep.ep_title}]]
+                    </a>
+                </td>
+                <td>[[${ep.ep_date}]]</td>
+                <td>[[${ep.ep_views}]]</td>
+                <td>[[${ep.commentCount}]]</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
 </main>
+<footer id="footer">
+    <a th:href="|/novel/episode/${b}|">
+        <span th:text="${s}"></span>
+        <span th:text="${s == 1} ? '화 보기' : '화 이어보기' " style="margin-left: 8px;"></span>
+    </a>
+</footer>
 
 </body>
 </html>

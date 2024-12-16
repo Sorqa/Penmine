@@ -9,6 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,10 +51,12 @@ public class BoardController {
 
     @PostMapping("imgs")
     @ResponseBody
-    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) {
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
-//C:\Penmine\Penmine\src\main\resources\static\img\boardimg
+    public List<String> uploadEpisodeImgs(MultipartFile[] uploadFile) throws IOException {
+
+        String relativePath = "src/main/resources/static/img/boardimg/";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
+       // String savePath = new File("/img/boardimg/").getAbsolutePath();
+
         java.io.File uploadPath = new java.io.File(savePath);
 
         // 파일 저장 경로가 없으면 신규 생성
@@ -65,9 +70,9 @@ public class BoardController {
             String uuid = UUID.randomUUID().toString();
             uploadFileName = uuid + "_" + uploadFileName;
 
-            java.io.File saveFile = new java.io.File(uploadPath, uploadFileName);
+            //java.io.File saveFile = new java.io.File(uploadPath, uploadFileName);
             try {
-                multipartFile.transferTo(saveFile);
+                multipartFile.transferTo(new File(savePath+uploadFileName));
                 fileNames.add(uploadFileName);
             } catch (Exception e) {
                 System.err.println(e);
@@ -77,9 +82,11 @@ public class BoardController {
 
     @GetMapping("/display")
     @ResponseBody
-    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) {
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
+    public ResponseEntity<byte[]> showImageGET(@RequestParam("fileName") String fileName) throws IOException {
+        //@ResponseBody
+        //ResponseEntity<byte[]>
+        String relativePath = "src/main/resources/static/img/boardimg";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
         File file = new File(savePath, fileName);
         ResponseEntity<byte[]> result = null;
@@ -94,17 +101,23 @@ public class BoardController {
         } catch (IOException e) {
             log.error(e.getMessage());
         } return result;
+
+        /*
+        String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        return "redirect:/img/boardimg/" + encodedFileName;
+        */
+
     }
 
     @DeleteMapping("/deleteImg")
     @ResponseBody
     public ResponseEntity<String> deleteImage(
             @RequestParam("fileName") String fileName
-    ) {
+    ) throws IOException {
         log.info("삭제 컨트롤러");
         log.info(fileName);
-        String savePath = "c:" + File.separator + "Penmine" + File.separator + "Penmine"
-                + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "img" + File.separator + "boardimg";
+        String relativePath = "src/main/resources/static/img/boardimg";
+        String savePath = new File("").getAbsolutePath() + "/" + relativePath;
 
         File file = new File(savePath, fileName);
 
@@ -133,14 +146,7 @@ public class BoardController {
     }
 
     @GetMapping("/postForm")
-    public String postForm(HttpSession session,Model model, Post post) {
-        UserVO sessionUser = (UserVO) session.getAttribute("user");
-        if (sessionUser == null) {
-            model.addAttribute("alertMessage", "로그인이 필요한 서비스입니다.");
-            return "board/alertAndLogin";
-        }
-        model.addAttribute("user", sessionUser);
-        log.info("세션 확인"+session.getAttribute("user"));
+    public String postForm(Model model, Post post) {
         model.addAttribute("post", post);
         return "board/postForm";
     }
@@ -149,7 +155,6 @@ public class BoardController {
     @ResponseBody
     @Transactional
     public Map<String, Object> uppost(@ModelAttribute("post") Post post,
-                                      @RequestParam("userno") int userno,
                                       @RequestParam("title") String title,
                                       @RequestParam("postContent") String postContent,
                                       @RequestParam("b_category_id") int b_category_id) {
@@ -165,7 +170,6 @@ public class BoardController {
         java.util.Date date = new java.util.Date();
         java.sql.Date sqlDate = new java.sql.Date(date.getTime());
         po.setDate(sqlDate);
-        po.setUserno(userno);
         po.setB_category_id(b_category_id);
 
         int key = boardService.addPost(po);
@@ -186,7 +190,7 @@ public class BoardController {
                 .anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_MASTER"));
         Post post = boardService.getPostById(post_id);
         model.addAttribute("post", post);
-        UserVO sessionUser = (UserVO) session.getAttribute("user");
+        UserVO sessionUser = boardService.getUserByno();
 
         String clientIp = request.getRemoteAddr();
 

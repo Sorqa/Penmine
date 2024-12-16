@@ -61,15 +61,21 @@ public class JdbcSecurityConfig {
         log.info("접근제한 설정");
         http
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*", "/pp/*", "/adult/**").permitAll()  // 정적 리소스 접근 허용
-                        .requestMatchers("/", "/novel/list", "/novel/detail/*", "/novel/episode/*",
+                        .requestMatchers("/resources/**", "/img/**", "/image/cover/*","/css/*","/js/*","/font/*","/document/*","/tmp/*").permitAll()  // 정적 리소스 접근 허용
+                        .requestMatchers("/", "/novel/list", "/novel/detail/*",
                                 "/novel/comments/*","/novel/reply/*", "/index", "/join", "/novel/display", "/index/denied", "/logout", "/ws/chat",  "/ws/in", "/board/display", "/board/deleteImg", "/board/freelist/page/*", "/board/detail/*", "/board/replylist/page/*", "/board/list/*", "/board/liked/*","/loginSession","/board/best/page/*","board/search/*", "board/list/*",
                                 "/login","/login/*","/login/**","/oauth2/**","/login/oauth2/code/*",
                                 "/findid","/findpw", "/scanNameAndEmail","/mail/test/*/*","/verifyAuthCode",
-                                "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID").permitAll()
-                        .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/ws/chat", "/ws/**", "/profile/*","/pp/*",
+                                "/findpwForm","/scanID","/mail/testpw/*/*","/updatepwdByID","/novel/sortEpisodes",
+                                "/novel/category","novel/list/genre","/novel/order","/message/getNoReadMsg/*",
+                                "/novel/result","/novel/finishbook","/novel/bestbook","novel/search","novel/searchY","/novel/searchFilter","/novel/searchFilterY",
+                                "/adult/*","/novel/endlist","/novel/redatelist","/ws/chat", "/ws/**","/novel/keyword","/novel/keyword/**","/novel/poplus","/novel/saveOrGo/**","/novel/anotherNovels","index/viewtest/*","/taste/**","/novel/getNovels","/novel/getNovelPreview","/index/removeall").permitAll()
+                        .requestMatchers("/novel/nvup", "/novel/epup/*","/ws/**", "/novel/comment", "novel/epup", "/novel/addReply", "/novel/myNovelList", "/novel/like", "/novel/nvedit/*", "/novel/nvedit", "/novel/delComment", "/novel/likeEp", "/novel/subscribeNovel", "/profile/*","/pp/*",
                                 "/novel/epedit/*", "/novel/epedit", "/novel/deleteImg", "/novel/imgs","/board/postForm","/board/uppost", "/board/updateForm/*", "/board/update/*",
-                                "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*").hasAnyRole("USER", "ADMIN", "MASTER")
+                                "/board/deletepost/*", "/board/write", "/board/imgs", "board/deletcoment/*",
+                                "/novel/episode/*","/novel/setting","/novel/saveRating","/message/send","/message/write","/message/storage/*","/message/sentMsg","/message/receivedMsg","/message/*","/message/files/download/**","/message/read/*","/message/readAll","/bookmark","/getBookMark","/deleteBookMark", "/pp/**", "/adult/**","/updateAdult","/novel/insertPuchases","/index/getfunctions","/novel/puchasedList","/novel/myCommentList","/index/functionDetails","/index/functionDetailsPage"
+
+                               ).hasAnyRole("USER", "ADMIN", "MASTER")
                         .anyRequest().denyAll()  // 위의 설정 이외의 모든 요청은 거부한다
                 )
                 .csrf(csrfConf -> csrfConf.disable())

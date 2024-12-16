@@ -19,6 +19,7 @@ public class EpisodeVO {
     private int likeCount;
 
     private Integer commentCount;
+    private float rating;
 
     public EpisodeVO(int epId, String epTitle, String epContents, Date epDate, int epViews, Integer commentCount) {
         this.ep_id = epId;
@@ -47,5 +48,17 @@ public class EpisodeVO {
         this.ep_views = epViews;
         this.isLiked = isLiked;
         this.likeCount = likeCount;
+    }
+
+    public EpisodeVO(int epId, int nvId, String epTitle, String epContents, Date epDate, int epViews, int isLiked, int likeCount, int rating) {
+        this.ep_id = epId;
+        this.nv_id = nvId;
+        this.ep_title = epTitle;
+        this.ep_contents = epContents;
+        this.ep_date = epDate;
+        this.ep_views = epViews;
+        this.isLiked = isLiked;
+        this.likeCount = likeCount;
+        this.rating = rating;
     }
 }

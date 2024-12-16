@@ -1,0 +1,272 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+.container {
+    display: flex;
+    width: 100%;
+    margin-top: 20px;
+}
+
+header {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    color: #666666;
+
+    flex-wrap: wrap;
+    position: fixed; /* Fix header at the top */
+    width: 100%; /* Full width */
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+header img {
+    max-width: 200px;
+    height: auto;
+}
+
+
+header button {
+    background-color: #e0c5a3;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+header a {
+    text-decoration: none;
+}
+nav.nav {
+    width: 200px;
+    background-color: #ffffff;
+
+    padding: 20px;
+    height: 100vh; /* Full height */
+    position: fixed; /* Stick it to the left */
+    top: 60px;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navigation styles */
+nav.nav li {
+    display: inline;
+    margin: 0 10px;
+}
+
+nav.nav a {
+    color: black;
+    text-decoration: none;
+    padding: 10px 0;
+    display: block;
+}
+
+nav.nav a:hover {
+    text-decoration: underline;
+}
+
+
+main {
+    margin-left: 220px;
+    /*max-width: 800px;*/
+    /*margin: 0 auto;*/
+    background-color: white;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    margin-top: 80px;
+    flex: 1;
+}
+
+h3 {
+    color: #6200ea;
+    text-align: center;
+}
+
+h4 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+button {
+    background-color: #bca589;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+.title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.date {
+    font-size: 12px;
+    color: gray;
+}
+.cate-name {
+    color: green;
+}
+
+.comment-section {
+    margin-top: 30px;
+    border-top: 1px solid #ccc;
+    padding-top: 20px;
+}
+
+.comment {
+    margin-bottom: 15px;
+    padding: 10px 20px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    position: relative;
+}
+
+.reply {
+    margin-left: 40px;
+    background-color: #f0f0f0;
+}
+.comment > span {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+.comment > span.nickname {
+    font-weight: bold;
+}
+
+.comment > span.date {
+    font-size: 12px;
+    color: gray;
+    margin-left: 10px;
+}
+
+.comment > span.b_comment {
+    display: block;
+    margin-top: 5px;
+}
+
+.comment-buttons {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 12px;
+    color: gray;
+}
+
+.comment-buttons button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    color: gray;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.comment-buttons button:hover {
+    color: darkgray;
+}
+
+.post-details .cate-name {
+    font-weight: bold;
+}
+
+.post-details .edit-buttons {
+    font-size: 12px;
+    color: gray;
+    float: right;
+}
+
+
+.comment button {
+    background-color: transparent;
+    color: #888;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.comment button:hover {
+    color: #333;
+}
+.comment-buttons button:hover {
+    color: darkgray;
+}
+
+.post-details .cate-name {
+    font-weight: bold;
+}
+
+.post-details .edit-buttons {
+    font-size: 12px;
+    color: gray;
+    float: right;
+}
+.comment-form {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-form textarea {
+    width: 100%;
+    height: 100px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    resize: none;
+    font-size: 16px;
+}
+
+.comment-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+.comment-buttons button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    color: #888;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.like-button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    transition: color 0.3s;
+}
+
+.like-button .fa-thumbs-up {
+    color: black;
+}
+
+.like-button .fa-thumbs-up.liked {
+    color: #e0c5a3;
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>본인인증</title>
+    <!-- jQuery -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
+    <script type="text/javascript" src="https://cdn.iamport.kr/js/iamport.payment-1.1.5.js"></script>
+    <link rel="stylesheet" href="/css/adult.css">
+    <script>
+
+        $(document).ready(function() {
+            // 본인 인증 요청
+            $('#certificationButton').click(function() {
+                const IMP = window.IMP;
+                IMP.init("imp44676038");
+                IMP.certification({
+                    // 본인 인증 설정
+                    pg: 'channel-key-946f3f3b-ef3c-4ae8-aef1-900be0c83747', // 설정한 PG사
+                    merchant_uid: "MIIiasTest-12345", // 주문 번호
+                    //channel_key: "channel-key-946f3f3b-ef3c-4ae8-aef1-900be0c83747", // 채널 키 추가
+                    popup: true, // 팝업으로 인증 창 열기
+                }, function (response) { // callback
+                    console.log(response);
+                    if (response.success) { // 인증 성공 시
+                        // jQuery로 HTTP 요청
+                        $.ajax({
+                            url: "/adult/certifications", // 서버의 인증 정보를 받는 endpoint
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            data: JSON.stringify({ imp_uid: response.imp_uid }), // imp_uid를 JSON 문자열로 변환하여 전송
+                            success: function(res) {
+                                alert(res);
+                                if(res === "인증 성공"){
+                                    alert('성인 업데이트');
+                                    location.href = '/updateAdult';
+                                }
+
+                            },
+                            error: function(err) {
+                                alert('err: ' + err);
+                            }
+                        });
+                    } else {
+                        alert("인증에 실패하였습니다. 에러 내용: " + response.error_msg);
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+<h1>본인인증 페이지</h1>
+<button id="certificationButton">본인 인증하기</button>
+</body>
+</html>

@@ -13,9 +13,8 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -25,7 +24,8 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     UserMapper userMapper;
     @Autowired
     HttpSession httpSession;
-
+    @Autowired
+    UserDAO userDAO;
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
@@ -121,18 +121,24 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                 if(gender != null && !gender.equals("")){
                     int gen = 0;
                     if(gender.equals("F")){
-                        gen =1;
-                    }else if(gender.equals("M")){
                         gen =0;
+                    }else if(gender.equals("M")){
+                        gen =1;
                     }
                     user.setGender(gen);
                     userMapper.updateByNoGen(user);
                 }
 
+                List<Integer> list = Arrays.asList(0, 0, 0, 0, 0, 0, 0, 0, 0);
+                user.setGenres(list);
                 if(birthday != null){
                     String bir =  birthyear+"-"+birthday;
                     user.setBirth(Date.valueOf(bir));
                     userMapper.updateByNoBirth(user);
+                    userDAO.insertGroup(user.getUserno(),user.getBirth(),user.getGender(),user.getGenres());
+                }else{
+                    user.setBirth(new Date(System.currentTimeMillis()));
+                    userDAO.insertGroup(user.getUserno(), user.getBirth(), 0,user.getGenres());
                 }
 
                 if(mobile != null && !mobile.equals("")){

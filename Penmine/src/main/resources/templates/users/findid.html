@@ -4,21 +4,7 @@
     <meta charset="UTF-8">
     <title>findid</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <style>
-
-        #resultSection {
-            display: none; /* 초기에는 결과 섹션을 숨김 */
-            margin-top: 20px;
-        }
-        #formSection {
-            display: block; /* 초기에는 폼 섹션을 보임 */
-        }
-        #timer {
-            margin-top: 10px;
-            color: red;
-            display: block; /* 처음에 숨김 */
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/findid.css}"/>
 </head>
 <body>
 <header>
@@ -77,7 +63,6 @@
 
         certificateInput.disabled = false; // 인증번호 입력 가능
 
-        console.log('타이머 시작: ' + duration + '초');
 
         // 매초마다 타이머 업데이트
         timerInterval = setInterval(function () {
@@ -108,25 +93,9 @@
 
     // 페이지 로드 시 남은 시간 불러오기
     window.onload = function () {
-        // Check if this is the first visit to the page
-        /*
-        const firstVisit = localStorage.getItem('firstVisit');
-
-        if (firstVisit) {
-          const savedTime = localStorage.getItem('timeRemaining');
-          if (savedTime) {
-            // 이전 타이머가 활성화되어 있으면, 타이머를 초기화
-            clearInterval(timerInterval);
-            startTimer(parseInt(savedTime));
-          }
-        } else {
-          // Set the first visit flag in local storage
-          localStorage.setItem('firstVisit', 'true');
-        }*/
         const currentUrl = window.location.href;
-
         // URL이 "http://localhost/findid"인 경우
-        if (currentUrl === "http://localhost/findid") {
+        if (currentUrl === "https://penmine.shop/findid") {
 
             localStorage.removeItem('timeRemaining'); //
         } else {

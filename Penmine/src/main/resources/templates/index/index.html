@@ -6,321 +6,13 @@
     <title>Home</title>
     <!-- XEIcon 폰트 불러오기 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xeicon@2.3.3/xeicon.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css"/>
+    <link rel="stylesheet" href="/css/index.css">
 
-    <style type="text/css">
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            margin: 0;
-            padding: 0;
-            color: #333;
-        }
-
-        header {
-            background-color: #f4f4f4;
-            padding: 10px 0;
-            text-align: center;
-        }
-        header img{
-            max-width: 200px;
-            height: auto;
-            display: block;
-            margin: 0;
-
-        }
-        header h1 {
-            margin: 0;
-            font-size: 2rem;
-        }
-
-        nav ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-        }
-
-        nav li {
-            margin: 0 15px;
-        }
-
-        nav a {
-            text-decoration: none;
-            color: #333;
-            font-size: 1rem;
-        }
-
-        nav a:hover {
-            text-decoration: underline;
-        }
-
-        main {
-            padding: 20px;
-        }
-
-        footer {
-            background-color: #f4f4f4;
-            text-align: center;
-            padding: 10px 0;
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-        }
-
-        .buttons {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        .button {
-            background-color: #007bff;
-            color: white;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 1rem;
-            margin: 0 10px;
-        }
-
-        .button:hover {
-            background-color: #0056b3;
-        }
-
-        footer p {
-            margin: 0;
-        }
-        /*  폰트 적용 */
-        @import url('https://fonts.googleapis.com/css?family=Noto+Sans+KR:300,400,500&display=swap');
-        .slidewrap {
-            width: 60%; /* Wider container for more spacing */
-            position: relative;
-            overflow: hidden;
-            margin: 0 auto;
-        }
-        .slick-prev,
-        .slick-next {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background-color: rgba(135, 206, 250, 0.7); /* 하늘색 배경 */
-            color: white; /* 텍스트 색상 */
-            border: none;
-            border-radius: 50%; /* 둥글게 만들기 */
-            width: 40px; /* 버튼 크기 */
-            height: 40px; /* 버튼 크기 */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            opacity: 0; /* 처음에는 보이지 않게 설정 */
-            transition: opacity 0.3s ease; /* 부드러운 전환 효과 */
-            z-index: 1000;
-        }
-
-        .slidewrap:hover .slick-prev,
-        .slidewrap:hover .slick-next {
-            opacity: 1; /* 마우스를 올리면 보이도록 설정 */
-        }
-        .slick-prev {
-            right:auto;
-            left: 24px; /* 왼쪽 위치 */
-        }
-
-        .slick-next {
-            left:auto;
-            right:24px;
-
-        }
-        .slides {
-            width: 100%;
-
-        }
-
-        .slide {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 40px;
-            transition: transform 0.5s ease;
-            margin: 0 5px; /*슬라이드 간격!!!*/
-
-        }
-
-        /* 라이브러리 */
-        .con {
-            margin:0 auto;
-        }
-
-        .line-height-0-ch-only > * {
-            line-height:normal;
-        }
-
-        input, button, select, fieldset {
-            -webkit-border-radius: 0;
-            border-radius: 0;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-            border:0;
-            background-color:transparent;
-        }
-
-        fieldset {
-            padding:0;
-            margin:0;
-        }
-
-        .blind, legend {
-            overflow: hidden;
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            font-size: 12px;
-            clip: rect(1px, 1px, 1px, 1px);
-        }
-
-        .slick-slide {
-            transition: transform 0.5s ease;
-        }
-        .slick-center .img-box {
-            transform: scale(0.8); /* 중앙 이미지를 80% 크기로 줄임 */
-        }
-        .slick-slide:not(.slick-center) .img-box {
-            transform: scale(1.2); /* 양쪽 이미지를 120% 크기로 키움 */
-        }
-        .slick-center .section1 {
-            display: flex; /* Flexbox 사용 */
-            flex-direction: column; /* 세로 방향 정렬 */
-            align-items: center; /* 중앙 정렬 */
-            justify-content: center; /* 중앙 정렬 */
-            position: relative; /* 자식 요소의 절대 위치를 위한 설정 */
-            width: 100%; /* 부모 요소에 맞게 */
-
-            overflow: hidden; /* 넘치는 부분 숨기기 */
-        }
-        .slick-slide:not(.slick-center) .section1 {
-            transform: scale(0.8); /* Smaller side images */
-            margin: 0 5px; /* Increase the spacing between side slides */
-            opacity: 0.8; /* Slight transparency for the side slides */
-        }
-
-        /* 메인 배너 슬라이더 */
-        .slides {
-            position:relative;
-            margin-bottom:0 !important;
-        }
-        .img-box {
-            width: 100%; /* 이미지 박스 너비 100% */
-            height: 423px; /* 이미지 박스 높이 100% */
-            overflow: hidden; /* 넘치는 부분 숨기기 */
-            border-radius: 10px;
-        }
-
-        .img-box img {
-            width: 100%; /* 이미지 너비 100% */
-            height: auto; /* 비율 유지 */
-            max-height: 423px; /* 최대 높이 설정 */
-            object-fit: cover; /* 비율 유지하며 영역에 맞게 조정 */
-            border-radius: 10px;
-        }
-
-        .slides .section1 .slide-con {
-            position:relative;
-        }
-        .slides .section1 > .slide-con > .slide-txt {
-            position:absolute;
-            bottom: 10%; /* 하단에서 10% 위치 */
-            left: 10%; /* 중앙 정렬 */
-            transform:none; /*중앙정렬*/
-            padding-left:10%;
-            z-index:50;
-            text-align: left; /* 텍스트 중앙 정렬 */
-            color: #fff;
-        }
-
-        .slides .section1 > .slide-con > .slide-txt > h2.txt-tt {
-            font-size:40px;
-        }
-
-        /* 페이지 버튼 */
-        .slides .slick-dots {
-            font-size:0;
-            position:absolute;
-            left:50%;
-            bottom:20px;
-            transform:translatex(-50%);
-            width:100%;
-            text-align: center;
-            z-index:50;
-        }
-
-        .slides .slick-dots > li {
-            display: inline-block; /* 인라인 블록으로 변경 */
-            margin: 0 5px; /* 도트 간의 간격 조정 */
-        }
-
-        .slides .slick-dots > li > button {
-            width:10px;
-            height:10px;
-            border-radius: 50%;
-            background-color:rgba(255,255,255,.3);
-            outline:none;
-            border: none;
-            position:relative;
-            color:inherit;
-            font-size: 0;
-        }
-
-        .slides .slick-dots > li.slick-active > button {
-            background-color: #fff; /* 활성화된 도트 색상 */
-        }
-
-
-
-        .auth-buttons {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .auth-buttons .button {
-            background-color: #1f2a44; /* 남색 */
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 25px; /* 둥근 버튼 모양 */
-            font-size: 1rem;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1); /* 부드러운 그림자 */
-            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .auth-buttons .button:hover {
-            background-color: #14203a; /* 좀 더 어두운 남색으로 hover */
-            transform: translateY(-2px); /* hover 시 살짝 올라오는 효과 */
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* 그림자 강화 */
-        }
-
-        .auth-buttons .button.logout {
-            background-color: #a71d2a; /* 로그아웃 버튼 색상 조정 */
-        }
-
-        .auth-buttons .button.logout:hover {
-            background-color: #891522;
-        }
-
-        .auth-buttons .user-info {
-            color: #333;
-            font-size: 0.9rem;
-            margin-right: 15px;
-        }
-    </style>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <script src="/js/index.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
@@ -362,65 +54,397 @@
             });
         });
     </script>
+
+    <script>
+        $(document).ready(function() {
+            $('#recommend-novels-content').slick({
+                slidesToShow: 6,
+                slidesToScroll: 4,
+                arrows: true,
+                prevArrow: '<button class="slick-prev" aria-label="Previous"><span class="icon"></span></button>',
+                nextArrow: '<button class="slick-next" aria-label="Next"><span class="icon"></span></button>',
+
+                responsive: [
+                    {
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 4,
+                            slidesToScroll: 2,
+                        }
+                    },
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2,
+                            slidesToScroll: 1,
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1,
+                            slidesToScroll: 1,
+                        }
+                    }
+                ]
+            });
+
+            $('#sub-novels-content').slick({
+                slidesToShow: 6,   // 화면에 6개의 아이템 표시
+                slidesToScroll: 4, // 4개의 아이템씩 스크롤
+                arrows: true,
+                prevArrow: '<button class="slick-prev" aria-label="Previous"><span class="icon"></span></button>',
+                nextArrow: '<button class="slick-next" aria-label="Next"><span class="icon"></span></button>',
+                responsive: [
+                    {
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 4,
+                            slidesToScroll: 2,
+                        }
+                    },
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2,
+                            slidesToScroll: 1,
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1,
+                            slidesToScroll: 1,
+                        }
+                    }
+                ]
+            });
+
+
+        });
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            // 카테고리 링크 클릭 시
+            $('.gnb a[data-category]').click(function(e) {
+                e.preventDefault();
+                const category = $(this).data('category');
+
+                // novel-name 클래스를 가진 모든 요소를 선택
+                const novelNameElements = document.querySelectorAll('.novel-name');
+
+                // 각 요소의 display 속성을 변경
+                novelNameElements.forEach(element => {
+                    element.style.display = 'block'; // 또는 'flex', 원하는 스타일로 설정
+                });
+// 'novels'로 끝나는 ID를 가진 요소 숨기기
+                document.querySelectorAll("[id$='-novels']").forEach(element => {
+                    if (["views-novels", "like-novels", "rating-novels"].includes(element.id)) {
+                        element.style.display = "none"; // 요소 숨기기
+                    }
+                });
+
+                // 신작 소설 가져오기
+                $.getJSON('/novel/category', { category: category, isNew: true }, function(newNovels) {
+                    $('#new-novels-content').empty();
+                    if (Array.isArray(newNovels) && newNovels.length > 0) {
+                        newNovels.forEach(novel => {
+                            $('#new-novels-content').append(`
+                             <div class="novel-item2">
+                             <a href="/novel/detail/${novel.nv_id}">
+                                <div class="img-container" style="position: relative;">
+                                 <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                        <p>${novel.totalViews}</p>
+                                    </div>
+                                   </div>
+                                   <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                            </a>
+                            </div>
+                            `);
+                        });
+                    } else {
+                        $('#new-novels-content').append('<p>신작이 없습니다.</p>'); // 신작이 없을 경우
+                    }
+                });
+
+                // 최신화 소설 가져오기
+                $.getJSON('/novel/category', { category: category, isNew: false }, function(currentNovels) {
+                    $('#current-novels-content').empty();
+                    if (Array.isArray(currentNovels) && currentNovels.length > 0) {
+                        currentNovels.forEach(novel => {
+                            $('#current-novels-content').append(`
+                             <div class="novel-item2">
+                            <a href="/novel/detail/${novel.nv_id}">
+                                <div class="img-container" style="position: relative;">
+                                    <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                           <p>${novel.totalViews}</p>
+                                    </div>
+                                </div>
+                                <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                             </a>
+                            </div>
+                            `);
+                        });
+                    }else {
+                        $('#current-novels-content').append('<p>신작이 없습니다.</p>');
+                    }
+                });
+
+                // 베스트 소설 가져오기
+                $.getJSON('/novel/category', { category: category, Best: true }, function(bestNovels) {
+                    $('#best-novels-content').empty();
+                    if (Array.isArray(bestNovels) && bestNovels.length > 0) {
+                        bestNovels.forEach(novel => {
+                            $('#best-novels-content').append(`
+                             <div class="novel-item2">
+                            <a href="/novel/detail/${novel.nv_id}">
+                                <div class="img-container" style="position: relative;">
+                                    <img src="/img/cover/${novel.cover_path}" alt="${novel.nv_title}" />
+                                    <div class="view-info">
+                                        <i class="far fa-user icon-button"></i>
+                                           <p>${novel.totalViews}</p>
+                                    </div>
+                                </div>
+                                <p class="novel-title">${novel.nv_title}</p> <!-- 제목을 여기 추가 -->
+                             </a>
+                            </div>
+                            `);
+                        });
+                    }else {
+                        $('#best-novels-content').append('<p>어제 올려진 에피소드가 없습니다.</p>');
+                    }
+                });
+            });
+        });
+    </script>
+    <script type="text/javascript">
+        var userid = '[[${no}]]';
+        window.onload = function () {
+            updateMessageCount(); // 페이지 로드 시 미읽은 메시지 개수 갱신
+        };
+        function updateMessageCount() {
+            fetch(`/message/getNoReadMsg/${userid}`)
+                .then(response => response.json())
+                .then(data => {
+                    const messageCountElement = document.getElementById('messageCount');
+                    if (data === 0) {
+                        messageCountElement.style.display = 'none'; // 0이면 아이콘 숨기기
+                    } else {
+                        messageCountElement.style.display = 'inline-block'; // 0이 아니면 아이콘 표시
+                        messageCountElement.textContent = data; // 숫자를 텍스트로 넣기
+                    }
+                });
+        }
+    </script>
+
 </head>
 <body>
-<!-- Header Section -->
-<header>
-    <a href="/index"><button style="border: none; background-color: transparent;">
-        <img src="/img/logo/logo.png" alt="Logo">
-    </button></a>
-    <nav>
-        <ul>
-
-            <li><a href="/novel/list" th:href="@{/novel/list}">소설 목록 보기</a></li>
-            <li><a href="/board/freelist/page/1">자유 게시판</a></li>
-            <li><a href="/ws/chat" th:href="@{/ws/rooms}">채팅목록</a></li>
-            <li><a th:href="@{|/profile/${nickname}|}">마이페이지</a></li>
-            <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
-                <li>관리자 기능</li>
-                <ul>
-                    <li><a href="/usermanager">회원 관리</a></li>
-                    <li><a href="/index/bannerList">배너 관리</a></li>
-                </ul>
+<div class="main-content-wrap">
+    <div class="left-category-content">
+        <div class="auth-buttons">
+            <div class="buttons">
+                <p sec:authorize="!isAuthenticated()">
+                    <!-- Login/Signup Buttons -->
+                    <a href="/loginForm" th:href="@{/loginForm}" class="button">로그인</a>
+                    <a href="/signup" th:href="@{/join}" class="button">회원가입</a>
+                </p>
             </div>
-        </ul>
-    </nav>
-    <div class="auth-buttons">
-        <div class="buttons">
-            <p sec:authorize="!isAuthenticated()">
-                <!-- Login/Signup Buttons -->
-                <a href="/loginForm" th:href="@{/loginForm}" class="button">로그인</a>
-                <a href="/signup" th:href="@{/join}" class="button">회원가입</a>
-            </p>
-        </div>
-        <div sec:authorize="isAuthenticated()">
-            <a th:href="@{|/pp/payment|}">포인트 충전</a>
-            <a href="/logout"><button type="button">로그아웃</button></a>
+            <div sec:authorize="isAuthenticated()">
+                <span class="nickname" id="nickname" th:text="${nickname}" onclick="functions()"></span>
+                <div class="functions" id="functions"></div>
+                <div class="custom-functions-style">
+                    <!-- 서버에서 반환되는 내용 -->
+                </div>
 
+            </div>
+        </div>
+        <div class="left-quick-menu">
+            <ul>
+                <li><a href="#" onclick="result(1);">완결작품</a></li>
+                <li><a href="#" onclick="result(2);">최신작품</a></li>
+                <li><a href="#" onclick="result(3);">베스트</a></li>
+                <div sec:authorize="isAuthenticated()">
+                    <span id="messageCount" class="message-icon"></span>
+                </div>
+                <li><a href="#" th:onclick="'storage(' + ${no} + ');'">쪽지</a></li>
+            </ul>
         </div>
     </div>
-</header>
+    <div class="result-container" id="result-container">
+        <!-- Header Section -->
+        <header class="main-header">
+            <div class="header">
+                <div class="genre-box">
+                    <div class="logo-box">
+                        <a href="/index"><button style="border: none; background-color: transparent;">
+                            <img src="/img/logo/logo.png" alt="Logo">
+                        </button></a>
 
-<!-- Main Section -->
-<main>
-    <div class="slidewrap">
+                    </div>
+                    <div class="genre-menu">
+                        <li><a href="/board/freelist/page/1">게시판</a></li>
+                        <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
+                            <li>관리자 기능</li>
+                            <ul>
+                                <li><a href="/usermanager">회원 관리</a></li>
+                                <li><a href="/index/bannerList">배너 관리</a></li>
+                            </ul>
+                        </div>
+                        <li><a href="/taste">맞춤추천</a></li>
+                    </div>
+                    <div class="top-util">
+                        <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                    </div>
 
-        <div class="slides">
-            <div th:each="novel : ${list}"  class="section1 slide" >
-                <div class="slide-con">
-                    <picture class="img-box">
-                        <a th:href="|/novel/detail/${novel.nv_id}|"><img th:src="@{'/img/cover/' + ${novel.cover_path}}" alt="커버 이미지"></a>
-                    </picture>
-                    <div class="slide-txt">
-                        <h2 class="txt-tt">[[${novel.nv_title}]]</h2>
+                </div>
+            </div>
+            <div class="gnb">
+                <div class="inner">
+                    <ul>
+                        <li><a href="/index">추천</a></li>
+                        <li><a href="/novel/list" th:href="@{/novel/list}">장르전체</a></li>
+                        <li><a data-category="판타지" href="#">판타지</a></li>
+                        <li><a data-category="현대판타지" href="#">현판</a></li>
+                        <li><a data-category="로맨스" href="#">로맨스</a></li>
+                        <li><a data-category="로맨스판타지" href="#">로맨스판타지</a></li>
+                        <li><a data-category="무협" href="#">무협</a></li>
+                        <li><a data-category="드라마" href="#">드라마</a></li>
+                        <li><a data-category="추리" href="#">추리</a></li>
+                    </ul>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- Main Section -->
+        <main>
+            <div class="slidewrap">
+                <div class="slides">
+                    <div th:each="novel : ${list}"  class="section1 slide" >
+                        <div class="slide-con">
+                            <picture class="img-box">
+                                <a th:href="|/novel/detail/${novel.nv_id}|"><img th:src="@{'/img/cover/' + ${novel.cover_path}}" alt="커버 이미지"></a>
+                            </picture>
+                            <div class="slide-txt">
+                                <h2 class="txt-tt">[[${novel.nv_title}]]</h2>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <div id="novel-section">
 
+                <div id="sub-novels" class="novel-list" sec:authorize="isAuthenticated()">
+                    <div class="novel-list-header">
+                        <h3>구독한 소설</h3>
+                    </div>
+                    <div class="novel-items-container" id="sub-novels-content" >
+                        <div class="novel-item" th:each="nvMap : ${novelWithEpList}" >
+                            <a th:href="|/novel/episode/${nvMap['ep_id']}|">
+                                <div class="img-container" style="position: relative;">
+                                    <img th:src="@{'/img/cover/' + ${nvMap['cover_path']}}" alt="커버 이미지">
+                                </div>
+                                <p class="novel-title" th:text="${nvMap['nv_title']}">[[${nvMap['nv_title']}]]</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div id="recommend-novels" class="novel-list" sec:authorize="isAuthenticated()">
+                    <div class="novel-list-header">
+                        <h3>당신을 위한 소설</h3>
+                    </div>
+                    <div class="novel-items-container" id="recommend-novels-content" >
+                        <div class="novel-item" th:each="re : ${novelRecommendlist}" >
+                            <a th:href="|/novel/detail/${re.nv_id}|">
+                                <div class="img-container" style="position: relative;">
+                                    <img th:src="@{/img/cover/{cover}(cover=${re.cover_path})}" alt="커버 이미지">
+                                </div>
+                                <p class="novel-title" th:text="${re.nv_title}">제목</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="views-novels" class="novel-list" >
+                    <div class="novel-list-header">
+                        <h3>많은 사람들이 본 소설</h3>
+                    </div>
+                    <div class="novel-items-container" id="views-novels-content" >
+                        <div class="novel-item2" th:each="nv: ${viewList}" >
+                            <a th:href="|/novel/detail/${nv.nv_id}|">
+                                <div class="img-container" style="position: relative;">
+                                    <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                                </div>
+                                <p class="novel-title" th:text="${nv.nv_title}">제목</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div id="like-novels" class="novel-list" >
+                    <div class="novel-list-header">
+                        <h3>많이 추천하는 소설</h3>
+                    </div>
+                    <div class="novel-items-container" id="like-novels-content" >
+                        <div class="novel-item2" th:each="nv : ${likeList}" >
+                            <a th:href="|/novel/detail/${nv.nv_id}|">
+                                <div class="img-container" style="position: relative;">
+                                    <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                                </div>
+                                <p class="novel-title" th:text="${nv.nv_title}">제목</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div id="rating-novels" class="novel-list" >
+                    <div class="novel-list-header">
+                        <h3>평점이 높은 소설</h3>
+                    </div>
+                    <div class="novel-items-container" id="rating-novels-content" >
+                        <div class="novel-item2" th:each="nv : ${ratingList}" >
+                            <a th:href="|/novel/detail/${nv.nv_id}|">
+                                <div class="img-container" style="position: relative;">
+                                    <img  th:src="@{/img/cover/{cover}(cover=${nv.cover_path})}" th:alt="${nv.nv_title}" />
+                                </div>
+                                <p class="novel-title" th:text="${nv.nv_title}">제목</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div id="new-novels" class="novel-list">
+                    <div class="novel-name" id="new-novels-name"><h3>신작 소설</h3></div>
+                    <div class="novel-items-container" id="new-novels-content"></div>
+                </div>
+                <div id="current-novels" class="novel-list">
+                    <div class="novel-name" id="current-novels-name"><h3>최신화가 올라왔어요</h3></div>
+                    <div class="novel-items-container" id="current-novels-content"></div>
+                </div>
+                <div id="best-novels" class="novel-list">
+                    <div class="novel-name" id="best-novels-name"><h3>투데이 베스트</h3></div>
+                    <div class="novel-items-container" id="best-novels-content"></div>
+                </div>
+            </div>
+        </main>
     </div>
+</div>
+<aside id="chat-container">
+    <div id="chat-icons">
+        <div class="chatbot-container">
+            <img src="/img/etc/chatbot.png" alt="chatbot" onclick="chatStart()" class="chatbot">
+            <img src="/img/etc/x.png" alt="close" id="close-icon" onclick="chatClose()">
+        </div>
+    </div>
+    <div id="chat-content"></div> <!-- AJAX로 채팅 내용을 로드할 공간 -->
+</aside>
 
-</main>
+
+
 
 <!-- Footer Section -->
 <footer>
@@ -429,5 +453,35 @@
 
 <!-- Optional Scripts -->
 <script th:src="@{/js/scripts.js}"></script>
+<script>
+    function result(n) {
+
+        $.ajax({
+            url: '/novel/result',
+            type: 'GET',
+            data: { n : n},
+            success: function(response) {
+                $('#result-container').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading novels:', error);
+            }
+        });
+    }
+
+    function storage(no){
+        $.ajax({
+            url: '/message/storage/'+no,
+            type: 'GET',
+            success: function(response) {
+                $('#result-container').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading novels:', error);
+            }
+        });
+    }
+
+</script>
 </body>
 </html>

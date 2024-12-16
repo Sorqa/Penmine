@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Sample Payment</title>
+    <!-- jQuery -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- iamport.payment.js -->
+    <script type="text/javascript" src="https://cdn.iamport.kr/js/iamport.payment-1.1.5.js"></script>
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
+    <style>
+
+        .point-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fff;
+            padding: 30px;
+        }
+
+        .point-box h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+            gap: 10px; /* 버튼 간격 */
+        }
+
+        .point-button {
+            padding: 12px;
+            width: 100px; /* 버튼 너비 */
+            font-size: 16px;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .point-button:hover {
+            background-color: #0056b3;
+        }
+
+        .point-button:active {
+            background-color: #003f7f;
+        }
+
+        .cancel-btn {
+            background-color: #dc3545;
+        }
+
+        .cancel-btn:hover {
+            background-color: #c82333;
+        }
+
+        .cancel-btn:active {
+            background-color: #a71d2a;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            position: relative; /* 고정 위치 해제 */
+            left: 250px; /* 사이드바 공간 확보 */
+            right: 250px; /* 오른쪽 여백 공간 확보 */
+            width: calc(100% - 500px); /* 양쪽 여백 제외 */
+            z-index: 1000;
+        }
+
+
+        /* 헤더 로고 */
+        header img {
+            max-width: 150px;
+            height: auto;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        header a {
+            text-decoration: none;
+            color: inherit; /* 상속받은 색상 사용 */
+        }
+
+
+        /* 장르 메뉴 */
+        .genre-menu-wrapper {
+            display: flex;
+            flex-grow: 1;
+            justify-content: center; /* 메뉴를 로고 오른쪽으로 배치 */
+        }
+        .genre-box {
+            display: flex;
+            align-items: center; /* 로고와 메뉴를 수직 중앙 정렬 */
+        }
+
+        .genre-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            margin-left: 10px; /* 로고와 메뉴 사이의 간격 최소화 */
+        }
+
+        .genre-menu li {
+            margin: 0 15px; /* 각 메뉴 항목 간의 간격 */
+        }
+
+
+        .top-util {
+            display: flex; /* 내부 콘텐츠를 가로로 정렬 */
+            align-items: center; /* 세로 중앙 정렬 */
+            position: absolute; /* header를 기준으로 위치 설정 */
+            top: 20px; /* 위쪽 여백 */
+            right: 20px; /* 오른쪽 여백 */
+            z-index: 1100; /* 다른 요소 위에 표시 */
+            visibility: visible; /* 보이지 않는 경우 강제 설정 */
+        }
+
+
+        /* 사이드바 */
+        .sidebar {
+            width: 250px;
+
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+    </style>
+    <script>
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                const r = (Math.random() * 16) | 0; // 0~15 랜덤 숫자
+                const v = c === 'x' ? r : (r & 0x3) | 0x8; // 규격에 맞는 값 계산
+                return v.toString(16); // 16진수로 변환
+            });
+        }
+
+
+        function requestPay(amount) {
+            //alert("실행은 됨");
+            IMP.init("imp44676038");
+            IMP.request_pay(
+                {
+                    pg: 'kakaopay', // 결제 대행사
+                    pay_method: 'card', // 결제 방법 (카드 결제)
+                    merchant_uid: `payment-${generateUUID()}`, // 주문 고유 번호
+                    name: 'COIN', // 결제 상품명
+                    amount: amount, // 결제 금액
+                    buyer_email: 'gildong@gmail.com', // 구매자 이메일
+                    buyer_name: '홍길동', // 구매자 이름
+                    buyer_tel: '010-4242-4242', // 구매자 전화번호
+                    buyer_addr: '서울특별시 강남구 신사동', // 구매자 주소
+                    buyer_postcode: '01181', // 구매자 우편번호
+                },
+                function (rsp) {
+                    console.log(rsp);
+                    if (rsp.success) {
+                        $.ajax({
+                            type: 'POST',
+                            url: '/pp/verify/' + rsp.imp_uid // 결제 검증을 위한 서버 요청
+                        }).done(function(data) {
+                            console.log(data);
+                            if (rsp.paid_amount === data.response.amount) {
+                                //alert("imp_uid: " + data.response.impUid + " merchant_uid(orderKey) :" + data.response.merchantUid);
+                                alert("결제 및 결제검증완료");
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '/pp/insertPay',
+                                    data: {
+                                        imp_uid : data.response.impUid,
+                                        merchant_uid : data.response.merchantUid,
+                                        amount : data.response.amount
+                                    },
+                                    success: function (response) {
+                                        location.href = '/index';
+                                    },
+                                    error(err){
+                                        alert("실패했습니다");
+                                        console.log(err);
+                                    }
+                                })
+                            } else {
+                                alert("결제 실패");
+                            }
+                        });
+                    } else {
+                        alert("결제 실패: " + rsp.error_msg);
+                    }
+                }
+            );
+        }
+
+
+
+    </script>
+</head>
+<body>
+<div class="sidebar">
+
+</div>
+
+<header class="main-header">
+    <div class="header">
+        <div class="genre-box">
+            <div class="logo-box">
+                <a href="/index"><button style="border: none; background-color: transparent;">
+                    <img src="/img/logo/logo.png" alt="Logo">
+                </button></a>
+            </div>
+            <div class="genre-menu-wrapper">
+                <ul class="genre-menu">
+                    <li><a href="/board/freelist/page/1">게시판</a></li>
+                    <div sec:authorize="hasAnyRole('ADMIN','MASTER')">
+                        <li>관리자 기능</li>
+                        <ul>
+                            <li><a href="/usermanager">회원 관리</a></li>
+                            <li><a href="/index/bannerList">배너 관리</a></li>
+                        </ul>
+                    </div>
+                    <li><a href="/taste">맞춤추천</a></li>
+                </ul>
+            </div>
+            <div class="top-util">
+                <a href="/novel/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+            </div>
+        </div>
+    </div>
+</header>
+<div class="point-box">
+    <h2>포인트 충전</h2>
+
+    <div class="button-container">
+        <span>1 COIN <button class="point-button" onclick="requestPay(120)">120원</button></span>
+        <span>10 COIN <button class="point-button" onclick="requestPay(1200)">1200원</button></span>
+        <span>20 COIN <button class="point-button" onclick="requestPay(2400)">2400원</button></span>
+        <span>30 COIN <button class="point-button" onclick="requestPay(3600)">3600원</button></span>
+    </div>
+
+</div>
+</body>
+</html>

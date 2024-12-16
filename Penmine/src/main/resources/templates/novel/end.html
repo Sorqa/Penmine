@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>완결</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/end.css}"/>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"></script>
+  <script src="/js/end.js"></script>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      // 페이지 로드 시 초기값에 따라 sub-container 표시
+      var initialN = '[[${n}]]'; // 서버에서 값을 받아오는 부분
+      console.log("Initial n value:");
+      $('.sub-container').hide(); // 모든 sub-container 숨기기
+      $('#sub-container-' + initialN).show(); // 초기값에 해당하는 sub-container 표시
+
+    });
+  </script>
+</head>
+<body>
+<div class="novel-container" id="novel-container">
+  <div class="logo-box">
+    <a href="/index">
+      <img src="/img/logo/logo.png" alt="Logo">
+    </a>
+  </div>
+  <div class="sub-container" id="sub-container-1" th:if="${n == 1}">
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" onclick="loadList('redate');">전체</a></li>
+      </ul>
+    </div>
+    <div class="chip-menu">
+      <ul>
+        <li><a href="#" onclick="loadList('redate');">최신</a></li>
+        <li><a href="#" onclick="loadList('cnt_page_read');">조회</a></li>
+        <li><a href="#" onclick="loadList('cnt_favorite');">구독</a></li>
+        <li><a href="#" onclick="loadList('cnt_recom');">추천</a></li>
+        <li><a href="#" onclick="loadList('cnt_rating');">평점</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub-container" id="sub-container-2" th:if="${n == 2}"> <!--최신-->
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" onclick="redatelist();">전체</a></li>
+        <li><a href="#" onclick="endList();">완결</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub-container" id="sub-container-3" th:if="${n == 3}"> <!--베스트-->
+    <div class="tab-menu">
+      <ul>
+        <li><a href="#" id="best-all" onclick="bestList('today', 'all')">전체</a></li>
+        <li><a href="#" id="best-end" onclick="bestList('today', 'finish')">완결</a></li>
+      </ul>
+    </div>
+    <div class="chip-menu">
+      <ul>
+        <li><a href="#" onclick="bestList('today', currentStore);">투데이</a></li>
+        <li><a href="#" onclick="bestList('weekly', currentStore);">주간</a></li>
+        <li><a href="#" onclick="bestList('monthly', currentStore);">월간</a></li>
+      </ul>
+    </div>
+  </div>
+
+
+  <div class="novels" id="novels">
+ <div class="novel-card" th:each="nv:${list}" id="novel-card">
+    <img th:src="@{'/img/cover/' + ${nv.cover_path}}" alt="커버 이미지">
+    <div class="novel-title">
+      <a th:href="|/novel/detail/${nv.nv_id}|">[[${nv.nv_title}]]</a>
+    </div>
+    <div class="novel-author">[[${nv.nickname}]]</div>
+    <div class="stats">
+      <div>
+        <button class="icon-button subscribe-btn"
+                th:data-id="${nv.nv_id}"
+                th:data-subscribed="${nv.isSubscribed}">
+          <i th:classappend="${nv.isSubscribed == 1 ? 'fas fa-star' : 'far fa-star'}"></i>
+        </button>
+        <span class="count" th:text="${nv.subscribeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-user icon-button"></i>
+        <span class="count" th:text="${nv.totalViews}"></span>
+      </div>
+      <div>
+        <i class="far fa-heart icon-button"></i>
+        <span class="count" th:text="${nv.likeCount}"></span>
+      </div>
+      <div>
+        <i class="far fa-comment icon-button"></i>
+        <span class="count" th:text="${nv.commentCount}"></span>
+      </div>
+      <div>
+        <i class="fa-regular fa-thumbs-up icon-button"></i>
+        <span class="count" th:text="${nv.totalRating}"></span>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</body>
+</html>

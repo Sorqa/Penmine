@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -24,6 +25,16 @@ public class UserVO {
     private  Date signup_date;
     private int enabled;
     private String authority;
+
+    private List<Integer> genres;
+
+    public List<Integer> getGenres() {
+        return genres;
+    }
+
+    public void setGenres(List<Integer> genres) {
+        this.genres = genres;
+    }
 
     public UserVO(int userno, String userid, String password, String username, String nickname, int gender, Date birth, String contact, String email, Date signupDate) {
         this.userno = userno;
