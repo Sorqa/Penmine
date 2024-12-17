@@ -39,7 +39,7 @@ footer {
 }
 
 .button {
-    background-color: #007bff;
+    background-color: #e0c5a3;
     color: white;
     padding: 10px 20px;
     text-decoration: none;
@@ -48,9 +48,7 @@ footer {
     margin: 0 10px;
 }
 
-.button:hover {
-    background-color: #0056b3;
-}
+
 
 footer p {
     margin: 0;
@@ -480,9 +478,6 @@ fieldset {
 .img-container {
     position: relative; /* 부모 요소에 상대 위치 설정 */
 }
-
-
-
 
 .view-info {
     position: absolute; /* 절대 위치 설정 */

@@ -32,6 +32,8 @@ public class IndexService {
 
     private final RestTemplate restTemplate;
     private final UserService userService;
+    @Autowired
+    private NovelService novelService;
 
     @Autowired
     @Lazy
@@ -66,7 +68,7 @@ public class IndexService {
     }
 
     public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist) {
-        return indexDAO.subNovelEP(nlist);
+        return indexDAO.subNovelEP(nlist,novelService.getUserno());
     }
 
     @Transactional

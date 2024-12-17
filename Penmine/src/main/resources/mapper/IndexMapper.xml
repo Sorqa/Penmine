@@ -49,31 +49,36 @@
         ORDER BY hi.max_rdate DESC
     </select>
 
-    <select id="getEpIds" resultType="map">
-            SELECT nv.nv_id,
-            MAX(COALESCE(vh.ep_id, (SELECT MIN(ep_id) FROM episode WHERE nv_id = nv.nv_id))) AS ep_id
-            FROM (
-            SELECT DISTINCT nv_id
-            FROM (
-            SELECT nv_id
-            FROM view_history
-            WHERE nv_id IN
-            <foreach item="nvId" collection="nvIds" open="(" separator="," close=")">
-                #{nvId}
-            </foreach>
-            UNION ALL
-            <foreach item="nvId" collection="nvIds" open="" separator=" UNION ALL " close="">
-                SELECT #{nvId} AS nv_id
-                FROM dual
-                WHERE NOT EXISTS (
-                SELECT 1 FROM view_history WHERE nv_id = #{nvId}
-                )
-            </foreach>
-            ) sub
-            ) nv
-            LEFT JOIN view_history vh ON nv.nv_id = vh.nv_id
-            GROUP BY nv.nv_id
+
+    <select id="getEpIds" parameterType="map" resultType="map">
+        SELECT DISTINCT
+        ids.nv_id,
+        COALESCE(vh.ep_id, e.ep_id) AS ep_id
+        FROM
+        (
+        <foreach item="nvId" collection="nvIds" separator=" UNION ALL ">
+            SELECT #{nvId} AS nv_id FROM DUAL
+        </foreach>
+        ) ids
+        LEFT JOIN view_history vh
+        ON vh.userno = #{userno} AND vh.nv_id = ids.nv_id
+        LEFT JOIN (
+        SELECT ep_inner.nv_id, MIN(ep_inner.ep_id) AS ep_id
+        FROM episode ep_inner
+        WHERE ep_inner.ep_date = (
+        SELECT MIN(ep_date)
+        FROM episode
+        WHERE nv_id = ep_inner.nv_id
+        )
+        GROUP BY ep_inner.nv_id
+        ) e ON e.nv_id = ids.nv_id
     </select>
+
+
+
+
+
+
 
     <select id="getNovelListByid"  resultType="com.test.novel.NovelVO">
         SELECT nv.nv_id, nv.nv_title, nv.nv_desc, nv.cover_path, nv.updated_at, nv.is_adult, nv.is_secret, u.nickname,

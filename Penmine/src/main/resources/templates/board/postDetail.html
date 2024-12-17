@@ -107,6 +107,11 @@
                 dataType: 'json',
                 success: function(res) {
                     alert(res.deleted ? '삭제 성공' : '삭제 실패');
+                    // JavaScript에서 hidden input 값 읽기
+                    var postId = document.getElementById("post_id").value;
+
+                    // 그 값을 사용하여 location.href 설정
+                    location.href = "/board/detail/" + postId;
 
                 },
                 error: function(xhr, status, err) {

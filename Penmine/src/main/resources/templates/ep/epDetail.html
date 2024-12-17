@@ -105,7 +105,7 @@
             });
         });
 
-        function alarm(){
+        function alarm(ep_id){
             if (confirm("결재가 필요한 에피스드 입니다. 이 에피소드를 구매하시겠습니까? 1 코인이 차감됩니다.")) {
                 $.ajax({
                     url: '/pp/OkCoin',
@@ -264,7 +264,7 @@
                         </div>
                         <!-- c가 10보다 크고 e가 false일 경우 -->
                         <div th:if="${!e}">
-                <span style="color: white; cursor: pointer;" onclick="alarm()">
+                <span style="color: white; cursor: pointer;" th:onclick="|alarm('${a}')|">
                     이전 화보기
                 </span>
                         </div>
@@ -293,7 +293,7 @@
                         </div>
                         <!-- c가 10보다 크고 e가 false일 경우 -->
                         <div th:if="${!f}">
-                <span style="color: white; cursor: pointer;" onclick="alarm()">
+                <span style="color: white; cursor: pointer;" th:onclick="|alarm('${b}')|">
                     다음 화보기
                 </span>
                         </div>

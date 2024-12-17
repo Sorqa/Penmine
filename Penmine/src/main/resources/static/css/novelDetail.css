@@ -164,9 +164,7 @@ header img{
     color: #333;
 }
 
-.episode-table a:hover {
-    color: #007bff;
-}
+
 
 
 
@@ -339,5 +337,20 @@ footer a span {
     display: inline-block;
     color: white; /* 글자색을 흰색으로 설정 */
 }
+
+.option-container {
+    display: flex; /* Flexbox 적용 */
+    justify-content: center; /* 가로 중앙 정렬 */
+    align-items: center; /* 세로 중앙 정렬 */
+    list-style: none; /* li의 점 제거 */
+    padding: 0;
+    margin: 0;
+}
+
+.option-container li {
+    margin-right: 15px; /* li 요소 사이의 간격 설정 */
+    cursor: pointer; /* 마우스 커서를 포인터로 변경 */
+}
+
 
 

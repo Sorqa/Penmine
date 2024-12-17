@@ -121,7 +121,7 @@ body {
     font-size: 15px;
     font-weight: bold;
     margin-right: 20px;
-    color: #000000;
+    text-color: #000000;
     line-height: 26.0px;
     display: inline-block;
     white-space: nowrap; /* 줄 바꿈 방지 */
@@ -302,29 +302,18 @@ select {
     margin-right: 0; /* 마지막 항목의 오른쪽 여백 제거 */
 }
 
-/*
-.btn-zone {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 20px;
-}*/
 
 .btn-reset {
     align-items: center;
 }
-/*
-.btn-reset a, .btn-apply a {
-    text-decoration: none;
-    padding: 10px 15px;
-    border: 1px solid #007bff;
-    border-radius: 4px;
-    color: #007bff;
-    background-color: #f8f9fa;
-    transition: background-color 0.3s;
+
+a {
+    color: black;
+    text-decoration: none; /* 링크의 밑줄 제거 */
 }
 
-.btn-reset a:hover, .btn-apply a:hover {
-    background-color: #007bff;
-    color: white;
+.recent_keyword .tab a {
+    background-color: lightgray;  /* 배경색을 회색으로 설정 */
+    padding: 5px 10px;  /* 여백을 추가하여 링크 영역 확장 */
+    border-radius: 15px;  /* 둥근 모서리 적용 */
 }
-*/

@@ -1,7 +1,6 @@
 package com.test.index;
 
 import com.test.novel.NovelVO;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
@@ -24,7 +23,9 @@ public interface IndexMapper {
 
     List<NovelVO> getSubNovelList(int no);
 
-    List<Map<Integer, Integer>> getEpIds(List<Integer> nvIds);
+    List<Map<Integer, Integer>> getEpIds(@Param("nvIds") List<Integer> nvIds, @Param("userno") int userno);
+
+
 
     List<NovelVO> getNovelListByid(List<Integer> recommendlist, int no);
 

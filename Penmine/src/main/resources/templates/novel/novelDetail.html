@@ -205,7 +205,10 @@
                     <a th:if="${eplist.size() - iterStat.index >= 11 and not #lists.contains(purchasedEpisodes, ep.ep_id) and not isOwner}"
                        href="javascript:void(0);"
                        th:onclick="puchased('[[${ep.ep_id}]]')">
-                        [[${ep.ep_title}]]              1 코인
+                        <span>[[${ep.ep_title}]]</span>
+
+                        <span style="margin-left: 10px; color: gray; font-size: 14px;">1 코인</span>
+
                     </a>
 
                     <!-- 10개 초과 & 구매한 에피소드 (또는 소유자일 경우) -->

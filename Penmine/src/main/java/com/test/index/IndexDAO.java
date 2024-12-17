@@ -1,11 +1,9 @@
 package com.test.index;
 
 import com.test.novel.NovelVO;
-import com.test.users.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -47,12 +45,12 @@ public class IndexDAO {
         return indexMapper.getSubNovelList(no);
     }
 
-    public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist) {
+    public List<Map<Integer, Integer>> subNovelEP(List<NovelVO> nlist, int userno) {
         List<Integer> nvIds = nlist.stream()
                 .map(NovelVO::getNv_id)
                 .collect(Collectors.toList());
         if(nvIds.size() > 0) {
-            return indexMapper.getEpIds(nvIds);
+            return indexMapper.getEpIds(nvIds,userno);
         }
         return null;
     }
