@@ -2,6 +2,24 @@
 
 # 개요
 평소 사용하던 웹소설 사이트에서 불편한 점과 웹소설 시장의 성장으로 수요층이 많아 만들게 되었습니다.
-<img width="1330" height="681" alt="Image" src="https://github.com/user-attachments/assets/d941af66-94ba-432d-a4a2-958e4ae3cc0b" />
 
 <img width="1238" height="656" alt="Image" src="https://github.com/user-attachments/assets/1597d90a-47d1-4d26-b1d1-e50375bc4961" />
+
+## 🛠️ 기술 스택 (Tech Stack)
+
+### Backend & Web
+- **Language & Framework:** Java, Spring Boot, Spring Security, JPA *(또는 MyBatis)*
+- **Database & Cache:** OracleDB, Redis
+- **Frontend:** Thymeleaf, jQuery
+- **Build Tool:** Maven
+
+### AI & LLM Integration
+- **Production AI:** Spring AI, ChatGPT API (OpenAI)
+- **Experimentation & ML:** Jupyter Notebook, TensorFlow
+
+### DevOps & Infra
+- **Containerization & Deployment:** Docker, AWS
+
+
+#주요 기능
+이미지와 설명
