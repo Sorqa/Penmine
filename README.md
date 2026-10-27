@@ -8,14 +8,14 @@
 ## 🛠️ 기술 스택 (Tech Stack)
 
 ### Backend & Web
-- **Language & Framework:** Java, Spring Boot, Spring Security, JPA *(또는 MyBatis)*
+- **Language & Framework:** Java, Spring Boot, Spring Security, JPA, MyBatis*
 - **Database & Cache:** OracleDB, Redis
-- **Frontend:** Thymeleaf, jQuery
-- **Build Tool:** Maven
+- **Frontend:** Thymeleaf, jQuery //변경
+- **Build Tool:** Maven   //알아보기
 
-### AI & LLM Integration
+### AI & LLM Integration //변경예정
 - **Production AI:** Spring AI, ChatGPT API (OpenAI)
-- **Experimentation & ML:** Jupyter Notebook, TensorFlow
+- **Experimentation :** Jupyter Notebook
 
 ### DevOps & Infra
 - **Containerization & Deployment:** Docker, AWS
