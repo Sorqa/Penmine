@@ -10,16 +10,26 @@
 ### Backend & Web
 - **Language & Framework:** Java, Spring Boot, Spring Security, JPA, MyBatis*
 - **Database & Cache:** OracleDB, Redis
-- **Frontend:** Thymeleaf, jQuery //변경
-- **Build Tool:** Maven   //알아보기
+- **Frontend:** Thymeleaf, jQuery 
+- **Build Tool:** Maven   
 
-### AI & LLM Integration //변경예정
-- **Production AI:** Spring AI, ChatGPT API (OpenAI)
+### AI & LLM Integration 
+- **Production AI:** Spring AI, ChatGPT API 
 - **Experimentation :** Jupyter Notebook
 
 ### DevOps & Infra
 - **Containerization & Deployment:** Docker, AWS
 
 
-#주요 기능
-이미지와 설명
+##주요 기능
+- ssh
+- 로그인(보안관련)
+- 소설 올리기
+- 소설 리뷰 ai
+- chat ai
+- 취향 ai
+- 이어보기?
+- 검색 필터
+- 
+
+
