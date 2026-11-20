@@ -25,6 +25,8 @@
 - ssh
 - 로그인(보안관련)
 - 소설 올리기
+ <img width="967" height="459" alt="스크린샷 2026-11-20 233731" src="https://github.com/user-attachments/assets/6f72a8dc-4188-4f3e-85d4-667ecf25b641" />
+  에피소드를 업로드 합니다. 이때 소제목을 입력해야하고 내용에 링크를 걸어 영상을 볼 수 있습니다.
 - 소설 리뷰 ai
 - chat ai
 <img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/9ee9fb1f-339b-4a0b-b2db-1820144590c8" />
