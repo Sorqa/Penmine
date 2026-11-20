@@ -30,7 +30,11 @@
 <img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/9ee9fb1f-339b-4a0b-b2db-1820144590c8" />
 사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
 - 취향 ai
+- 맞춤 추천 (이건 빼도 되지 않나?)
+ <img width="448" height="659" alt="스크린샷 2026-11-20 232157" src="https://github.com/user-attachments/assets/3767d420-b966-444c-92ca-f034dcb80fb0" />
+회원가입시 취향 장르로 비슷한 취향을 가진 사람들 보는 작품 추천
 - 이어보기?
+  
 - 검색 필터
 - 아이디,비번찾기 > 이메
 
