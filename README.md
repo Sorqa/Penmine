@@ -26,6 +26,7 @@
 - 로그인(보안관련)
 
 - 평점 & 피드백 AI
+- <img width="782" height="151" alt="Rating   Feedback" src="https://github.com/user-attachments/assets/b0800677-dae9-48fb-ad7c-bad1860c3c4e" />
 - chat AI
 <img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/ea6666ef-4944-42d3-9d93-31a0812b9025" />
 사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
