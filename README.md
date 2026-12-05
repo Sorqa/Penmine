@@ -32,6 +32,8 @@
 <img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/ea6666ef-4944-42d3-9d93-31a0812b9025" />
 사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
 - 취향 추천 AI
+<img width="381" height="363" alt="tast survey" src="https://github.com/user-attachments/assets/911159f6-5f14-445f-a46b-d9b58345851f" />
+<img width="289" height="327" alt="tast result" src="https://github.com/user-attachments/assets/f4af12fa-41a3-46ca-9b25-db0a5220ce83" />
  - 소설 올리기
  <img width="967" height="459" alt="스크린샷 2026-11-20 233731" src="https://github.com/user-attachments/assets/6f72a8dc-4188-4f3e-85d4-667ecf25b641" />
   에피소드를 업로드 합니다. 이때 소제목을 입력해야하고 내용에 링크를 걸어 영상을 볼 수 있습니다.
