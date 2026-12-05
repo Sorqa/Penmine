@@ -24,20 +24,20 @@
 ##주요 기능
 - ssh
 - 로그인(보안관련)
-- 소설 올리기
+
+- 평점 & 피드백 AI
+- chat AI
+<img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/ea6666ef-4944-42d3-9d93-31a0812b9025" />
+사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
+- 취향 추천 AI
+ - 소설 올리기
  <img width="967" height="459" alt="스크린샷 2026-11-20 233731" src="https://github.com/user-attachments/assets/6f72a8dc-4188-4f3e-85d4-667ecf25b641" />
   에피소드를 업로드 합니다. 이때 소제목을 입력해야하고 내용에 링크를 걸어 영상을 볼 수 있습니다.
-- 소설 리뷰 ai
-- chat ai
-<img width="282" height="370" alt="스크린샷 2026-11-20 223708" src="https://github.com/user-attachments/assets/9ee9fb1f-339b-4a0b-b2db-1820144590c8" />
-사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
-- 취향 ai
-- 맞춤 추천 (이건 빼도 되지 않나?)
- <img width="448" height="659" alt="스크린샷 2026-11-20 232157" src="https://github.com/user-attachments/assets/3767d420-b966-444c-92ca-f034dcb80fb0" />
-회원가입시 취향 장르로 비슷한 취향을 가진 사람들 보는 작품 추천
-- 이어보기?
-  
 - 검색 필터
-- 아이디,비번찾기 > 이메
-
+- 아이디 / 비밀번호 찾기
+- 로그인 API
+- 쪽지 보내기
+- 다양한 정렬
+- 뷰어
+- 댓글과 대댓글
 
