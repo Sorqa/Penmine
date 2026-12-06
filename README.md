@@ -39,6 +39,7 @@
   에피소드를 업로드 합니다. 이때 소제목을 입력해야하고 내용에 링크를 걸어 영상을 볼 수 있습니다.
 - 검색 필터
 - 아이디 / 비밀번호 찾기
+  <img width="612" height="290" alt="email" src="https://github.com/user-attachments/assets/b3da9b5b-ae67-4140-a610-f2bb14a17b38" />
 - 로그인 API
 - 쪽지 보내기
 - 다양한 정렬
