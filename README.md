@@ -23,6 +23,7 @@
 
 ##주요 기능
 - ssh
+  <img width="139" height="24" alt="ssh" src="https://github.com/user-attachments/assets/7e7e1494-ec03-4786-a92c-d91917a3739d" />
 - 로그인(보안관련)
 
 - 평점 & 피드백 AI
@@ -38,11 +39,20 @@
  <img width="967" height="459" alt="스크린샷 2026-11-20 233731" src="https://github.com/user-attachments/assets/6f72a8dc-4188-4f3e-85d4-667ecf25b641" />
   에피소드를 업로드 합니다. 이때 소제목을 입력해야하고 내용에 링크를 걸어 영상을 볼 수 있습니다.
 - 검색 필터
+  <img width="1337" height="622" alt="search" src="https://github.com/user-attachments/assets/24809919-1a34-4c35-94db-8517ad48a814" />
 - 아이디 / 비밀번호 찾기
   <img width="612" height="290" alt="email" src="https://github.com/user-attachments/assets/b3da9b5b-ae67-4140-a610-f2bb14a17b38" />
 - 로그인 API
+  <img width="281" height="208" alt="로그인API" src="https://github.com/user-attachments/assets/b690c306-37ce-4306-86a6-a638a6783ba0" />
 - 쪽지 보내기
+  <img width="311" height="346" alt="letter" src="https://github.com/user-attachments/assets/a0ec65f3-997f-440a-9bd5-029540e06919" />
 - 다양한 정렬
+  <img width="561" height="104" alt="ARRAY" src="https://github.com/user-attachments/assets/c3fed8db-8621-4fe3-bc3e-100d291e93dd" />
 - 뷰어
+  <img width="325" height="296" alt="VIEWER" src="https://github.com/user-attachments/assets/10ba87f6-3b8f-4f01-9a25-db412edc2103" />
 - 댓글과 대댓글
+  <img width="333" height="383" alt="DAT1" src="https://github.com/user-attachments/assets/3c7a39e2-4184-4024-8284-c0e7e3fde84d" />
+
+<img width="499" height="81" alt="DAT2" src="https://github.com/user-attachments/assets/e4dbf08d-19c7-44f8-8de9-98f21e9f986f" />
+
 
