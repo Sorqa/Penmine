@@ -21,13 +21,11 @@ penmine에서는 작가와 독자 상관없이 글을 쓸 수 있으며 작가�
 ### DevOps & Infra
 - **Containerization & Deployment:** Docker, AWS
 
-
+<img width="139" height="24" alt="ssh" src="https://github.com/user-attachments/assets/7e7e1494-ec03-4786-a92c-d91917a3739d" />
+Spring Security를 활용한 인증·인가 기능과 비밀번호 암호화를 구현하여 사용자 정보 보호 및 서비스 보안을 강화했습니다.
+전체 프로젝트는 웹 서버, DB 서버, AI 서버로 분리하여 구성하고 AWS 환경에 배포한 후 도메인 연결을 통해 서비스 운영 환경을 구축했습니다. 
+또한 서버 간 안전한 접근을 위해 SSH 인증을 적용하고, HTTPS 통신을 설정하여 데이터 전송 과정에서의 보안성을 높였습니다.
 ##주요 기능
-<img width="224" height="224" alt="680d2fc4174a4f18b44f8c920f3afc67" src="https://github.com/user-attachments/assets/a57d0966-9829-4448-bc41-5e1df2b425dd" />
-- ssh
-- <img width="139" height="24" alt="ssh" src="https://github.com/user-attachments/assets/7e7e1494-ec03-4786-a92c-d91917a3739d" />
-- 로그인(보안관련)
-
 - 평점 & 피드백 AI
 <img width="782" height="151" alt="Rating   Feedback" src="https://github.com/user-attachments/assets/b0800677-dae9-48fb-ad7c-bad1860c3c4e" /> 
 <img width="132" height="23" alt="rating" src="https://github.com/user-attachments/assets/4453b3df-4988-4f20-9cec-686e1355daff" />
