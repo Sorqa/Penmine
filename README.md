@@ -31,6 +31,7 @@
 <img width="132" height="23" alt="rating" src="https://github.com/user-attachments/assets/4453b3df-4988-4f20-9cec-686e1355daff" />
 - chat AI
 <img width="282" height="370" alt="chat" src="https://github.com/user-attachments/assets/e03619be-5318-4f21-b9e3-e7964270ea8e" />
+<img width="357" height="261" alt="chat2" src="https://github.com/user-attachments/assets/6fbbe962-806b-4cd1-8dfd-b1438faec0ca" />
 사이트 이용에 궁금한 점을 물어보면 ai가 답해줍니다. 이때 사이트 이용 문서를 redis 올리나? llm 사용
 - 취향 추천 AI
 <img width="381" height="363" alt="tast survey" src="https://github.com/user-attachments/assets/911159f6-5f14-445f-a46b-d9b58345851f" />
