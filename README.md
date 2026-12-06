@@ -23,8 +23,9 @@ penmine에서는 작가와 독자 상관없이 글을 쓸 수 있으며 작가�
 
 
 ##주요 기능
+<img width="224" height="224" alt="680d2fc4174a4f18b44f8c920f3afc67" src="https://github.com/user-attachments/assets/a57d0966-9829-4448-bc41-5e1df2b425dd" />
 - ssh
-  <img width="139" height="24" alt="ssh" src="https://github.com/user-attachments/assets/7e7e1494-ec03-4786-a92c-d91917a3739d" />
+- <img width="139" height="24" alt="ssh" src="https://github.com/user-attachments/assets/7e7e1494-ec03-4786-a92c-d91917a3739d" />
 - 로그인(보안관련)
 
 - 평점 & 피드백 AI
